@@ -13,7 +13,7 @@ const Pyramide = {
   deal(){ const n=S.players.length, deck=newDeck(Math.ceil((15+4*n)/52)); this.hands={}; S.players.forEach(p=>this.hands[p]=deck.splice(0,4)); this.pyr=deck.splice(0,15); this.k=0; this.flipped=0; this.pass(); },
   pass(){ const p=S.players[this.k];
     render(`${hdr(`Cartes · ${this.k+1}/${S.players.length}`)}<div class="secret pop"><p class="mute" style="margin:0">Passe le téléphone à</p><div class="big who">${esc(p)}</div></div><button class="btn sun" id="see">Je suis ${esc(p)}, voir mes cartes</button>`);
-    onBack(()=>this.setup()); $("#see").onclick=()=>{
+    onBack(()=>this.setup()); $("#see").onclick=()=>{ SFX.secret();
       render(`${hdr(esc(p))}<p class="mute" style="margin:0;text-align:center">Mémorise tes 4 cartes !</p><div class="hand">${this.hands[p].map(c=>Palmier.face(c,"mini flip")).join("")}</div>
         <button class="btn" id="ok">${this.k===S.players.length-1?"Cacher et construire la pyramide":"Cacher et passer"}</button>`);
       $("#ok").onclick=()=>{ if(this.k<S.players.length-1){ this.k++; this.pass(); } else this.board(); }; };
@@ -30,7 +30,7 @@ const Pyramide = {
     onBack(home);
     app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const p=b.dataset.c, k=this.hands[p].filter(c=>c.v===last.v).length; $("#chk").textContent = k?`${p} a bien ${k} ${VNAME[last.v]||last.v} : l'accusateur boit le double !`:`${p} n'a pas de ${VNAME[last.v]||last.v} : c'était du bluff, double gorgées pour ${p} !`; });
     if(done){ $("#again").onclick=()=>this.deal(); $("#hands").onclick=()=>{ render(`${hdr("Les mains")}<ul class="list">${S.players.map(p=>`<li><span>${esc(p)}</span><span>${this.hands[p].map(c=>(VNAME[c.v]||c.v)+c.s).join(" ")}</span></li>`).join("")}</ul><div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Rejouer</button></div>`); onBack(home); $("#menu").onclick=home; $("#again").onclick=()=>this.deal(); }; }
-    else $("#flip").onclick=()=>{ this.flipped++; beep(700,.06); this.board(); };
+    else $("#flip").onclick=()=>{ this.flipped++; SFX.flip(); this.board(); };
   }
 };
 const VingtEtUn = {

@@ -209,6 +209,10 @@ input[type=password]{width:100%;min-height:52px;border-radius:14px;border:1px so
 .ov{position:fixed;inset:0;z-index:50;background:rgba(6,6,24,.72);display:grid;place-items:center;padding:20px}.ov[hidden]{display:none}
 .dlg{width:min(100%,380px);background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:12px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .iban{margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(17px,5vw,21px);color:var(--gold);user-select:all;letter-spacing:.5px;background:rgba(0,0,0,.25);border-radius:12px;padding:12px 8px}
+/* Bouton son */
+.snd{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font-size:19px;line-height:1;cursor:pointer;flex:none;display:grid;place-items:center}
+.brand .snd{margin-left:auto}
+.snd[aria-pressed="true"]{opacity:.7}
 @media(prefers-reduced-motion:reduce){.pop,.flip{animation:none}.btn,.game{transition:none}}
 /* ---------- Finition premium : verre, néon doux, mouvements ---------- */
 :root{--cyan:#3dd6ff;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--edge:rgba(255,255,255,.10);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -347,18 +351,41 @@ const headOf = () => { const h=app.querySelector("h1,h2"); return h?h.textConten
 const render = html => { clearTimers(); const before=headOf(); app.innerHTML = html; try{ window.scrollTo(0,0); }catch(e){}
   if(headOf()!==before && !matchMedia("(prefers-reduced-motion: reduce)").matches){ app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); } };
 /* Compte à rebours affiché dans el ; onEnd quand il atteint 0. Renvoie une fonction stop. */
-const countdown = (el, sec, onEnd, onTick) => { const end=Date.now()+sec*1000; let done=false;
+const countdown = (el, sec, onEnd, onTick) => { const end=Date.now()+sec*1000; let done=false, last=-1;
   const f=()=>{ const s=Math.max(0,Math.ceil((end-Date.now())/1000)); if(el) el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; if(onTick) onTick(s);
-    if(!s&&!done){ done=true; stop(); onEnd&&onEnd(); } };
+    else if(s<=3&&s>0&&s!==last){ last=s; SFX.tick(); }
+    if(!s&&!done){ done=true; stop(); buzz([300,120,300]); onEnd&&onEnd(); } };
   const id=setInterval(f,200); TIMERS.push(id); const stop=()=>clearInterval(id); f(); return stop; };
 /* Pioche sans répétition entre les parties (mémorisée sur le téléphone) */
 const deckOf = (key, arr) => ({ draw(){ let used=store.get("used-"+key,[]); if(used.length>=arr.length) used=[];
   const free=[]; for(let i=0;i<arr.length;i++) if(!used.includes(i)) free.push(i); const k=free[rnd(free.length)]; used.push(k); store.set("used-"+key,used); return arr[k]; } });
-let AC; const beep = (f=880, d=.08, type="sine", vol=.15) => { try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-  const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.value=vol; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d); o.stop(AC.currentTime+d+.02); }catch(e){} };
+/* ---------- Sons et vibrations (coupables avec le bouton 🔊) ---------- */
+S.mute = store.get("mute", false);
+let AC; const audio = () => { try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){} return AC; };
+/* iPhone : le son ne marche qu'après un premier toucher, on « réveille » l'audio dès le premier geste. */
+addEventListener("pointerdown", function wake(){ audio(); removeEventListener("pointerdown", wake); }, { passive:true });
+const beep = (f=880, d=.08, type="sine", vol=.15, at=0) => { if(S.mute) return; try{ const ac=audio(); if(!ac) return;
+  const t=ac.currentTime+at, o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(vol,t); o.connect(g); g.connect(ac.destination); o.start(t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.stop(t+d+.02); }catch(e){} };
+const buzz = p => { if(S.mute) return; try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} };
+const notes = (list, type="triangle", vol=.14) => list.forEach(([f,d,at])=>beep(f,d,type,vol,at));
+const SFX = {
+  tap(){ beep(660,.05,"sine",.08); },
+  tick(){ beep(1200,.05,"square",.06); buzz(25); },
+  flip(){ notes([[520,.06,0],[780,.08,.05]],"triangle",.1); buzz(15); },
+  reveal(){ notes([[392,.12,0],[523,.12,.09],[659,.12,.18],[784,.3,.27]]); buzz([30,40,60]); },
+  secret(){ notes([[440,.1,0],[330,.25,.1]],"sine",.12); buzz(60); },
+  good(){ notes([[880,.08,0],[1320,.18,.08]]); buzz(40); },
+  bad(){ notes([[300,.15,0],[200,.35,.13]],"square",.08); buzz([120,60,120]); },
+  win(){ notes([[523,.12,0],[659,.12,.12],[784,.12,.24],[1046,.45,.36]]); buzz([60,50,60,50,200]); },
+  end(){ notes([[880,.18,0],[660,.18,.22],[880,.18,.44],[660,.35,.66]],"square",.09); buzz([300,120,300,120,500]); }
+};
+const muteBtn = () => `<button class="snd" data-snd aria-label="${S.mute?"Activer le son":"Couper le son"}" aria-pressed="${S.mute}">${S.mute?"🔇":"🔊"}</button>`;
+document.addEventListener("click", e => { const b=e.target.closest&&e.target.closest("[data-snd]"); if(!b) return;
+  S.mute=!S.mute; store.set("mute",S.mute); document.querySelectorAll("[data-snd]").forEach(x=>{ x.textContent=S.mute?"🔇":"🔊"; x.setAttribute("aria-pressed",S.mute); x.setAttribute("aria-label",S.mute?"Activer le son":"Couper le son"); });
+  if(!S.mute){ SFX.good(); } });
 const mono = (letter, color) => `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="50" r="40" fill="#0b2a22"/><circle cx="48" cy="50" r="30" fill="none" stroke="${color}" stroke-width="2"/><text x="48" y="64" text-anchor="middle" font-family="Fredoka" font-size="42" fill="#f5f0e6">${letter}</text></svg>`;
 const turnOf = (i) => S.players.length ? S.players[i % S.players.length] : "";
-const hdr = (title, back) => `<div class="top"><button class="back" id="back" aria-label="Retour">‹</button><h2>${title}</h2></div>`;
+const hdr = (title, back) => `<div class="top"><button class="back" id="back" aria-label="Retour">‹</button><h2>${title}</h2>${muteBtn()}</div>`;
 const onBack = fn => { const b=$("#back"); if(b) b.onclick = fn; };
 
 /* ---------- Illustrations des cartes ---------- */
@@ -403,7 +430,7 @@ function home(fresh){
   const feat = GAMES.find(g=>g.id===S.feat);
   const CARD = g=>{ const ok = n>=g.min, [t1,t2]=TITLES[g.id]||["",g.name]; return `<button class="game ${ok?"":"locked"}" data-game="${g.id}" style="--c:${NEON[g.id]||g.color};--i:${CARD.i=(CARD.i||0)+1}" aria-label="${esc(g.name)}">${ok?"":`<span class="need">🔒 ${g.min} joueur${g.min>1?"s":""}</span>`}<span class="ico" aria-hidden="true">${ICONS[g.id]||"🎲"}</span><span class="t1">${t1}</span><span class="t2">${t2}</span></button>`; };
   render(`
-    <header class="hero"><div class="brand">${LOGO}<span>${GAMES.length} jeux · 1 à 20 joueurs</span></div><h1>Jeux de <span class="g">soirée</span></h1><p class="mute">Un seul téléphone qu'on se passe. Choisis un jeu, la soirée démarre.</p></header>
+    <header class="hero"><div class="brand">${LOGO}<span>${GAMES.length} jeux · 1 à 20 joueurs</span>${muteBtn()}</div><h1>Jeux de <span class="g">soirée</span></h1><p class="mute">Un seul téléphone qu'on se passe. Choisis un jeu, la soirée démarre.</p></header>
     ${feat?`<section class="feat" style="--c:${NEON[feat.id]||feat.color}" aria-label="Jeu à la une">
       <div class="kick"><span>★ À la une ce soir</span><button id="shuffle" aria-label="Proposer un autre jeu">🎲 Un autre</button></div>
       <div class="body"><h2>${(TITLES[feat.id]||[""])[0]?`<small>${(TITLES[feat.id])[0]}</small>`:""}<span>${(TITLES[feat.id]||["",feat.name])[1]}</span></h2><div class="ico" aria-hidden="true">${ICONS[feat.id]||"🎲"}</div></div>
@@ -496,7 +523,7 @@ const Imposteur = {
     $("#see").onclick=()=>this.show();
   },
   show(){
-    const r=this.round, p=r.order[r.i], role=r.roles[p], last=r.i===r.order.length-1;
+    const r=this.round, p=r.order[r.i], role=r.roles[p], last=r.i===r.order.length-1; SFX.secret();
     render(`${hdr(esc(p))}
       <div class="secret pop ${role==="white"?"imp":"shown"}">
         ${role==="white"?`<div class="big">Tu es Mr. White</div><p style="margin:0;font-weight:700">Tu n'as pas de mot. Écoute les autres et bluffe ! Si on t'élimine, tu pourras taper le mot des civils sur le téléphone : si c'est le bon, tu gagnes !</p>`
@@ -532,7 +559,7 @@ const Imposteur = {
   eliminate(p){
     const r=this.round, role=r.roles[p]; r.out.push(p);
     const lab={civil:"Civil",imp:"Imposteur",white:"Mr. White"}[role], win=this.status();
-    beep(role==="civil"?260:880,.25);
+    role==="civil"?SFX.bad():SFX.reveal();
     render(`${hdr("Éliminé")}
       <div class="secret pop ${role==="civil"?"shown":"imp"}"><div class="big who">${esc(p)}</div><p style="margin:0;font-weight:700">était</p><div class="big">${lab}</div>
         ${role==="white"?`<p style="margin:0;font-weight:700">Dernière chance ! Donnez le téléphone à ${esc(p)}.</p>`:""}</div>
@@ -555,8 +582,8 @@ const Imposteur = {
     return d[a.length][b.length]<=1; },
   whiteResult(p, ok){
     const r=this.round;
-    if(ok){ beep(1046,.35); return this.reveal("white"); }
-    beep(200,.35,"square"); const win=this.status();
+    if(ok) return this.reveal("white");
+    SFX.bad(); const win=this.status();
     render(`${hdr("Raté !")}
       <div class="secret pop shown"><div class="big who">${esc(p)}</div><p style="margin:0;font-weight:700">n'a pas trouvé le mot.</p><p class="mute" style="margin:0">Le mot reste secret, la partie continue.</p></div>
       <button class="btn" id="go">${win?"Voir le résultat":"Tour suivant"}</button>`);
@@ -566,13 +593,13 @@ const Imposteur = {
   startTimer(sec){
     this.stop(); const end=Date.now()+sec*1000, t=$("#t"), b=$("#tgo"); if(b) b.textContent="Relancer";
     this.tick=setInterval(()=>{ const s=Math.max(0,Math.round((end-Date.now())/1000)); if(!t.isConnected) return this.stop();
-      t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; if(!s){ this.stop(); t.textContent="Temps écoulé !"; t.style.fontSize="40px"; t.style.color="var(--red)"; } },250);
+      t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; if(s<=5&&s>0&&s!==this._last){ this._last=s; SFX.tick(); } if(!s){ this.stop(); SFX.end(); t.textContent="Temps écoulé !"; t.style.fontSize="40px"; t.style.color="var(--red)"; } },250);
   },
   stop(){ clearInterval(this.tick); },
   reveal(win){
     const r=this.round; r.out=r.out||[]; const imps=r.order.filter(p=>r.roles[p]==="imp"), whites=r.order.filter(p=>r.roles[p]==="white");
     const lab={civil:r.word, imp:r.impWord, white:"Mr. White"};
-    const W={civils:["Les civils gagnent !","Tous les imposteurs et Mr. White sont éliminés."],imposteurs:["Les imposteurs gagnent !","Il ne reste plus assez de civils."],white:["Mr. White gagne !","Il a trouvé le mot des civils."]}[win];
+    if(win) SFX.win(); const W={civils:["Les civils gagnent !","Tous les imposteurs et Mr. White sont éliminés."],imposteurs:["Les imposteurs gagnent !","Il ne reste plus assez de civils."],white:["Mr. White gagne !","Il a trouvé le mot des civils."]}[win];
     render(`${hdr("Résultat")}
       ${W?`<div class="secret ${win==="civils"?"shown":"imp"} pop" style="min-height:0"><div class="big">${W[0]}</div><p style="margin:0;font-weight:700">${W[1]}</p></div>`:""}
       <div class="secret imp pop" style="min-height:0">
@@ -663,7 +690,7 @@ const ActionVerite = {
     $("#a").onclick=()=>this.show(p,"action"); $("#v").onclick=()=>this.show(p,"verite");
   },
   show(p,kind){
-    const txt=this.draw(kind), others=this.order.filter(x=>x!==p), other=others.length?others[rnd(others.length)]:"quelqu'un";
+    SFX.flip(); const txt=this.draw(kind), others=this.order.filter(x=>x!==p), other=others.length?others[rnd(others.length)]:"quelqu'un";
     render(`${hdr(esc(p))}
       <div class="secret pop ${kind==="action"?"shown":"imp"}"><p style="margin:0;font-weight:800">${kind==="action"?"Action":"Vérité"}</p><div class="big q">${esc(txt.replace(/\{X\}/g,other))}</div></div>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">Joueur suivant</button></div>`);
@@ -727,7 +754,7 @@ const Palmier = {
     $("#draw").onclick=()=>this.draw();
   },
   draw(){
-    const card=this.deck[this.n], p=this.player(), r=this.rule(card.v,card.color); this.n++;
+    const card=this.deck[this.n], p=this.player(), r=this.rule(card.v,card.color); this.n++; SFX.flip();
     const last=this.n>=52;
     render(`${hdr(p?esc(p):"Le Palmier")}
       ${this.meter()}
@@ -737,7 +764,7 @@ const Palmier = {
     $("#nx").onclick=()=>last?this.end():this.waiting();
   },
   end(){
-    render(`${hdr("Fin du paquet")}
+    SFX.win(); render(`${hdr("Fin du paquet")}
       <div class="secret shown pop"><div class="big">Le palmier est tombé</div><p style="margin:0">Les 52 cartes ont été jouées. Un verre d'eau pour tout le monde ?</p></div>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Nouvelle partie</button></div>`);
     onBack(home); $("#menu").onclick=home; $("#again").onclick=()=>this.setup();

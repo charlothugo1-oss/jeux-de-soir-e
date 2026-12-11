@@ -39,7 +39,7 @@ const Menteur = { deck:deckOf("mt",MENTEUR_Q),
       <button class="btn sun" id="see">Je suis ${esc(p)}, voir ma mission</button>`);
     onBack(home); $("#see").onclick=()=>this.secret();
   },
-  secret(){ const lie=Math.random()<.5, q=this.deck.draw(), p=turnOf(this.i); this.cur={lie,q};
+  secret(){ SFX.secret(); const lie=Math.random()<.5, q=this.deck.draw(), p=turnOf(this.i); this.cur={lie,q};
     render(`${hdr(esc(p))}
       <div class="secret pop ${lie?"imp":"shown"}"><p style="margin:0;font-weight:700">Ta mission</p><div class="big">${lie?"Mens !":"Dis la vérité"}</div><p style="margin:0">${lie?"Invente une histoire crédible.":"Raconte ce qui s'est vraiment passé."}</p></div>
       <button class="btn" id="ok">Cacher et lire la question</button>`);
@@ -51,7 +51,7 @@ const Menteur = { deck:deckOf("mt",MENTEUR_Q),
       <button class="btn sun" id="rev">Révéler la réponse</button>`);
     onBack(home); $("#rev").onclick=()=>this.reveal();
   },
-  reveal(){ const p=turnOf(this.i);
+  reveal(){ SFX.reveal(); const p=turnOf(this.i);
     render(`${hdr("Verdict")}
       <div class="secret pop ${this.cur.lie?"imp":"shown"}"><p style="margin:0;font-weight:700">${esc(p)} a dit</p><div class="big">${this.cur.lie?"un mensonge":"la vérité"}</div><p style="margin:0">Ceux qui se sont trompés boivent une gorgée ou perdent un point.</p></div>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">Joueur suivant</button></div>`);

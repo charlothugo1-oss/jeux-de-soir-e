@@ -88,7 +88,7 @@ const BacOnline = {
       this.pres({a:{r:st.round,w:this.answers},stop:st.round}); $("#stop").disabled=true; $("#stop").textContent="STOP envoyé !"; beep(440,.3); };
     this.pres({a:{r:st.round,w:{}},x:null});
   },
-  refresh_play(st){ const t=$("#t"); if(t){ t.textContent=`${Math.floor(st.left/60)}:${String(st.left%60).padStart(2,"0")}`; if(st.left<=5&&st.left>0&&this._lb!==st.left){ this._lb=st.left; beep(1200,.05); } }
+  refresh_play(st){ const t=$("#t"); if(t){ t.textContent=`${Math.floor(st.left/60)}:${String(st.left%60).padStart(2,"0")}`; if(st.left<=5&&st.left>0&&this._lb!==st.left){ this._lb=st.left; SFX.tick(); } }
     const pl=$("#pl"); if(pl) pl.innerHTML=this.plist(st);
     if(st.left===0){ app.querySelectorAll("[data-c]").forEach(i=>i.disabled=true); this.pres({a:{r:st.round,w:this.answers}}); } },
   compute(st){
