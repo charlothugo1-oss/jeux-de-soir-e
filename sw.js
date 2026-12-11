@@ -3,7 +3,7 @@
 const CACHE = "jds-v5";
 const CORE = ["./", "index.html", "manifest.webmanifest",
   "games/ambiance.js", "games/packs.js", "games/plus-ambiance.js", "games/plus-devinettes.js", "games/devineneuf-plus.js", "games/devinettes.js", "games/room.js", "games/bac-online.js",
-  "games/devineneuf-data.js", "games/devineneuf.js", "games/mafia.js", "games/boire.js", "games/auto.js",
+  "games/devineneuf-data.js", "games/devineneuf.js", "games/mafia.js", "games/boire.js", "games/auto.js", "games/casino.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 
 self.addEventListener("install", e => {
