@@ -371,7 +371,7 @@ const store = {
   set(k,v){ try{ localStorage.setItem("jds-"+k, JSON.stringify(v)); }catch(e){} }
 };
 const S = { players: store.get("players", []), cat: store.get("cat","tous") };
-const CATS = [["tous","Tous","🎲"],["ambiance","Ambiance","🎉"],["boire","À boire","🍻"],["devinettes","Devinettes et quiz","🧠"],["bluff","Rôles cachés","🕵️"],["petit","Seul ou à deux","👤"]];
+const CATS = [["tous","Tous","🎲"],["ambiance","Ambiance","🎉"],["boire","À boire","🍻"],["devinettes","Devinettes et quiz","🧠"],["bluff","Rôles cachés","🕵️"],["casino","Casino","🎰"],["petit","Seul ou à deux","👤"]];
 const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=2 : g.cat===k);
 if(!CATS.some(c=>c[0]===S.cat)) S.cat="tous";
 const savePlayers = () => store.set("players", S.players);
@@ -830,6 +830,7 @@ const Palmier = {
 <script src="games/devineneuf.js"></script>
 <script src="games/mafia.js"></script>
 <script src="games/boire.js"></script>
+<script src="games/casino.js"></script>
 <script src="games/auto.js"></script>
 <script>home();
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
