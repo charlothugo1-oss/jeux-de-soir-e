@@ -2,7 +2,7 @@
 const Auto = {
   cfg: Object.assign({ cats:["ambiance","boire","devinettes","bluff"], min:10 }, store.get("auto-cfg",{})),
   on:false, recent:[],
-  pool(){ const n=S.players.length; return GAMES.filter(g=>this.cfg.cats.includes(g.cat)&&n>=Math.max(1,g.min)); },
+  pool(){ const n=S.players.length; return GAMES.filter(g=>this.cfg.cats.includes(g.cat)&&n>=Math.max(1,g.min)&&!g.online); },
   homeBtn(){ return `<button class="autobtn" id="auto"><span aria-hidden="true">🎰</span><span><b>Soirée auto</b><small>L'appli enchaîne les jeux au hasard</small></span><i aria-hidden="true">›</i></button>`; },
   setup(){ const c=this.cfg, n=S.players.length, list=this.pool();
     render(`${hdr("Soirée auto")}
