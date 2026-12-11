@@ -297,6 +297,11 @@ input[type=text]:focus,input[type=password]:focus,.bacform input:focus{outline:n
 .secret.shown{background:linear-gradient(160deg,#ffffff,#ece8ff);box-shadow:0 24px 50px rgba(0,0,0,.4),0 0 40px rgba(185,164,255,.25)}
 .secret.imp{background:linear-gradient(150deg,#ff5c93,#d8146a);box-shadow:0 24px 50px rgba(0,0,0,.4),0 0 40px rgba(255,61,127,.35)}
 .top h2{font-size:clamp(24px,6.8vw,30px)}
+/* Mr. White : mot caché pendant la saisie */
+.wrow{display:flex;gap:8px}.wrow input{flex:1;min-width:0}
+.hidetxt{-webkit-text-security:disc;text-security:disc}
+.eye{width:52px;flex:none;border-radius:14px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font-size:20px;cursor:pointer}
+.eye[aria-pressed="true"]{background:var(--glass2)}
 /* Packs à thème et interrupteur Soft / Hard */
 .packs{display:grid;gap:10px}
 .packs .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -587,13 +592,15 @@ const Imposteur = {
       <div class="secret pop ${role==="civil"?"shown":"imp"}"><div class="big who">${esc(p)}</div><p style="margin:0;font-weight:700">était</p><div class="big">${lab}</div>
         ${role==="white"?`<p style="margin:0;font-weight:700">Dernière chance ! Donnez le téléphone à ${esc(p)}.</p>`:""}</div>
       ${role==="white"?`<section class="panel"><form class="wguess" id="wf"><p class="label" style="margin:0">${esc(p)}, tape le mot des civils sans le dire à voix haute</p>
-        <input type="text" id="wg" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Ton mot…" aria-label="Mot proposé par Mr. White">
+        <p class="mute small" style="margin:0">Les autres, détournez les yeux ! Le mot reste caché pendant que tu écris.</p>
+        <div class="wrow"><input type="text" class="hidetxt" id="wg" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Ton mot…" aria-label="Mot proposé par Mr. White"><button type="button" class="eye" id="weye" aria-label="Afficher le mot" aria-pressed="false">👁</button></div>
         <button class="btn sun" id="wcheck" disabled>Vérifier</button><p class="mute small" style="margin:0">Une seule tentative. Les accents et majuscules ne comptent pas.</p></form></section>`
         :`<button class="btn" id="go">${win?"Voir le résultat":"Tour suivant"}</button>`}`);
     onBack(()=>{ r.out.pop(); this.vote(); });
     const go=$("#go"); if(go) go.onclick=()=>{ const w=this.status(); w?this.reveal(w):this.discuss(); };
     const wf=$("#wf"); if(wf){ const inp=$("#wg"), bt=$("#wcheck");
       inp.oninput=()=>bt.disabled=!inp.value.trim();
+      $("#weye").onclick=e=>{ const b=e.currentTarget, on=inp.classList.toggle("hidetxt"); b.setAttribute("aria-pressed",!on); b.setAttribute("aria-label",on?"Afficher le mot":"Cacher le mot"); inp.focus(); };
       wf.onsubmit=e=>{ e.preventDefault(); if(!inp.value.trim()) return; inp.blur(); this.whiteResult(p, this.sameWord(inp.value, r.word)); }; }
   },
   norm(w){ return String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe").replace(/æ/g,"ae")
