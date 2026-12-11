@@ -1,7 +1,6 @@
 /* Casino : Poker, Blackjack, Roulette, Machine à sous, Baccarat, Sic Bo.
    Jetons fictifs (gardés sur le téléphone) ou gorgées. Jamais d'argent réel. */
 GAMES.push(
- { id:"poker", cat:"casino", name:"Poker Texas Hold'em", color:"#1f8a5c", min:2, max:10, desc:"Le vrai Texas Hold'em : 2 cartes secrètes, 5 cartes au milieu, relances et tapis. On se passe le téléphone pour voir ses cartes.", start:()=>Poker.setup() },
  { id:"blackjack", cat:"casino", name:"Blackjack", color:"#d8434b", min:1, max:20, desc:"Approche-toi de 21 sans dépasser et bats le croupier. Tout le monde contre le téléphone !", start:()=>Blackjack.setup() },
  { id:"roulette", cat:"casino", name:"Roulette", color:"#b8892c", min:1, max:20, desc:"Rouge ou noir, pair ou impair, ou ton numéro porte-bonheur. Faites vos jeux, rien ne va plus !", start:()=>Roulette.setup() },
  { id:"slots", cat:"casino", name:"Machine à sous", color:"#8a4dff", min:1, max:20, desc:"Tire le levier et aligne trois symboles. Trois 7, c'est le jackpot !", start:()=>Slots.setup() },
