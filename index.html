@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeux de soirée</title>
+<meta name="theme-color" content="#0c0d2a">
+<meta name="description" content="Plus de vingt jeux de soirée à jouer sur un seul téléphone qu'on se passe, de 1 à 20 joueurs.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jeux de soirée">
+<meta property="og:title" content="Jeux de soirée">
+<meta property="og:description" content="Plus de vingt jeux de soirée sur un seul téléphone, de 1 à 20 joueurs.">
+<meta property="og:image" content="assets/passe-passe-couverture.png">
+<meta name="claude:search" content="Appli de jeux de soirée à jouer sur un seul téléphone qu'on se passe, de 1 à 20 joueurs. On entre les prénoms puis on choisit un jeu dans le menu : L'Imposteur avec Mr. White, Qui de nous deux, Je n'ai jamais, Action ou vérité. Plus de vingt jeux : Mafia, Mimes, Le mot interdit, Devine-Neuf, Le pendu, Pyramide, Le Palmier et d'autres. Ambiance néon sur fond bleu nuit, grille de grandes cartes illustrées.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: une soirée entre amis, festive et lumineuse
+   IDEA: une borne d'arcade de nuit, néons colorés sur fond bleu nuit
+   PICTURE: une grille de grandes cartes lumineuses, une grosse illustration par jeu
+   COLOUR and TYPE: bleu nuit et violet profond, néons rose, jaune, cyan, orange ; Fredoka + Nunito
+   LAYOUT: une colonne mobile, en-tête léger, boutons d'action ancrés en bas du pouce */
+:root{color-scheme:dark;--bg:#0c0d2a;--bg2:#17184a;--line:#2e2c72;--ivory:#f6f3ff;--ink:#f4f2ff;--dark:#1a1640;--mute:#a7a6d6;--red:#ff3d7f;--redd:#c41d5a;--gold:#ffc53d;--goldd:#c8901a}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(90% 60% at 50% 0%,#2a1670 0%,transparent 70%) fixed,radial-gradient(80% 50% at 100% 100%,#3a0f5e 0%,transparent 70%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Fredoka,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.2px}
+h1{font-size:clamp(36px,10vw,50px)}h2{font-size:clamp(24px,6.5vw,30px)}h3{font-size:22px}
+.app{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:12px;padding:4px 0}
+.top h2{flex:1}
+.back{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;flex:none}
+.mute{color:var(--mute)}.small{font-size:14px}
+.panel{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel b{color:var(--gold);font-weight:700}
+button{font:inherit}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--red);color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 4px 0 var(--redd),0 10px 24px rgba(0,0,0,.25);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--redd)}
+.btn.alt{background:var(--bg2);border:1px solid var(--line);box-shadow:none}
+.btn.sun{background:var(--gold);color:var(--dark);box-shadow:0 4px 0 var(--goldd),0 10px 24px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.back:focus-visible,.chip:focus-visible,input:focus-visible,.game:focus-visible,.pl button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.app>.btn:last-child,.app>.row:last-child{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));margin-top:auto;z-index:2}
+.app>.row:last-child{background:linear-gradient(transparent,var(--bg) 30%);padding-top:14px}
+input[type=text]{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);font:inherit;font-size:17px;padding:0 14px}
+input::placeholder{color:var(--mute)}
+.add{display:flex;gap:8px}.add .btn{width:auto;padding:0 20px;min-height:52px;flex:none}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pl{display:flex;align-items:center;gap:4px;background:var(--ivory);color:var(--dark);border-radius:999px;padding:4px 4px 4px 14px;font-weight:700;font-size:15px}
+.pl button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:#6b746f;cursor:pointer;font-size:18px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.phead .label{margin:0}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;font-size:14px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game{--c:#ffc53d;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;aspect-ratio:1/1.08;border-radius:24px;padding:10px 8px 14px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:radial-gradient(70% 55% at 50% 38%,color-mix(in srgb,var(--c) 32%,transparent),transparent 70%),linear-gradient(160deg,#211f63,#120f3a);color:#fff;cursor:pointer;text-align:center;box-shadow:0 0 18px color-mix(in srgb,var(--c) 35%,transparent),inset 0 0 22px rgba(255,255,255,.04),0 8px 0 #07061c;transition:transform .15s;overflow:hidden}
+.game:active{transform:scale(.97)}
+.game .ico{flex:1;display:grid;place-items:center;font-size:clamp(52px,17vw,78px);line-height:1;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 70%,transparent)) drop-shadow(0 6px 4px rgba(0,0,0,.4))}
+.game .t1{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(14px,4vw,17px);line-height:1.1}
+.game .t2{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(19px,6vw,27px);line-height:1;color:var(--c);text-transform:uppercase;text-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent);overflow-wrap:anywhere}
+.game .need{position:absolute;top:10px;left:10px;right:10px;font-size:11.5px;font-weight:800;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px}
+.game.locked .ico{opacity:.55}
+.game.soon{grid-column:1/-1;aspect-ratio:auto;background:transparent;border:1.5px dashed var(--line);box-shadow:none;cursor:default;padding:16px}
+.game.soon h3{font-size:18px}.game.soon p{margin:2px 0 0;color:var(--mute);font-size:14px}
+@media(min-width:620px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;cursor:pointer;font-size:15px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.catbar{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 4px;padding:10px 16px;background:var(--bg,#0a1030);-webkit-overflow-scrolling:touch}
+.catbar::-webkit-scrollbar{display:none}
+.catbar .chip{flex:none;white-space:nowrap}
+.chip .cnt{display:inline-block;min-width:22px;margin-left:4px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12.5px;font-weight:800}
+.chip.on .cnt{background:rgba(0,0,0,.15)}
+.cathead{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-size:20px}
+.cathead .cnt{margin-left:auto;font-size:13px;font-weight:700;color:var(--mute)}
+.wguess{display:flex;flex-direction:column;gap:10px}
+.wguess input{text-align:center;font-size:20px}
+.label{font-weight:700;margin:0 0 10px;color:var(--gold)}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:22px;cursor:pointer}
+.stepper b{font-size:22px;min-width:2ch;text-align:center;font-family:Fredoka,sans-serif;font-weight:700}
+.secret{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;border-radius:26px;padding:32px 22px;min-height:48vh;background:rgba(255,255,255,.04);border:1px solid var(--line);position:relative}
+.secret.shown{background:var(--ivory);color:var(--dark);border-color:transparent;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.secret.shown .mute{color:#6d6994}
+.secret.imp{background:var(--red);color:#fff;border-color:transparent;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.secret .big{font-size:clamp(38px,12vw,62px);overflow-wrap:anywhere}
+.who{font-size:clamp(34px,10vw,52px)}
+.q{font-size:clamp(26px,7.5vw,38px)}
+.duo{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.duo span{border:1px solid currentColor;border-radius:999px;padding:6px 16px;font-weight:700;font-size:17px}
+.timer{font-family:Fredoka,sans-serif;font-size:60px;text-align:center}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.list li{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.list li.imp{background:var(--red);border-color:var(--red);color:#fff}
+.hero{padding:10px 0 2px}
+.hero .suits{color:var(--gold);letter-spacing:10px;font-size:18px;margin-bottom:6px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:0}
+/* Cartes à jouer */
+.table{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:52vh}
+.pcard{width:min(62vw,240px);aspect-ratio:5/7;border-radius:18px;background:var(--ivory);color:var(--dark);position:relative;box-shadow:0 22px 44px rgba(0,0,0,.45);display:grid;place-items:center}
+.pcard.red{color:var(--red)}
+.pcard .ix{position:absolute;font-family:Fredoka,sans-serif;font-size:30px;line-height:.9;text-align:center}
+.pcard .ix span{display:block;font-size:24px}
+.pcard .ix.a{top:14px;left:14px}.pcard .ix.b{bottom:14px;right:14px;transform:rotate(180deg)}
+.pcard .mid{font-size:min(28vw,110px);line-height:1}
+.pcard.back{background:repeating-linear-gradient(45deg,#6a2bd9 0 8px,#8a4dff 8px 16px);border:8px solid var(--ivory)}
+.pcard.back .mid{color:var(--ivory);font-family:Fredoka,sans-serif;font-size:42px}
+.flip{animation:flip .45s ease-out}
+@keyframes flip{from{transform:rotateY(90deg) scale(.9)}to{transform:none}}
+.rule{text-align:center;display:grid;gap:6px;max-width:440px}
+.rule h3{font-size:clamp(26px,7vw,32px);color:var(--gold)}
+.rule p{margin:0;font-size:17px}
+.meter{height:6px;border-radius:6px;background:var(--line);overflow:hidden;width:100%}
+.meter i{display:block;height:100%;background:var(--gold)}
+.rules{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.rules li:first-child{border-top:0}
+.rules li b{font-family:Fredoka,sans-serif;font-weight:700;font-size:18px;color:var(--gold)}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:.2}to{transform:none;opacity:1}}
+.duel{display:grid;gap:10px;flex:1;align-content:center}
+.opt{display:grid;gap:6px;text-align:center;border:0;border-radius:22px;padding:26px 18px;background:var(--ivory);color:var(--dark);cursor:pointer;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.opt b{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(24px,7vw,32px);line-height:1.1}
+.opt i{font-style:normal;position:absolute;top:12px;right:14px;font-weight:700;color:var(--red)}
+.opt+.ou+.opt{background:var(--red);color:#fff}.opt+.ou+.opt .mute,.opt+.ou+.opt i{color:#fff}
+.ou{text-align:center;font-family:Fredoka,sans-serif;font-size:22px;color:var(--gold)}
+.forbid{display:grid;gap:6px;width:100%;max-width:280px}
+.forbid span{border-top:1px solid #d8d0c0;padding-top:6px;color:var(--red);font-weight:700;text-decoration:line-through;text-decoration-thickness:1px}
+.clock{display:flex;justify-content:center}.clock .timer{font-size:48px;line-height:1}
+.board{flex:1;min-height:46vh;border-radius:20px;background:var(--ivory);overflow:hidden;touch-action:none}
+.board canvas{width:100%;height:100%;display:block;min-height:46vh;touch-action:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dot{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}.dot.on{border-color:var(--gold)}
+.bomb svg{width:140px;height:140px}.spark{animation:spark .3s infinite alternate}@keyframes spark{to{opacity:.2;r:8}}
+.pcard.letter{width:min(44vw,170px)}.pcard.letter .mid{font-family:Fredoka,sans-serif;font-size:min(26vw,110px);color:var(--red)}
+.cats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none;font-weight:600}
+.cats li::before{content:"♦ ";color:var(--red)}
+.hang{display:grid;justify-items:center;gap:4px}.hang svg{width:150px;height:170px;stroke:var(--ivory);stroke-width:3;fill:none;stroke-linecap:round}
+.word{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.word span{width:30px;height:44px;border-bottom:3px solid var(--gold);font-family:Fredoka,sans-serif;font-size:30px;text-align:center}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.keys button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-weight:700;font-size:17px;cursor:pointer}
+.keys button.good{background:var(--gold);color:var(--dark)}.keys button.bad{opacity:.35}
+.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:320px;margin:0 auto}
+.nine span{aspect-ratio:1.4;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);font-family:Fredoka,sans-serif;font-size:26px;color:var(--mute);transition:background .2s}
+.nine span.on{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+.picks{display:grid;gap:8px}
+.hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;flex:1;align-content:center}
+.pcard.mini{width:min(40vw,140px);border-radius:12px}.pcard.mini .ix{font-size:20px}.pcard.mini .ix span{font-size:16px}.pcard.mini .mid{font-size:60px}
+.pyr{display:grid;gap:6px;justify-items:center}.pyr div{display:flex;gap:6px}
+.pyr span{width:48px;height:66px;border-radius:8px;background:var(--ivory);color:var(--dark);display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:18px}
+.pyr span.r{color:var(--red)}.pyr span.cur{outline:3px solid var(--gold)}
+.pyr span.bk{background:repeating-linear-gradient(45deg,#6a2bd9 0 5px,#8a4dff 5px 10px);border:3px solid var(--ivory)}
+details summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:28px}
+.grid2{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px}.grid2 .btn{grid-column:1/-1}
+select{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:17px;padding:0 10px}
+input[type=password]{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);font:inherit;font-size:17px;padding:0 14px}
+@media(max-width:380px){.pyr span{width:40px;height:56px;font-size:15px}}
+.set{display:grid;gap:0;padding:6px 18px}
+.set>div,.set>label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-weight:700}
+.set>:first-child{border-top:0}
+.set small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:32px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw:checked{background:#2ec4b6}.sw:checked::after{transform:translateX(24px)}
+.sw:focus-visible,.sw8:focus-visible,.jk:focus-visible,.ans button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.swatches{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.sw8{width:52px;height:52px;border-radius:50%;border:4px solid transparent;cursor:pointer;box-shadow:0 0 0 2px var(--bg)}
+.sw8.on{border-color:#fff}.sw8:disabled{opacity:.2;cursor:not-allowed}
+.teambar{flex:1;text-align:center;border-radius:14px;padding:10px 14px;font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;color:#14102e;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.jokers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jk{display:grid;gap:2px;justify-items:center;padding:12px 6px;border-radius:16px;border:1.5px solid var(--line);background:linear-gradient(160deg,#2a2378,#16134a);color:#fff;cursor:pointer}
+.jk b{font-family:Fredoka,sans-serif;font-size:30px;line-height:1;color:var(--gold)}.jk span{font-size:12.5px;font-weight:700}
+.jk.on{border-color:var(--gold);box-shadow:0 0 16px rgba(255,197,61,.5)}.jk:disabled{opacity:.3;cursor:not-allowed}
+.who2{display:flex;gap:14px;align-items:center}.who2 svg{width:44px;height:44px;flex:none;color:var(--gold)}
+.qcard{background:var(--ivory);color:var(--dark);border-radius:24px;padding:18px 14px 8px;display:grid;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.qcard .q{text-align:center;font-size:clamp(22px,6.5vw,30px)}
+.tbar{display:flex;align-items:center;gap:10px}.tbar b{font-family:Fredoka,sans-serif;font-size:26px;min-width:2.2ch;color:var(--redd)}
+.track{flex:1;height:12px;border-radius:12px;background:#e3def5;overflow:hidden}.track i{display:block;height:100%;width:100%;border-radius:12px;transition:width .2s linear}
+.ans{list-style:none;margin:0;padding:0;display:grid}
+.ans li{border-top:1px solid #e3def5}
+.ans button,.ans.small li{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:left;cursor:pointer;border-radius:12px}
+.ans em{font-style:normal;font-family:Fredoka,sans-serif;font-size:20px;min-width:2ch;text-align:right}
+.ans button.on{background:var(--tc,#2ec4b6);color:#14102e}
+.ans.small li{min-height:40px;border-top-color:var(--line);color:var(--mute);font-weight:700}.ans.small li.got{color:var(--ink)}.ans.small li.got span::before{content:"✓ ";color:#2ec4b6}
+.live{margin:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:26px;color:var(--gold)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:220px}
+.pd{flex:1;max-width:150px;display:grid;justify-items:center;gap:4px;text-align:center}
+.pd b{font-family:Fredoka,sans-serif;font-size:18px;overflow-wrap:anywhere}.pd span{color:var(--mute);font-weight:700;font-size:14px}
+.pd i{font-style:normal;width:100%;display:grid;place-items:center;border-radius:14px 14px 4px 4px;font-family:Fredoka,sans-serif;font-size:34px;color:#14102e;font-weight:700}
+.pd.p1 i{height:130px}.pd.p2 i{height:95px}.pd.p3 i{height:70px}
+.code{font-size:clamp(48px,16vw,72px)!important;letter-spacing:8px;color:var(--redd)}
+.bacbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.bacbar .pcard.letter{width:96px}.bacbar .pcard.letter .mid{font-size:64px}.bacbar .timer{font-size:44px;text-align:left}
+.bacform{display:grid;gap:10px}.bacform label{display:grid;gap:4px;font-weight:800;font-size:14px;color:var(--gold)}
+.bacform input{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;font-size:17px;padding:0 14px}
+.bacrev{display:grid;gap:6px;padding:12px}.bacrev .label{margin:0 0 4px}
+.rv{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;min-height:44px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;cursor:pointer}
+.rv span{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv b{overflow-wrap:anywhere}.rv em{font-style:normal;font-weight:800;font-size:13px;white-space:nowrap}
+.rv.ok em{color:#4dffcf}.rv.no b{text-decoration:line-through;opacity:.6}.rv.no em{color:var(--red)}.rv.mine{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}.rv:disabled{cursor:default;opacity:.5}
+.online{border-color:var(--gold)}
+.tip{background:none;border:0;padding:8px 4px;min-height:44px;color:#ff9f1c;font:inherit;font-weight:800;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tip:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(6,6,24,.72);display:grid;place-items:center;padding:20px}.ov[hidden]{display:none}
+.dlg{width:min(100%,380px);background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:12px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.iban{margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(17px,5vw,21px);color:var(--gold);user-select:all;letter-spacing:.5px;background:rgba(0,0,0,.25);border-radius:12px;padding:12px 8px}
+@media(prefers-reduced-motion:reduce){.pop,.flip{animation:none}.btn,.game{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><h1>Jeux de soirée</h1><p class="mute">Chargement…</p></div>
+<script>
+/* ---------- Données : L'Imposteur, paires de mots qui se ressemblent (mot / mot proche) ---------- */
+const PAIRS = "Banane/Pomme;Chat/Tigre;Chien/Loup;Dauphin/Requin;Cheval/Âne;Lapin/Lièvre;Aigle/Vautour;Abeille/Guêpe;Grenouille/Crapaud;Lion/Panthère;Pingouin/Manchot;Poule/Canard;Souris/Hamster;Serpent/Lézard;Vache/Taureau;Papillon/Libellule;Crocodile/Alligator;Phoque/Otarie;Hibou/Chouette;Mouton/Chèvre;Girafe/Zèbre;Ours/Panda;Singe/Gorille;Fourmi/Termite;Moustique/Mouche;Escargot/Limace;Baleine/Orque;Pieuvre/Calamar;Crabe/Homard;Corbeau/Pie;Perroquet/Toucan;Cochon/Sanglier;Hérisson/Porc-épic;Écureuil/Marmotte;Kangourou/Koala;Renard/Chacal;Cerf/Élan;Chameau/Dromadaire;Tortue/Escargot;Poisson rouge/Carpe;Pizza/Tarte flambée;Hamburger/Sandwich;Frites/Chips;Sushi/Maki;Crêpe/Gaufre;Croissant/Pain au chocolat;Chocolat/Caramel;Raclette/Fondue;Pâtes/Riz;Glace/Sorbet;Fraise/Framboise;Kebab/Tacos;Couscous/Paella;Omelette/Œuf au plat;Orange/Mandarine;Citron/Citron vert;Cerise/Prune;Pastèque/Melon;Poire/Pomme;Ananas/Mangue;Kiwi/Litchi;Pêche/Abricot;Raisin/Myrtille;Tomate/Poivron;Carotte/Navet;Courgette/Concombre;Pomme de terre/Patate douce;Oignon/Ail;Brocoli/Chou-fleur;Salade/Épinards;Champignon/Truffe;Ketchup/Mayonnaise;Moutarde/Wasabi;Sel/Poivre;Sucre/Miel;Beurre/Margarine;Fromage/Yaourt;Camembert/Brie;Jambon/Saucisson;Steak/Côtelette;Poulet/Dinde;Saumon/Thon;Crevette/Langoustine;Huître/Moule;Baguette/Pain de mie;Brioche/Pain au lait;Cookie/Brownie;Macaron/Meringue;Donut/Beignet;Tiramisu/Mousse au chocolat;Cupcake/Muffin;Nutella/Confiture;Céréales/Granola;Popcorn/Cacahuètes;Bonbon/Chewing-gum;Soupe/Velouté;Lasagnes/Gratin;Hot-dog/Burger;Quiche/Pizza;Spaghetti/Tagliatelles;Ramen/Pho;Burrito/Fajitas;Nuggets/Cordon bleu;Barbe à papa/Pomme d'amour;Avocat/Guacamole;Olive/Cornichon;Noix/Noisette;Amande/Pistache;Vinaigre/Huile;Riz au lait/Semoule;Croque-monsieur/Panini;Café/Thé;Coca/Ice tea;Bière/Cidre;Vin rouge/Vin rosé;Jus d'orange/Jus de pomme;Champagne/Prosecco;Smoothie/Milkshake;Eau gazeuse/Limonade;Chocolat chaud/Lait;Mojito/Piña colada;Expresso/Cappuccino;Whisky/Rhum;Vodka/Gin;Sirop/Jus de fruits;Tisane/Infusion;Red Bull/Monster;Sangria/Punch;Médecin/Infirmier;Pompier/Policier;Boulanger/Pâtissier;Professeur/Directeur;Pilote/Hôtesse de l'air;Cuisinier/Serveur;Coiffeur/Barbier;Avocat/Juge;Plombier/Électricien;Vétérinaire/Dentiste;Journaliste/Photographe;Architecte/Maçon;Facteur/Livreur;Caissier/Vendeur;Agriculteur/Jardinier;Boucher/Poissonnier;Acteur/Chanteur;Youtubeur/Influenceur;Soldat/Gendarme;Astronaute/Pilote;Chirurgien/Médecin;Pharmacien/Médecin;Mécanicien/Garagiste;Peintre/Sculpteur;Banquier/Comptable;Chauffeur de taxi/Chauffeur de bus;Danseur/Chorégraphe;Footballeur/Arbitre;Détective/Espion;Magicien/Clown;Football/Rugby;Tennis/Badminton;Basket/Handball;Natation/Plongée;Ski/Snowboard;Boxe/Judo;Vélo/Trottinette;Golf/Mini-golf;Surf/Skate;Course à pied/Marche;Volley/Beach-volley;Escalade/Randonnée;Ping-pong/Tennis;Karaté/Taekwondo;Danse/Gym;Patin à glace/Roller;Pétanque/Bowling;Équitation/Polo;Formule 1/Rallye;Baseball/Cricket;Hockey/Curling;Yoga/Pilates;Musculation/Crossfit;Fléchettes/Billard;Kayak/Aviron;Parachute/Parapente;Plage/Piscine;Cinéma/Théâtre;École/Collège;Lycée/Université;Hôpital/Clinique;Pharmacie/Infirmerie;Supermarché/Marché;Restaurant/Fast-food;Aéroport/Gare;Musée/Galerie d'art;Bibliothèque/Librairie;Boîte de nuit/Bar;Église/Cathédrale;Château/Palais;Forêt/Jungle;Jardin/Parc;Hôtel/Camping;Zoo/Ferme;Salle de sport/Stade;Prison/Commissariat;Banque/Poste;Mairie/Préfecture;Parc d'attractions/Fête foraine;Montagne/Colline;Village/Ville;Bureau/Open space;Usine/Entrepôt;Port/Plage;Grotte/Tunnel;Cirque/Cabaret;Boulangerie/Pâtisserie;Station-service/Garage;Laverie/Pressing;Pont/Tunnel;Téléphone/Tablette;Brosse à dents/Peigne;Parapluie/Imperméable;Lunettes/Lunettes de soleil;Fourchette/Cuillère;Montre/Réveil;Stylo/Crayon;Clé/Cadenas;Oreiller/Couverture;Bougie/Lampe;Ciseaux/Couteau;Sac à dos/Valise;Télécommande/Manette;Miroir/Fenêtre;Ordinateur/Tablette;Casque/Écouteurs;Chargeur/Batterie;Livre/Cahier;Gomme/Taille-crayon;Règle/Équerre;Assiette/Bol;Verre/Tasse;Casserole/Poêle;Bouteille/Gourde;Briquet/Allumette;Portefeuille/Porte-monnaie;Savon/Gel douche;Shampoing/Après-shampoing;Dentifrice/Bain de bouche;Serviette/Peignoir;Rasoir/Tondeuse;Parfum/Déodorant;Rouge à lèvres/Mascara;Appareil photo/Caméra;Enceinte/Radio;Ventilateur/Climatiseur;Radiateur/Cheminée;Chaise/Tabouret;Table/Bureau;Tapis/Paillasson;Rideau/Store;Ballon/Balle;Trampoline/Toboggan;Marteau/Tournevis;Scie/Hache;Échelle/Escabeau;Corde/Ficelle;Scotch/Colle;Enveloppe/Lettre;Calendrier/Agenda;Sifflet/Trompette;Boussole/Carte;Sac poubelle/Poubelle;Aspirateur/Balai;Fer à repasser/Sèche-cheveux;Paris/Londres;Italie/Espagne;New York/Los Angeles;Japon/Chine;Brésil/Argentine;Marseille/Nice;Égypte/Maroc;Canada/États-Unis;Suisse/Belgique;Grèce/Turquie;Australie/Nouvelle-Zélande;Lyon/Bordeaux;Allemagne/Autriche;Portugal/Espagne;Mexique/Colombie;Inde/Thaïlande;Russie/Ukraine;Tokyo/Séoul;Rome/Venise;Barcelone/Madrid;Dubaï/Las Vegas;Toulouse/Montpellier;Lille/Strasbourg;Afrique/Asie;Europe/Amérique;Voiture/Taxi;Avion/Hélicoptère;Train/Métro;Bateau/Sous-marin;Moto/Scooter;Bus/Tramway;Vélo/Tandem;Fusée/Soucoupe volante;Camion/Tracteur;Voilier/Kayak;Ambulance/Camion de pompiers;Limousine/Taxi;Montgolfière/Dirigeable;Jet-ski/Bateau à moteur;Téléphérique/Télésiège;Skateboard/Trottinette;Quad/Buggy;TGV/TER;Paquebot/Yacht;Jean/Jogging;Casquette/Bonnet;Basket/Tong;Robe/Jupe;Pull/Sweat;Écharpe/Cravate;Pyjama/Peignoir;Manteau/Veste;Chaussettes/Gants;Maillot de bain/Short;Chemise/T-shirt;Ceinture/Bretelles;Bottes/Bottines;Talons/Sandales;Collier/Bracelet;Bague/Boucles d'oreilles;Chapeau/Béret;Costume/Smoking;Sac à main/Pochette;Doudoune/Parka;Legging/Collant;Slip/Caleçon;Uniforme/Costume;Anniversaire/Mariage;Noël/Nouvel An;Halloween/Carnaval;Karaoké/Concert;Barbecue/Pique-nique;DJ/Chanteur;Gâteau/Tarte;Confettis/Ballons;Déguisement/Masque;Feu d'artifice/Pétard;Cocktail/Shot;Slow/Danse;Pâques/Noël;Saint-Valentin/Mariage;Fête de la musique/Festival;Bal/Boum;Enterrement de vie de garçon/Enterrement de vie de jeune fille;Cadeau/Surprise;Sapin/Guirlande;Père Noël/Lutin;Œuf de Pâques/Chocolat;Soleil/Lune;Pluie/Neige;Volcan/Montagne;Océan/Lac;Orage/Tempête;Arc-en-ciel/Aurore boréale;Désert/Savane;Rivière/Cascade;Fleur/Arbre;Nuage/Brouillard;Île/Presqu'île;Rose/Tulipe;Tournesol/Marguerite;Sapin/Palmier;Étoile/Planète;Tremblement de terre/Tsunami;Grêle/Verglas;Sable/Galet;Glacier/Iceberg;Herbe/Mousse;Feuille/Pétale;Été/Printemps;Hiver/Automne;Matin/Soir;Éclair/Tonnerre;Cuisine/Salle de bain;Canapé/Fauteuil;Lit/Hamac;Frigo/Congélateur;Douche/Baignoire;Four/Micro-ondes;Balcon/Terrasse;Grenier/Cave;Télé/Ordinateur;Toilettes/Lavabo;Chambre/Salon;Garage/Cabane;Escalier/Ascenseur;Porte/Portail;Lave-linge/Lave-vaisselle;Grille-pain/Bouilloire;Maison/Appartement;Piscine/Jacuzzi;Jeu vidéo/Jeu de société;Livre/BD;Film/Série;Guitare/Piano;Peinture/Dessin;Podcast/Radio;Puzzle/Lego;Cartes/Dés;Échecs/Dames;Photo/Vidéo;Bowling/Billard;Violon/Violoncelle;Batterie/Tambour;Flûte/Clarinette;Rap/Rock;Opéra/Comédie musicale;Dessin animé/Manga;Instagram/TikTok;Snapchat/WhatsApp;Netflix/YouTube;Console/PC;Selfie/Photo de groupe;Roman/Poème;Cinéma/Télé;Tricot/Couture;Pêche/Chasse;Monopoly/Uno;Loto/Bingo;Cache-cache/Chat perché;Pirate/Viking;Sorcière/Fée;Vampire/Zombie;Super-héros/Ninja;Roi/Prince;Reine/Princesse;Chevalier/Mousquetaire;Astronaute/Extraterrestre;Cowboy/Shérif;Fantôme/Momie;Dragon/Dinosaure;Sirène/Licorne;Robot/Cyborg;Ange/Démon;Géant/Ogre;Nain/Lutin;Indien/Cowboy;Samouraï/Ninja;Loup-garou/Vampire;Bébé/Enfant;Grand-mère/Grand-père;Frère/Cousin;Mari/Copain;Voisin/Collègue;Ami/Meilleur ami;Prof/Élève;Patron/Chef;Rire/Sourire;Pleurer/Crier;Courir/Marcher;Dormir/Sieste;Bisou/Câlin;Peur/Stress;Joie/Fierté;Mensonge/Secret;Rêve/Cauchemar;Amour/Amitié;Argent/Or;Diamant/Rubis;Billet/Pièce;Carte bancaire/Chèque;Main/Pied;Bras/Jambe;Œil/Oreille;Nez/Bouche;Cheveux/Barbe;Dent/Langue;Genou/Coude;Cœur/Poumon;Rhume/Grippe;Pansement/Plâtre;Vaccin/Piqûre;Lundi/Vendredi;Week-end/Vacances;Minuit/Midi;Rouge/Rose;Bleu/Violet;Jaune/Orange;Noir/Gris;Blanc/Beige;Vert/Turquoise;Cercle/Ovale;Carré/Rectangle;Triangle/Pyramide;Wi-Fi/Bluetooth;Email/SMS;Appel/Visio;Mot de passe/Code PIN;Google/Wikipedia;Batman/Spider-Man;Mario/Sonic;Harry Potter/Le Seigneur des anneaux;Titanic/Avatar;Le Roi Lion/Le Livre de la jungle;Blanche-Neige/Cendrillon;Shrek/Les Minions;Star Wars/Star Trek".split(";").map(x=>x.split("/"));
+
+/* ---------- Données : Qui de nous deux ---------- */
+const QUESTIONS = {
+  "Classique":["Qui est le plus en retard ?","Qui dort le plus ?","Qui est le plus gourmand ?","Qui pleure devant les films ?","Qui est le plus bordélique ?","Qui passe le plus de temps sur son téléphone ?","Qui cuisine le mieux ?","Qui est le plus têtu ?","Qui chante le plus faux ?","Qui a le plus mauvais sens de l'orientation ?","Qui rit le plus fort ?","Qui oublie le plus les anniversaires ?","Qui est le plus maniaque ?","Qui est le plus râleur ?","Qui survivrait le plus longtemps sur une île déserte ?","Qui est le plus sportif ?","Qui ferait le meilleur prof ?","Qui deviendra célèbre ?","Qui dépense le plus d'argent ?","Qui est le plus peureux ?"],
+  "Soirée":["Qui finit toujours la soirée en dernier ?","Qui danse le plus mal ?","Qui part sans dire au revoir ?","Qui raconte le plus de bêtises après minuit ?","Qui monopolise la musique ?","Qui s'endort en premier en soirée ?","Qui a le plus de photos gênantes ?","Qui est le roi ou la reine du karaoké ?","Qui mange tout le buffet ?","Qui a déjà oublié comment il est rentré ?","Qui drague le plus en soirée ?","Qui envoie des messages qu'il regrette le lendemain ?","Qui organise le mieux une fête ?","Qui se fait le plus remarquer ?","Qui lance toujours les jeux à boire ?"],
+  "Épicé":["Qui a le plus d'ex ?","Qui tombe amoureux le plus vite ?","Qui a déjà stalké un ex sur les réseaux ?","Qui est le plus jaloux ?","Qui ment le mieux ?","Qui garde le moins bien un secret ?","Qui a déjà fait le premier pas ?","Qui a le plus de crushs secrets ?","Qui a déjà envoyé un message à la mauvaise personne ?","Qui pourrait tromper ?","Qui est le plus romantique ?","Qui se marie en premier ?","Qui a la pire histoire de rencard ?","Qui est le plus séducteur ?","Qui a déjà ghosté quelqu'un ?"],
+  "Délire":["Qui survivrait le moins longtemps dans un film d'horreur ?","Qui pourrait devenir un méchant de film ?","Qui se ferait arnaquer le plus facilement ?","Qui parlerait aux animaux s'il le pouvait ?","Qui serait le premier à mourir dans une apocalypse zombie ?","Qui pourrait vivre dans une grotte ?","Qui croit le plus aux extraterrestres ?","Qui serait le pire président ?","Qui gagnerait à la télé-réalité ?","Qui pourrait manger n'importe quoi pour 100 € ?","Qui se perdrait dans un supermarché ?","Qui ferait le meilleur espion ?"]
+};
+
+const JAMAIS = {
+  "Classique":["mangé quelque chose tombé par terre","fait semblant d'être malade pour ne pas aller en cours ou au travail","menti sur mon âge","pleuré devant un dessin animé","raté un train ou un avion","envoyé un message à la mauvaise personne","oublié l'anniversaire d'un proche","chanté sous la douche à fond","dormi plus de 14 heures d'affilée","cassé un téléphone","fait une nuit blanche","eu un fou rire à un moment très mal choisi","parlé tout seul dans la rue","fait semblant de connaître une chanson","perdu mes clés","mangé un pot de Nutella entier","eu peur du noir après 15 ans","stalké quelqu'un sur Instagram","pris un selfie dans les toilettes","fait semblant de rire à une blague nulle","porté le même t-shirt trois jours de suite","menti pour éviter une soirée","raconté un secret qu'on m'avait confié","appelé un prof « maman » ou « papa »","été viré d'un cours","fait une chute ridicule en public","triché à un jeu de société","regardé une série entière en un week-end","eu un surnom gênant","fait un régime qui a duré moins d'une journée"],
+  "Soirée":["vomi en soirée","oublié comment je suis rentré","dansé sur une table","envoyé un message que j'ai regretté le lendemain","été le dernier à quitter une fête","été le premier à m'endormir en soirée","fait un karaoké devant des inconnus","perdu mon téléphone en soirée","mangé un kebab à 4 heures du matin","dormi chez quelqu'un sans prévenir mes parents","menti à mes parents sur l'endroit où j'étais","pris un taxi seul la nuit","fait une soirée qui a duré jusqu'au matin","été refusé à l'entrée d'une boîte","appelé un ex en soirée","fini une soirée en pleurs","embrassé quelqu'un dont je ne connaissais pas le prénom","organisé une fête chez moi sans le dire","pris une photo gênante que j'ai supprimée le lendemain","gagné un concours de danse"],
+  "Épicé":["eu un crush sur quelqu'un présent ici","embrassé quelqu'un de ce groupe","eu deux crushs en même temps","menti pour sortir avec quelqu'un","été largué par message","largué quelqu'un par message","ghosté quelqu'un","envoyé une photo osée","eu un rencard catastrophique","été jaloux d'un ami","embrassé un ou une ex d'un ami","fait le premier pas","eu un coup de foudre","dragué un serveur ou une serveuse","utilisé une appli de rencontre","été amoureux d'un prof","regardé le téléphone de mon ou ma partenaire","dit « je t'aime » sans le penser","eu un rêve bizarre avec quelqu'un d'ici","flirté pour obtenir quelque chose"]
+};
+const AV = {
+  "Soft":{
+    action:["Imite un animal pendant 30 secondes, les autres doivent deviner lequel.","Chante le refrain de ta chanson préférée.","Fais 10 pompes.","Parle avec un accent pendant les 3 prochains tours.","Fais une déclaration d'amour à une plante ou un objet.","Laisse {X} te faire une coiffure.","Danse sans musique pendant 30 secondes.","Raconte une blague. Si personne ne rit, refais une action.","Imite un autre joueur, les autres doivent deviner qui.","Fais un compliment sincère à chaque joueur.","Mange une cuillère d'un mélange choisi par le groupe.","Tiens la planche pendant 30 secondes.","Parle uniquement en chantant jusqu'à ton prochain tour.","Fais le tour de la pièce à cloche-pied.","Montre la dernière photo de ta galerie.","Fais ta meilleure imitation d'un présentateur télé.","Mets tes chaussettes sur tes mains jusqu'au prochain tour.","Dessine le portrait de {X} en 30 secondes.","Fais rire {X} sans le toucher.","Lis à voix haute ton dernier message envoyé."],
+    verite:["Quelle est ta plus grosse peur ?","Quel est ton plus gros mensonge ?","Quel est le pire cadeau que tu aies reçu ?","Quelle est ta pire honte à l'école ?","Si tu pouvais échanger ta vie avec quelqu'un ici, qui ?","Quelle est la chose la plus bizarre que tu aies mangée ?","Quel est ton talent caché ?","Quelle célébrité aimerais-tu rencontrer ?","Quel est ton pire défaut ?","Quelle est ta chanson honteuse préférée ?","Qu'est-ce que tu penses vraiment de {X} ?","Quel est ton plus beau souvenir ?","As-tu déjà menti dans ce jeu ?","Quelle appli utilises-tu le plus ?","Quelle est la dernière fois que tu as pleuré ?","Quel métier voulais-tu faire petit ?","Quel est ton rêve le plus fou ?","Qui ici te fait le plus rire ?","Quelle est ta plus grosse bêtise d'enfant ?","Que ferais-tu avec un million d'euros ?"]
+  },
+  "Épicé":{
+    action:["Envoie « Tu me manques » à la troisième personne de tes contacts.","Laisse {X} écrire un statut sur ton réseau social préféré.","Fais un massage des épaules à {X} pendant 30 secondes.","Fais ta meilleure danse sensuelle pendant 20 secondes.","Laisse le groupe lire tes 5 derniers messages.","Murmure quelque chose de mignon à l'oreille de {X}.","Assieds-toi sur les genoux de {X} jusqu'au prochain tour.","Appelle un ami et chante-lui joyeux anniversaire.","Fais une déclaration d'amour à {X} comme dans un film.","Montre ton historique de recherche.","Échange un vêtement avec {X}.","Fais un bisou sur la joue de {X}.","Imite ta façon de draguer.","Like une vieille photo de ton ex.","Laisse {X} choisir ta photo de profil pour 24 heures."],
+    verite:["Qui ici trouves-tu le plus attirant ?","Quel est ton pire rencard ?","As-tu déjà eu un crush sur quelqu'un ici ?","Quelle est la chose la plus folle que tu aies faite par amour ?","Combien de personnes as-tu embrassées ?","Quel est ton plus gros regret amoureux ?","As-tu déjà trompé quelqu'un ?","Quel est ton type de personne idéal ?","As-tu déjà stalké un ex ?","Quel est le message le plus gênant que tu aies envoyé ?","Avec qui ici irais-tu en rencard ?","Qu'est-ce qui te fait craquer chez quelqu'un ?","As-tu déjà menti à {X} ?","Quel est ton plus gros secret ?","Si tu devais embrasser quelqu'un ici, qui ?"]
+  }
+};
+
+/* ---------- Petits outils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]} return a; };
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem("jds-"+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem("jds-"+k, JSON.stringify(v)); }catch(e){} }
+};
+const S = { players: store.get("players", []), cat: store.get("cat","tous") };
+const CATS = [["tous","Tous","🎲"],["ambiance","Ambiance","🎉"],["boire","À boire","🍻"],["devinettes","Devinettes et quiz","🧠"],["bluff","Rôles cachés","🕵️"],["petit","Seul ou à deux","👤"]];
+const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=2 : g.cat===k);
+if(!CATS.some(c=>c[0]===S.cat)) S.cat="tous";
+const savePlayers = () => store.set("players", S.players);
+const app = $("#app");
+let TIMERS = [];
+const clearTimers = () => { TIMERS.forEach(clearInterval); TIMERS=[]; };
+const render = html => { clearTimers(); app.innerHTML = html; try{ window.scrollTo(0,0); }catch(e){} };
+/* Compte à rebours affiché dans el ; onEnd quand il atteint 0. Renvoie une fonction stop. */
+const countdown = (el, sec, onEnd, onTick) => { const end=Date.now()+sec*1000; let done=false;
+  const f=()=>{ const s=Math.max(0,Math.ceil((end-Date.now())/1000)); if(el) el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; if(onTick) onTick(s);
+    if(!s&&!done){ done=true; stop(); onEnd&&onEnd(); } };
+  const id=setInterval(f,200); TIMERS.push(id); const stop=()=>clearInterval(id); f(); return stop; };
+/* Pioche sans répétition entre les parties (mémorisée sur le téléphone) */
+const deckOf = (key, arr) => ({ draw(){ let used=store.get("used-"+key,[]); if(used.length>=arr.length) used=[];
+  const free=[]; for(let i=0;i<arr.length;i++) if(!used.includes(i)) free.push(i); const k=free[rnd(free.length)]; used.push(k); store.set("used-"+key,used); return arr[k]; } });
+let AC; const beep = (f=880, d=.08, type="sine", vol=.15) => { try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.value=vol; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d); o.stop(AC.currentTime+d+.02); }catch(e){} };
+const mono = (letter, color) => `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="50" r="40" fill="#0b2a22"/><circle cx="48" cy="50" r="30" fill="none" stroke="${color}" stroke-width="2"/><text x="48" y="64" text-anchor="middle" font-family="Fredoka" font-size="42" fill="#f5f0e6">${letter}</text></svg>`;
+const turnOf = (i) => S.players.length ? S.players[i % S.players.length] : "";
+const hdr = (title, back) => `<div class="top"><button class="back" id="back" aria-label="Retour">‹</button><h2>${title}</h2></div>`;
+const onBack = fn => { const b=$("#back"); if(b) b.onclick = fn; };
+
+/* ---------- Illustrations des cartes ---------- */
+const ART = {
+  imposteur:`<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="50" r="40" fill="#0b2a22"/><path d="M20 56c0-17 12-30 28-30s28 13 28 30" fill="#d8434b"/><rect x="16" y="52" width="64" height="14" rx="7" fill="#a92f36"/><ellipse cx="36" cy="44" rx="9" ry="6" fill="#fff"/><ellipse cx="60" cy="44" rx="9" ry="6" fill="#fff"/><circle cx="39" cy="45" r="3.5" fill="#18201c"/><circle cx="63" cy="45" r="3.5" fill="#18201c"/><path d="M28 34l14 5M68 34l-14 5" stroke="#18201c" stroke-width="4" stroke-linecap="round"/><path d="M38 76q10 6 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  quiDeNousDeux:`<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="50" r="40" fill="#0b2a22"/><circle cx="32" cy="42" r="13" fill="#e7d3a3"/><circle cx="64" cy="42" r="13" fill="#f5f0e6"/><path d="M12 82c2-14 10-22 20-22s18 8 20 22z" fill="#e7d3a3"/><path d="M44 82c2-14 10-22 20-22s18 8 20 22z" fill="#f5f0e6"/><circle cx="28" cy="40" r="2.5" fill="#18201c"/><circle cx="36" cy="40" r="2.5" fill="#18201c"/><circle cx="60" cy="40" r="2.5" fill="#18201c"/><circle cx="68" cy="40" r="2.5" fill="#18201c"/><text x="48" y="24" text-anchor="middle" font-family="Fredoka" font-size="22" fill="#d8434b">?</text></svg>`,
+  jeNaiJamais:`<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="50" r="40" fill="#0b2a22"/><path d="M30 28h36l-5 50a5 5 0 0 1-5 4H40a5 5 0 0 1-5-4z" fill="#e7d3a3"/><path d="M33 46h30l-3 32a4 4 0 0 1-4 3H40a4 4 0 0 1-4-3z" fill="#bba673"/><rect x="28" y="24" width="40" height="7" rx="3.5" fill="#f5f0e6"/><circle cx="44" cy="58" r="3" fill="#f5f0e6"/><circle cx="54" cy="66" r="2" fill="#f5f0e6"/></svg>`,
+  actionVerite:`<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="50" r="40" fill="#0b2a22"/><rect x="16" y="30" width="34" height="44" rx="7" fill="#e7d3a3" transform="rotate(-12 33 52)"/><rect x="46" y="30" width="34" height="44" rx="7" fill="#d8434b" transform="rotate(12 63 52)"/><text x="33" y="60" text-anchor="middle" font-family="Fredoka" font-size="22" fill="#18201c" transform="rotate(-12 33 52)">A</text><text x="63" y="60" text-anchor="middle" font-family="Fredoka" font-size="22" fill="#fff" transform="rotate(12 63 52)">V</text></svg>`,
+  palmier:`<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="50" r="40" fill="#0b2a22"/><rect x="24" y="26" width="30" height="42" rx="5" fill="#f5f0e6" transform="rotate(-14 39 47)"/><rect x="42" y="26" width="30" height="42" rx="5" fill="#f5f0e6" transform="rotate(10 57 47)"/><text x="57" y="56" text-anchor="middle" font-size="22" fill="#d8434b" transform="rotate(10 57 47)">♥</text><text x="36" y="50" text-anchor="middle" font-size="18" fill="#18201c" transform="rotate(-14 39 47)">♠</text></svg>`
+};
+
+/* ---------- Registre des jeux : pour ajouter un jeu, ajoute une entrée ici ---------- */
+const GAMES = [
+  { id:"imposteur", cat:"bluff", name:"L'Imposteur", color:"#d8434b", min:3, max:20,
+    desc:"Tout le monde a le même mot… sauf l'imposteur. Avec Mr. White en option !", start:()=>Imposteur.setup() },
+  { id:"quiDeNousDeux", cat:"ambiance", name:"Qui de nous deux", color:"#b8892c", min:1, max:20,
+    desc:"Une question, on pointe du doigt la personne qui correspond le plus.", start:()=>QuiDeNousDeux.setup() },
+  { id:"jeNaiJamais", cat:"ambiance", name:"Je n'ai jamais", color:"#1f8a5c", min:1, max:20,
+    desc:"Ceux qui l'ont déjà fait boivent une gorgée… et racontent !", start:()=>JeNaiJamais.setup() },
+  { id:"actionVerite", cat:"ambiance", name:"Action ou vérité", color:"#2c7fb8", min:2, max:20,
+    desc:"Chacun son tour : un défi à relever ou une question à laquelle répondre.", start:()=>ActionVerite.setup() },
+  { id:"palmier", name:"Le Palmier", color:"#d8434b", min:2, max:20, cat:"boire",
+    desc:"Le jeu à boire avec 52 cartes : chaque carte piochée est un gage.", start:()=>Palmier.setup() }
+];
+
+/* ---------- Menu : titre sur deux lignes, illustration, néon ---------- */
+const TITLES = { imposteur:["Le jeu de","l'Imposteur"], quiDeNousDeux:["Qui de nous","Deux"], jeNaiJamais:["Je n'ai","Jamais"], actionVerite:["Action ou","Vérité"], palmier:["Le jeu du","Palmier"],
+  tuPreferes:["Tu","Préfères"], quiPourrait:["Qui","Pourrait"], menteur:["Le","Menteur"], devineNeuf:["Devine","Neuf"], motInterdit:["Le mot","Interdit"], mimes:["Les","Mimes"], quiSuisJe:["Qui","Suis-je ?"],
+  dessine:["Dessine et","Devine"], bombe:["La","Bombe"], petitBac:["Le petit","Bac"], pendu:["Le","Pendu"], mafia:["La","Mafia"], pyramide:["La","Pyramide"], vingtEtUn:["Le","21"] };
+const ICONS = { imposteur:"🕵️", quiDeNousDeux:"👉", jeNaiJamais:"🤞", actionVerite:"⁉️", palmier:"🌴", tuPreferes:"⚖️", quiPourrait:"🫵", menteur:"🤥", devineNeuf:"9️⃣", motInterdit:"🤐", mimes:"🎭", quiSuisJe:"🤔",
+  dessine:"🎨", bombe:"💣", petitBac:"📝", pendu:"🪢", mafia:"🔫", pyramide:"🔺", vingtEtUn:"🍻" };
+const NEON = { imposteur:"#ff3d7f", quiDeNousDeux:"#ffc53d", jeNaiJamais:"#ff9f1c", actionVerite:"#3dd6ff", palmier:"#4dff9a", tuPreferes:"#b57bff", quiPourrait:"#ff8a3d", menteur:"#ff5c5c", devineNeuf:"#ffd23d",
+  motInterdit:"#ff3d7f", mimes:"#3dd6ff", quiSuisJe:"#9dff5c", dessine:"#ff7ae0", bombe:"#ff5c3d", petitBac:"#5cc8ff", pendu:"#c9a7ff", mafia:"#ff3d5e", pyramide:"#ffc53d", vingtEtUn:"#4dffcf" };
+
+/* ---------- Accueil ---------- */
+function home(){
+  const n = S.players.length;
+  const CARD = g=>{ const ok = n>=g.min, [t1,t2]=TITLES[g.id]||["",g.name]; return `<button class="game ${ok?"":"locked"}" data-game="${g.id}" style="--c:${NEON[g.id]||g.color}" aria-label="${esc(g.name)}">${ok?"":`<span class="need">${g.min} joueur${g.min>1?"s":""} min.</span>`}<span class="ico" aria-hidden="true">${ICONS[g.id]||"🎲"}</span><span class="t1">${t1}</span><span class="t2">${t2}</span></button>`; };
+  render(`
+    <div class="hero"><h1>Jeux de <span style="color:var(--gold);text-shadow:0 0 18px rgba(255,197,61,.6)">soirée</span></h1><p class="mute" style="margin:8px 0 0">Un seul téléphone qu'on se passe, de 1 à 20 joueurs.</p></div>
+    <section class="panel">
+      <div class="phead"><p class="label">Joueurs · ${n}/20</p>${n?`<button class="link" id="clear">Tout effacer</button>`:""}</div>
+      <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${n>=20?"disabled":""}>Ajouter</button></form>
+      <div class="players">${S.players.map((p,i)=>`<span class="pl">${esc(p)}<button data-del="${i}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("") || `<span class="mute small">Ajoutez les prénoms un par un, ils restent enregistrés pour la prochaine fois.</span>`}</div>
+    </section>
+    <nav class="catbar" aria-label="Catégories de jeux">${CATS.map(([k,l,e])=>`<button class="chip ${S.cat===k?"on":""}" data-cat="${k}" aria-pressed="${S.cat===k}"><span aria-hidden="true">${e}</span> ${l} <span class="cnt">${GAMES.filter(g=>inCat(g,k)).length}</span></button>`).join("")}</nav>
+    ${(S.cat==="tous" ? CATS.filter(([k])=>k!=="tous"&&k!=="petit") : CATS.filter(([k])=>k===S.cat)).map(([k,l,e])=>{
+      const list=GAMES.filter(g=>inCat(g,k)).sort((a,b)=>(n<a.min)-(n<b.min));
+      return list.length?`<h3 class="cathead"><span aria-hidden="true">${e}</span> ${l} <span class="cnt">${list.length} jeu${list.length>1?"x":""}</span></h3>
+    <section class="games">${list.map(CARD).join("")}</section>`:""; }).join("")}
+    <div class="game soon"><h3>Une idée de jeu ?</h3><p>Demande-la, elle sera ajoutée ici.</p></div>
+    <p class="note" style="margin-top:8px"><button class="tip" id="tip">Le jeu te plaît ? Offre un verre au créateur</button></p>
+    <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt">Merci ! 🍹</h3><p style="margin:0">Si tu veux remercier le créateur de ce jeu, voici son IBAN :</p><p class="iban" id="iban">FR76 4061 8802 6400 0402 7735 363</p><button class="btn sun" id="cp">Copier l'IBAN</button><button class="btn alt" id="cl">Fermer</button></div></div>`);
+  { const ov=$("#ov"), cp=$("#cp"), close=()=>{ ov.hidden=true; };
+    $("#tip").onclick=()=>{ ov.hidden=false; cp.textContent="Copier l'IBAN"; cp.focus(); };
+    $("#cl").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
+    cp.onclick=()=>{ const v="FR7640618802640004027735363", ok=()=>{ cp.textContent="IBAN copié ✓"; }, fail=()=>{ const r=document.createRange(); r.selectNodeContents($("#iban")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); cp.textContent="Sélectionné : fais Copier"; };
+      try{ navigator.clipboard.writeText(v).then(ok,fail); }catch(e){ fail(); } }; }
+  $("#addForm").onsubmit = e => { e.preventDefault(); const v=$("#name").value.trim(); if(!v||S.players.length>=20) return;
+    let name=v, k=2; while(S.players.includes(name)) name=`${v} ${k++}`; S.players.push(name); savePlayers(); home(); $("#name").focus(); };
+  const cl=$("#clear"); if(cl) cl.onclick=()=>{ if(cl.dataset.sure){ S.players=[]; savePlayers(); home(); } else { cl.dataset.sure=1; cl.textContent="Appuie encore pour confirmer"; } };
+  app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.cat; store.set("cat",S.cat); home(); const t=$(".catbar"); if(t&&t.getBoundingClientRect().top<0) t.scrollIntoView({block:"start"}); });
+  const on=$(".catbar .on"); if(on&&on.scrollIntoView) on.scrollIntoView({block:"nearest",inline:"center"});
+  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.players.splice(+b.dataset.del,1); savePlayers(); home(); });
+  app.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{ const g=GAMES.find(x=>x.id===b.dataset.game);
+    if(S.players.length<g.min){ const i=$("#name"); i.placeholder=`Ajoute au moins ${g.min} joueurs`; i.focus(); i.scrollIntoView&&i.scrollIntoView({block:"center"}); return; } g.start(); });
+}
+
+/* ---------- Jeu : L'Imposteur ---------- */
+const Imposteur = {
+  cfg: Object.assign({ nb:1, white:0, timer:3 }, store.get("imp-cfg2", {})),
+  limits(){ const n=S.players.length; return { maxSpecial: Math.max(1, n-2) }; },
+  setup(){
+    const c=this.cfg, n=S.players.length, {maxSpecial}=this.limits();
+    while(c.nb+c.white>maxSpecial){ if(c.white>0) c.white--; else c.nb--; }
+    if(c.nb+c.white<1) c.nb=1;
+    const used=store.get("imp-used",[]).length;
+    render(`${hdr("L'Imposteur")}
+      <section class="panel"><p style="margin:0">Tout le monde reçoit le même mot. Les <b>imposteurs</b> reçoivent un mot qui ressemble (banane / pomme) et ne savent pas qu'ils sont imposteurs. <b>Mr. White</b>, lui, n'a aucun mot et doit bluffer.</p>
+        <p class="mute small" style="margin:10px 0 0">${PAIRS.length} paires de mots, jamais deux fois la même tant que la liste n'est pas épuisée (${used} déjà jouées).</p></section>
+      <section class="panel"><div class="row">
+        <div><p class="label">Imposteurs</p><div class="stepper"><button id="m1" aria-label="Un imposteur de moins">−</button><b>${c.nb}</b><button id="p1" aria-label="Un imposteur de plus">+</button></div></div>
+        <div><p class="label">Mr. White</p><div class="stepper"><button id="m3" aria-label="Un Mr. White de moins">−</button><b>${c.white}</b><button id="p3" aria-label="Un Mr. White de plus">+</button></div></div>
+      </div>
+      <p class="mute small" style="margin:12px 0 0">Avec ${n} joueurs : ${maxSpecial} rôle${maxSpecial>1?"s":""} spécia${maxSpecial>1?"ux":"l"} au maximum (imposteurs + Mr. White).</p></section>
+      <section class="panel"><p class="label">Chrono de discussion</p><div class="stepper"><button id="m2" aria-label="Moins">−</button><b>${c.timer?c.timer+" min":"aucun"}</b><button id="p2" aria-label="Plus">+</button></div></section>
+      <button class="btn" id="go">Distribuer les mots</button>
+      ${used?`<button class="btn alt" id="reset">Remettre tous les mots à zéro</button>`:""}`);
+    onBack(home);
+    const save=()=>{ store.set("imp-cfg2",c); this.setup(); };
+    $("#m1").onclick=()=>{ if(c.nb>0 && c.nb+c.white>1) c.nb--; save(); };
+    $("#p1").onclick=()=>{ if(c.nb+c.white<maxSpecial) c.nb++; save(); };
+    $("#m3").onclick=()=>{ if(c.white>0 && c.nb+c.white>1) c.white--; save(); };
+    $("#p3").onclick=()=>{ if(c.nb+c.white<maxSpecial) c.white++; save(); };
+    $("#m2").onclick=()=>{ c.timer=Math.max(0,c.timer-1); save(); };
+    $("#p2").onclick=()=>{ c.timer=Math.min(10,c.timer+1); save(); };
+    $("#go").onclick=()=>this.deal();
+    const r=$("#reset"); if(r) r.onclick=()=>{ store.set("imp-used",[]); this.setup(); };
+  },
+  pickPair(){
+    let used=store.get("imp-used",[]); if(used.length>=PAIRS.length) used=[];
+    const free=[]; for(let i=0;i<PAIRS.length;i++) if(!used.includes(i)) free.push(i);
+    const k=free[rnd(free.length)]; used.push(k); store.set("imp-used",used);
+    return PAIRS[k];
+  },
+  deal(){
+    const c=this.cfg, pair=this.pickPair();
+    const swap=Math.random()<.5, word=swap?pair[1]:pair[0], impWord=swap?pair[0]:pair[1];
+    const order=shuffle(S.players), roles={}, pool=shuffle(order);
+    order.forEach(p=>roles[p]="civil");
+    pool.slice(0,c.nb).forEach(p=>roles[p]="imp");
+    pool.slice(c.nb,c.nb+c.white).forEach(p=>roles[p]="white");
+    this.round={ word, impWord, order, roles, i:0 };
+    this.pass();
+  },
+  pass(){
+    const r=this.round, p=r.order[r.i];
+    render(`${hdr(`Joueur ${r.i+1} / ${r.order.length}`)}
+      <div class="secret pop"><p class="mute" style="margin:0">Passe le téléphone à</p><div class="big who">${esc(p)}</div><p class="mute" style="margin:0">Ne regarde pas l'écran des autres !</p></div>
+      <button class="btn sun" id="see">Je suis ${esc(p)}, voir mon mot</button>`);
+    onBack(()=>this.setup());
+    $("#see").onclick=()=>this.show();
+  },
+  show(){
+    const r=this.round, p=r.order[r.i], role=r.roles[p], last=r.i===r.order.length-1;
+    render(`${hdr(esc(p))}
+      <div class="secret pop ${role==="white"?"imp":"shown"}">
+        ${role==="white"?`<div class="big">Tu es Mr. White</div><p style="margin:0;font-weight:700">Tu n'as pas de mot. Écoute les autres et bluffe ! Si on t'élimine, tu pourras taper le mot des civils sur le téléphone : si c'est le bon, tu gagnes !</p>`
+          :`<p style="margin:0;font-weight:800">Ton mot secret</p><div class="big">${esc(role==="imp"?r.impWord:r.word)}</div><p style="margin:0;font-weight:700">Mémorise-le et ne le montre à personne.</p>`}
+      </div>
+      <button class="btn" id="next">${last?"Cacher et commencer la partie":"Cacher et passer au suivant"}</button>`);
+    onBack(()=>this.pass());
+    $("#next").onclick=()=>{ if(last) this.discuss(); else { r.i++; this.pass(); } };
+  },
+  discuss(){
+    const r=this.round, c=this.cfg; if(!r.out){ r.out=[]; r.turn=0; } r.turn++;
+    const alive=r.order.filter(p=>!r.out.includes(p)), ok=alive.filter(p=>r.roles[p]!=="white"), first=(ok.length?ok:alive)[rnd((ok.length?ok:alive).length)];
+    render(`${hdr(`Tour ${r.turn}`)}
+      <section class="panel"><p style="margin:0">Chacun dit <b>un mot</b> en rapport avec son mot secret, chacun son tour. Ensuite, discutez et votez pour <b>éliminer un joueur</b>. Seul son rôle sera révélé.</p></section>
+      <div class="secret pop"><p class="mute" style="margin:0">C'est</p><div class="big who">${esc(first)}</div><p class="mute" style="margin:0">qui commence · ${alive.length} joueurs en jeu</p>
+        ${c.timer?`<div class="timer" id="t">${c.timer}:00</div><button class="btn alt" id="tgo" style="max-width:260px">Lancer le chrono</button>`:""}</div>
+      ${r.out.length?`<p class="note">Éliminés : ${r.out.map(p=>`${esc(p)} (${{civil:"civil",imp:"imposteur",white:"Mr. White"}[r.roles[p]]})`).join(", ")}</p>`:""}
+      <div class="row"><button class="btn alt" id="rev">Fin, tout révéler</button><button class="btn sun" id="vote">Éliminer un joueur</button></div>`);
+    onBack(()=>{ this.stop(); this.setup(); });
+    if(c.timer) $("#tgo").onclick=()=>this.startTimer(c.timer*60);
+    $("#rev").onclick=()=>{ this.stop(); this.reveal(); };
+    $("#vote").onclick=()=>{ this.stop(); this.vote(); };
+  },
+  vote(){
+    const r=this.round, alive=r.order.filter(p=>!r.out.includes(p));
+    render(`${hdr("Qui est éliminé ?")}<section class="panel"><p style="margin:0">Votez à main levée, puis touchez le joueur éliminé.</p></section>
+      <div class="picks">${alive.map(p=>`<button class="btn alt" data-o="${esc(p)}">${esc(p)}</button>`).join("")}</div>`);
+    onBack(()=>{ r.turn--; this.discuss(); });
+    app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>this.eliminate(b.dataset.o));
+  },
+  status(){ const r=this.round, alive=r.order.filter(p=>!r.out.includes(p)), spec=alive.filter(p=>r.roles[p]!=="civil").length, civ=alive.length-spec;
+    return spec===0?"civils":civ<=spec?"imposteurs":null; },
+  eliminate(p){
+    const r=this.round, role=r.roles[p]; r.out.push(p);
+    const lab={civil:"Civil",imp:"Imposteur",white:"Mr. White"}[role], win=this.status();
+    beep(role==="civil"?260:880,.25);
+    render(`${hdr("Éliminé")}
+      <div class="secret pop ${role==="civil"?"shown":"imp"}"><div class="big who">${esc(p)}</div><p style="margin:0;font-weight:700">était</p><div class="big">${lab}</div>
+        ${role==="white"?`<p style="margin:0;font-weight:700">Dernière chance ! Donnez le téléphone à ${esc(p)}.</p>`:""}</div>
+      ${role==="white"?`<section class="panel"><form class="wguess" id="wf"><p class="label" style="margin:0">${esc(p)}, tape le mot des civils sans le dire à voix haute</p>
+        <input type="text" id="wg" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Ton mot…" aria-label="Mot proposé par Mr. White">
+        <button class="btn sun" id="wcheck" disabled>Vérifier</button><p class="mute small" style="margin:0">Une seule tentative. Les accents et majuscules ne comptent pas.</p></form></section>`
+        :`<button class="btn" id="go">${win?"Voir le résultat":"Tour suivant"}</button>`}`);
+    onBack(()=>{ r.out.pop(); this.vote(); });
+    const go=$("#go"); if(go) go.onclick=()=>{ const w=this.status(); w?this.reveal(w):this.discuss(); };
+    const wf=$("#wf"); if(wf){ const inp=$("#wg"), bt=$("#wcheck");
+      inp.oninput=()=>bt.disabled=!inp.value.trim();
+      wf.onsubmit=e=>{ e.preventDefault(); if(!inp.value.trim()) return; inp.blur(); this.whiteResult(p, this.sameWord(inp.value, r.word)); }; }
+  },
+  norm(w){ return String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe").replace(/æ/g,"ae")
+    .replace(/^\s*(le|la|les|un|une|des|du|de la|l')\s*/,"").replace(/^l'/,"").replace(/[^a-z0-9]/g,"").replace(/(s|x)$/,""); },
+  sameWord(a,b){ a=this.norm(a); b=this.norm(b); if(!a) return false; if(a===b) return true;
+    if(b.length<6||Math.abs(a.length-b.length)>1) return false;
+    const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j;
+    for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    return d[a.length][b.length]<=1; },
+  whiteResult(p, ok){
+    const r=this.round;
+    if(ok){ beep(1046,.35); return this.reveal("white"); }
+    beep(200,.35,"square"); const win=this.status();
+    render(`${hdr("Raté !")}
+      <div class="secret pop shown"><div class="big who">${esc(p)}</div><p style="margin:0;font-weight:700">n'a pas trouvé le mot.</p><p class="mute" style="margin:0">Le mot reste secret, la partie continue.</p></div>
+      <button class="btn" id="go">${win?"Voir le résultat":"Tour suivant"}</button>`);
+    onBack(()=>this.setup());
+    $("#go").onclick=()=>{ const w=this.status(); w?this.reveal(w):this.discuss(); };
+  },
+  startTimer(sec){
+    this.stop(); const end=Date.now()+sec*1000, t=$("#t"), b=$("#tgo"); if(b) b.textContent="Relancer";
+    this.tick=setInterval(()=>{ const s=Math.max(0,Math.round((end-Date.now())/1000)); if(!t.isConnected) return this.stop();
+      t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; if(!s){ this.stop(); t.textContent="Temps écoulé !"; t.style.fontSize="40px"; t.style.color="var(--red)"; } },250);
+  },
+  stop(){ clearInterval(this.tick); },
+  reveal(win){
+    const r=this.round; r.out=r.out||[]; const imps=r.order.filter(p=>r.roles[p]==="imp"), whites=r.order.filter(p=>r.roles[p]==="white");
+    const lab={civil:r.word, imp:r.impWord, white:"Mr. White"};
+    const W={civils:["Les civils gagnent !","Tous les imposteurs et Mr. White sont éliminés."],imposteurs:["Les imposteurs gagnent !","Il ne reste plus assez de civils."],white:["Mr. White gagne !","Il a trouvé le mot des civils."]}[win];
+    render(`${hdr("Résultat")}
+      ${W?`<div class="secret ${win==="civils"?"shown":"imp"} pop" style="min-height:0"><div class="big">${W[0]}</div><p style="margin:0;font-weight:700">${W[1]}</p></div>`:""}
+      <div class="secret imp pop" style="min-height:0">
+        ${imps.length?`<p style="margin:0;font-weight:800">${imps.length>1?"Les imposteurs":"L'imposteur"}</p><div class="big who">${imps.map(esc).join(" & ")}</div>`:""}
+        ${whites.length?`<p style="margin:0;font-weight:800">Mr. White</p><div class="big who">${whites.map(esc).join(" & ")}</div>`:""}
+        <p style="margin:0;font-weight:700">Mot des joueurs : ${esc(r.word)}${imps.length?`<br>Mot des imposteurs : ${esc(r.impWord)}`:""}</p></div>
+      <ul class="list">${r.order.map(p=>`<li class="${r.roles[p]!=="civil"?"imp":""}"><span>${r.out.includes(p)?"✗ ":""}${esc(p)}</span><span>${esc(lab[r.roles[p]])}</span></li>`).join("")}</ul>
+      <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Rejouer</button></div>`);
+    onBack(home); $("#menu").onclick=home; $("#again").onclick=()=>this.deal();
+  }
+};
+
+/* ---------- Jeu : Qui de nous deux ---------- */
+const QuiDeNousDeux = {
+  cfg: store.get("qdnd-cfg", { cats:["Classique","Soirée"] }),
+  setup(){
+    const c=this.cfg;
+    render(`${hdr("Qui de nous deux")}
+      <section class="panel"><p class="label">Catégories de questions</p>
+        <div class="chips">${Object.keys(QUESTIONS).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)} (${QUESTIONS[k].length})</button>`).join("")}</div></section>
+      <section class="panel"><p style="margin:0">${S.players.length>=3?"À chaque question, l'appli tire deux joueurs au hasard. Au signal, les deux pointent du doigt celui qui correspond le plus. Le reste du groupe juge !":S.players.length===2?"À chaque question, comptez jusqu'à trois et pointez celui de vous deux qui correspond le plus.":"Joue seul ou en couple : lis la question et réponds pour toi et la personne de ton choix. Ajoute des prénoms à l'accueil pour tirer des duos."}</p></section>
+      <button class="btn" id="go" ${c.cats.length?"":"disabled"}>C'est parti</button>`);
+    onBack(home);
+    app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const k=b.dataset.c; c.cats=c.cats.includes(k)?c.cats.filter(x=>x!==k):[...c.cats,k]; store.set("qdnd-cfg",c); this.setup(); });
+    $("#go").onclick=()=>{ this.deck=shuffle(c.cats.flatMap(k=>QUESTIONS[k])); this.i=0; this.next(); };
+  },
+  next(){
+    if(this.i>=this.deck.length){ this.deck=shuffle(this.deck); this.i=0; }
+    const q=this.deck[this.i++], p=S.players, duo=p.length>=3?shuffle(p).slice(0,2):p.length===2?p:[];
+    render(`${hdr(`Question ${this.i}`)}
+      <div class="secret shown pop">${duo.length?`<div class="duo">${duo.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`:""}
+        <div class="big q">${esc(q)}</div><p style="margin:0;font-weight:800">3… 2… 1… pointez !</p></div>
+      <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">Question suivante</button></div>`);
+    onBack(()=>this.setup()); $("#menu").onclick=home; $("#nx").onclick=()=>this.next();
+  }
+};
+
+/* ---------- Jeu : Je n'ai jamais ---------- */
+const JeNaiJamais = {
+  cfg: store.get("jnj-cfg", { cats:["Classique","Soirée"] }),
+  setup(){
+    const c=this.cfg;
+    render(`${hdr("Je n'ai jamais")}
+      <section class="panel"><p style="margin:0">Lis la phrase à voix haute. Tous ceux qui l'ont <b>déjà fait</b> boivent une gorgée, lèvent la main ou perdent un point. Et on raconte l'histoire !</p></section>
+      <section class="panel"><p class="label">Catégories</p>
+        <div class="chips">${Object.keys(JAMAIS).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)} (${JAMAIS[k].length})</button>`).join("")}</div></section>
+      <button class="btn" id="go" ${c.cats.length?"":"disabled"}>C'est parti</button>`);
+    onBack(home);
+    app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const k=b.dataset.c; c.cats=c.cats.includes(k)?c.cats.filter(x=>x!==k):[...c.cats,k]; store.set("jnj-cfg",c); this.setup(); });
+    $("#go").onclick=()=>{ this.deck=shuffle(c.cats.flatMap(k=>JAMAIS[k])); this.i=0; this.next(); };
+  },
+  next(){
+    if(this.i>=this.deck.length){ this.deck=shuffle(this.deck); this.i=0; }
+    const q=this.deck[this.i++], p=S.players, reader=p.length?p[(this.i-1)%p.length]:"";
+    render(`${hdr(`Phrase ${this.i}`)}
+      <div class="secret shown pop">${reader?`<div class="duo"><span>${esc(reader)} lit</span></div>`:""}
+        <p style="margin:0;font-weight:800">Je n'ai jamais…</p><div class="big q">${esc(q)}</div></div>
+      <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">Phrase suivante</button></div>`);
+    onBack(()=>this.setup()); $("#menu").onclick=home; $("#nx").onclick=()=>this.next();
+  }
+};
+
+/* ---------- Jeu : Action ou vérité ---------- */
+const ActionVerite = {
+  cfg: store.get("av-cfg", { level:"Soft" }),
+  setup(){
+    const c=this.cfg;
+    render(`${hdr("Action ou vérité")}
+      <section class="panel"><p style="margin:0">Chacun son tour, l'appli désigne un joueur. Il choisit <b>Action</b> ou <b>Vérité</b> et doit relever le défi. S'il refuse, c'est un gage décidé par le groupe !</p></section>
+      <section class="panel"><p class="label">Niveau</p>
+        <div class="chips">${Object.keys(AV).map(k=>`<button class="chip ${c.level===k?"on":""}" data-l="${esc(k)}">${esc(k)}</button>`).join("")}</div></section>
+      <button class="btn" id="go">C'est parti</button>`);
+    onBack(home);
+    app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ c.level=b.dataset.l; store.set("av-cfg",c); this.setup(); });
+    $("#go").onclick=()=>{ this.order=shuffle(S.players); this.turn=0; this.decks={}; this.ask(); };
+  },
+  draw(kind){
+    const pool=AV[this.cfg.level][kind]; let d=this.decks[kind];
+    if(!d||!d.length) d=this.decks[kind]=shuffle(pool);
+    return d.pop();
+  },
+  ask(){
+    const p=this.order[this.turn%this.order.length];
+    render(`${hdr(`Tour ${this.turn+1}`)}
+      <div class="secret pop"><p class="mute" style="margin:0">C'est au tour de</p><div class="big who">${esc(p)}</div><p class="mute" style="margin:0">Action ou vérité ?</p></div>
+      <div class="row"><button class="btn sun" id="a">Action</button><button class="btn" id="v">Vérité</button></div>`);
+    onBack(()=>this.setup());
+    $("#a").onclick=()=>this.show(p,"action"); $("#v").onclick=()=>this.show(p,"verite");
+  },
+  show(p,kind){
+    const txt=this.draw(kind), others=this.order.filter(x=>x!==p), other=others.length?others[rnd(others.length)]:"quelqu'un";
+    render(`${hdr(esc(p))}
+      <div class="secret pop ${kind==="action"?"shown":"imp"}"><p style="margin:0;font-weight:800">${kind==="action"?"Action":"Vérité"}</p><div class="big q">${esc(txt.replace(/\{X\}/g,other))}</div></div>
+      <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">Joueur suivant</button></div>`);
+    onBack(()=>this.ask()); $("#menu").onclick=home; $("#nx").onclick=()=>{ this.turn++; this.ask(); };
+  }
+};
+
+/* ---------- Jeu : Le Palmier (jeu à boire avec un jeu de 52 cartes) ---------- */
+const SUITS=[["♠","noir"],["♥","rouge"],["♦","rouge"],["♣","noir"]];
+const VALUES=["A","2","3","4","5","6","7","8","9","10","V","D","R"];
+const Palmier = {
+  cfg: store.get("pal-cfg", { soft:false }),
+  rule(v,color){
+    const cs=this.cfg.soft?"3 gorgées":"cul sec";
+    const R={
+      "A": color==="rouge"?["As rouge",`Désigne un joueur : il boit ${cs}.`]:["As noir",`Tu bois ${cs}.`],
+      "2": color==="rouge"?["Deux rouge","Désigne un joueur : il boit 2 gorgées."]:["Deux noir","Tu bois 2 gorgées."],
+      "3": color==="rouge"?["Trois rouge","Désigne un joueur : il boit 3 gorgées."]:["Trois noir","Tu bois 3 gorgées."],
+      "4":["Four to the floor","Tout le monde crie « Four to the floor ! » en pointant le sol. Le dernier boit une gorgée."],
+      "5":["Five to the sky","Tout le monde crie « Five to the sky ! » en pointant le plafond. Le dernier boit une gorgée."],
+      "6":["Dans ma valise","« Dans ma valise, j'ai… » Chacun ajoute un objet en répétant toute la liste. Le premier qui se trompe boit 5 gorgées."],
+      "7":["Le thème","Choisis un thème (marques de voiture, pays…). Chacun donne un exemple à tour de rôle. Celui qui sèche ou répète boit 5 gorgées."],
+      "8":["Distribution","Tu distribues 8 gorgées : à une seule personne ou réparties comme tu veux."],
+      "9":["J'ai déjà / Je n'ai jamais","Dis « J'ai déjà… » ou « Je n'ai jamais… ». Ceux qui sont concernés boivent une gorgée."],
+      "10":["Freeze","Fige-toi discrètement quand tu veux pendant le tour. Le dernier à s'en rendre compte et à se figer boit une gorgée."],
+      "V":["Valet","Tous les garçons boivent une gorgée."],
+      "D":["Dame","Toutes les filles boivent une gorgée."],
+      "R":["Roi","Pose une question à tout le monde. Ceux qui répondent boivent. Si quelqu'un répond « Ta gueule ! », c'est toi qui bois."]
+    };
+    return R[v];
+  },
+  setup(){
+    const c=this.cfg;
+    render(`${hdr("Le Palmier")}
+      <section class="panel"><p style="margin:0">Posez une bouteille au milieu. Chacun son tour, on pioche une carte et on applique son gage. On joue jusqu'à la dernière des 52 cartes.</p></section>
+      <section class="panel"><p class="label">Les As</p>
+        <div class="chips"><button class="chip ${!c.soft?"on":""}" data-s="0">Cul sec</button><button class="chip ${c.soft?"on":""}" data-s="1">Version douce : 3 gorgées</button></div></section>
+      <section class="panel"><p class="label">Ce que veut dire chaque carte</p><ul class="rules">
+        ${VALUES.map(v=>{ const r=v==="A"||v==="2"||v==="3"?[this.rule(v,"rouge"),this.rule(v,"noir")]:[this.rule(v,"noir")];
+          return `<li><b>${{A:"As",V:"Valet",D:"Dame",R:"Roi"}[v]||v}</b><span>${r.map(x=>r.length>1?`${x[0].split(" ")[1]==="rouge"?"Rouge":"Noir"} : ${x[1]}`:`${x[0]} : ${x[1]}`).join("<br>")}</span></li>`; }).join("")}
+      </ul></section>
+      <p class="note">L'abus d'alcool est dangereux pour la santé. Buvez avec modération, gardez de l'eau à côté et ne prenez pas le volant. On peut aussi jouer avec du soft !</p>
+      <button class="btn" id="go">Battre le paquet</button>`);
+    onBack(home);
+    app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ c.soft=b.dataset.s==="1"; store.set("pal-cfg",c); this.setup(); });
+    $("#go").onclick=()=>{ this.deck=shuffle(SUITS.flatMap(s=>VALUES.map(v=>({v,s:s[0],color:s[1]})))); this.n=0; this.order=shuffle(S.players); this.waiting(); };
+  },
+  face(card,cls=""){
+    return `<div class="pcard ${card.color==="rouge"?"red":""} ${cls}"><div class="ix a">${card.v}<span>${card.s}</span></div><div class="mid">${card.s}</div><div class="ix b">${card.v}<span>${card.s}</span></div></div>`;
+  },
+  player(){ return this.order.length?this.order[this.n%this.order.length]:""; },
+  meter(){ return `<div style="width:100%"><div class="meter"><i style="width:${(this.n/52*100).toFixed(1)}%"></i></div><p class="note" style="margin-top:6px">${52-this.n} cartes restantes</p></div>`; },
+  waiting(){
+    const p=this.player();
+    render(`${hdr("Le Palmier")}
+      ${this.meter()}
+      <div class="table pop">${p?`<p class="mute" style="margin:0">Au tour de</p><div class="big who">${esc(p)}</div>`:""}
+        <div class="pcard back"><div class="mid">P</div></div></div>
+      <button class="btn sun" id="draw">Piocher une carte</button>`);
+    onBack(()=>this.setup());
+    $("#draw").onclick=()=>this.draw();
+  },
+  draw(){
+    const card=this.deck[this.n], p=this.player(), r=this.rule(card.v,card.color); this.n++;
+    const last=this.n>=52;
+    render(`${hdr(p?esc(p):"Le Palmier")}
+      ${this.meter()}
+      <div class="table">${this.face(card,"flip")}<div class="rule pop"><h3>${r[0]}</h3><p>${r[1]}</p></div></div>
+      <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">${last?"Fin de partie":"Joueur suivant"}</button></div>`);
+    onBack(()=>this.setup()); $("#menu").onclick=home;
+    $("#nx").onclick=()=>last?this.end():this.waiting();
+  },
+  end(){
+    render(`${hdr("Fin du paquet")}
+      <div class="secret shown pop"><div class="big">Le palmier est tombé</div><p style="margin:0">Les 52 cartes ont été jouées. Un verre d'eau pour tout le monde ?</p></div>
+      <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Nouvelle partie</button></div>`);
+    onBack(home); $("#menu").onclick=home; $("#again").onclick=()=>this.setup();
+  }
+};
+
+</script>
+<script src="games/ambiance.js"></script>
+<script src="games/devinettes.js"></script>
+<script src="games/room.js"></script>
+<script src="games/bac-online.js"></script>
+<script src="games/devineneuf-data.js"></script>
+<script src="games/devineneuf.js"></script>
+<script src="games/mafia.js"></script>
+<script src="games/boire.js"></script>
+<script>home();
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>

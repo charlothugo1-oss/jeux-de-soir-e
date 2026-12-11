@@ -1,0 +1,17 @@
+{
+  "name": "Jeux de soirée",
+  "short_name": "Jeux de soirée",
+  "description": "Plus de vingt jeux de soirée à jouer sur un seul téléphone qu'on se passe, de 1 à 20 joueurs.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0d2a",
+  "theme_color": "#0c0d2a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
