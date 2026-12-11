@@ -74,7 +74,7 @@ const DevineNeuf = {
     app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(this.found.has(i)) this.found.delete(i); else { this.found.add(i); beep(700+this.found.size*50,.08); }
       b.classList.toggle("on",this.found.has(i)); b.style.setProperty("--tc",t.color); $("#live").textContent=`${total()} pt${total()>1?"s":""}`; if(this.found.size===9){ beep(1320,.3); finish(); } });
     $("#stop").onclick=finish;
-    countdown(null,60,()=>{ beep(220,.6,"sawtooth",.12); finish(); },s=>{ $("#t").textContent=s; $("#tb").style.width=(s/60*100)+"%"; if(s<=5&&s>0&&s!==this._last){ this._last=s; beep(1200,.05); } });
+    countdown(null,60,()=>{ SFX.end(); finish(); },s=>{ $("#t").textContent=s; $("#tb").style.width=(s/60*100)+"%"; if(s<=5&&s>0&&s!==this._last){ this._last=s; SFX.tick(); } });
   },
   result(gain){ const t=this.teams[this.t]; t.score+=gain;
     const lastTeam=this.t===this.teams.length-1, lastRound=this.round>=this.cfg.rounds;

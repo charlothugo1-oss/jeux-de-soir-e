@@ -6,28 +6,47 @@ const QUI_POURRAIT = ["Qui pourrait finir en prison ?","Qui pourrait devenir pr�
 const MENTEUR_Q = ["Quel est le pire cadeau que tu aies reçu ?","Quelle est ta plus grosse peur ?","Quel est le dernier mensonge que tu as dit ?","Quel est ton plus beau voyage ?","Quelle est la chose la plus bizarre que tu aies mangée ?","Quelle est ta pire honte à l'école ?","Raconte ton premier rendez-vous.","Quel est ton talent caché ?","Quelle est la dernière chose qui t'a fait pleurer ?","Quelle célébrité as-tu déjà croisée ?","Quel est ton pire job ?","Raconte ta pire blessure.","Quelle bêtise as-tu faite petit ?","Quel est ton rêve le plus étrange ?","Quel objet as-tu toujours gardé depuis l'enfance ?","Quelle est la chose la plus chère que tu aies achetée ?","Raconte une fois où tu t'es perdu.","Quel est ton plus gros fou rire ?","Quel est le pire plat que tu aies cuisiné ?","Quelle est la chose la plus illégale que tu aies faite ?","Quel est ton surnom secret ?","Raconte ta pire soirée.","Qu'as-tu fait de plus courageux ?","Quel animal as-tu déjà eu ?","Quel sport as-tu pratiqué le plus longtemps ?"];
 
 GAMES.push(
- { id:"tuPreferes", cat:"ambiance", name:"Tu préfères", color:"#2c7fb8", min:1, max:20, desc:"Deux choix impossibles. Tout le monde vote, et chacun se justifie.", start:()=>TuPreferes.next() },
- { id:"quiPourrait", cat:"ambiance", name:"Qui pourrait", color:"#b8892c", min:3, max:20, desc:"« Qui pourrait finir en prison ? » Au signal, tout le monde désigne quelqu'un.", start:()=>QuiPourrait.next() },
+ { id:"tuPreferes", cat:"ambiance", name:"Tu préfères", color:"#2c7fb8", min:1, max:20, desc:"Deux choix impossibles. Tout le monde vote, et chacun se justifie.", start:()=>TuPreferes.setup() },
+ { id:"quiPourrait", cat:"ambiance", name:"Qui pourrait", color:"#b8892c", min:3, max:20, desc:"« Qui pourrait finir en prison ? » Au signal, tout le monde désigne quelqu'un.", start:()=>QuiPourrait.setup() },
  { id:"menteur", cat:"bluff", name:"Le menteur", color:"#d8434b", min:3, max:20, desc:"Le téléphone te dit en secret si tu dois dire la vérité ou mentir. Les autres votent.", start:()=>Menteur.start() }
 );
 
-const TuPreferes = { deck:deckOf("tp",TU_PREFERES), n:0,
-  next(){ const [a,b]=this.deck.draw(); this.n++;
+const TP_CATS = { "Classique":TU_PREFERES }, QP_CATS = { "Classique":QUI_POURRAIT };
+/* Écran de réglage commun : choix des catégories (les packs à thème en font partie) */
+const catSetup = (o) => {
+  const c=o.cfg; c.cats=c.cats.filter(k=>o.data[k]&&catOK(k)); if(!c.cats.length) c.cats=["Classique"];
+  render(`${hdr(o.title)}
+    <section class="panel"><p style="margin:0">${o.intro}</p></section>
+    <section class="panel"><p class="label">Catégories</p>
+      <div class="chips">${Object.keys(o.data).filter(catOK).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)} (${o.data[k].length})</button>`).join("")}</div>
+      ${S.hard?"":`<p class="mute small" style="margin:10px 0 0">Mode Soft : les questions osées sont cachées.</p>`}</section>
+    <button class="btn" id="go">C'est parti</button>`);
+  onBack(home);
+  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const k=b.dataset.c; c.cats=c.cats.includes(k)?c.cats.filter(x=>x!==k):[...c.cats,k]; store.set(o.key,c); o.self.setup(); });
+  $("#go").disabled=!c.cats.length;
+  $("#go").onclick=()=>{ o.self.deck=shuffle(c.cats.flatMap(k=>o.data[k])); o.self.i=0; o.self.n=0; o.self.next(); };
+};
+const drawFrom = o => { if(!o.deck||!o.deck.length){ o.deck=shuffle(o.cfg.cats.flatMap(k=>o.data()[k]||[])); o.i=0; } if(o.i>=o.deck.length){ o.deck=shuffle(o.deck); o.i=0; } return o.deck[o.i++]; };
+
+const TuPreferes = { cfg:store.get("tp-cfg",{ cats:["Classique"] }), n:0, data:()=>TP_CATS,
+  setup(){ catSetup({ self:this, cfg:this.cfg, key:"tp-cfg", data:TP_CATS, title:"Tu préfères", intro:"Deux choix impossibles. Tout le monde vote en touchant une option, puis la minorité se justifie !" }); },
+  next(){ const [a,b]=drawFrom(this); this.n++;
     render(`${hdr("Tu préfères")}
       <div class="duel pop"><button class="opt" id="oa"><span class="mute small">Option A</span><b>${esc(a)}</b><i id="ca">0</i></button><div class="ou">ou</div><button class="opt" id="ob"><span class="mute small">Option B</span><b>${esc(b)}</b><i id="cb">0</i></button></div>
       <p class="note">Touchez une option pour compter les votes. Les minorités se justifient !</p>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">Dilemme suivant</button></div>`);
-    onBack(home); $("#menu").onclick=home; $("#nx").onclick=()=>this.next();
+    onBack(()=>this.setup()); $("#menu").onclick=home; $("#nx").onclick=()=>this.next();
     ["a","b"].forEach(k=>{ let c=0; $("#o"+k).onclick=()=>{ c++; $("#c"+k).textContent=c; beep(660+(k==="b"?220:0),.06); }; });
   } };
 
-const QuiPourrait = { deck:deckOf("qp",QUI_POURRAIT), n:0,
-  next(){ const q=this.deck.draw(); this.n++;
+const QuiPourrait = { cfg:store.get("qp-cfg",{ cats:["Classique"] }), n:0, data:()=>QP_CATS,
+  setup(){ catSetup({ self:this, cfg:this.cfg, key:"qp-cfg", data:QP_CATS, title:"Qui pourrait", intro:"Une question, et au signal tout le monde pointe du doigt quelqu'un. Celui qui reçoit le plus de doigts boit une gorgée ou relève un gage." }); },
+  next(){ const q=drawFrom(this); this.n++;
     render(`${hdr(`Question ${this.n}`)}
       <div class="secret shown pop"><div class="big q">${esc(q)}</div><p style="margin:0;font-weight:700">3… 2… 1… tout le monde pointe quelqu'un !</p></div>
       <p class="note">Celui qui reçoit le plus de doigts boit une gorgée ou relève un gage.</p>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">Question suivante</button></div>`);
-    onBack(home); $("#menu").onclick=home; $("#nx").onclick=()=>this.next();
+    onBack(()=>this.setup()); $("#menu").onclick=home; $("#nx").onclick=()=>this.next();
   } };
 
 const Menteur = { deck:deckOf("mt",MENTEUR_Q),
@@ -39,7 +58,7 @@ const Menteur = { deck:deckOf("mt",MENTEUR_Q),
       <button class="btn sun" id="see">Je suis ${esc(p)}, voir ma mission</button>`);
     onBack(home); $("#see").onclick=()=>this.secret();
   },
-  secret(){ const lie=Math.random()<.5, q=this.deck.draw(), p=turnOf(this.i); this.cur={lie,q};
+  secret(){ SFX.secret(); const lie=Math.random()<.5, q=this.deck.draw(), p=turnOf(this.i); this.cur={lie,q};
     render(`${hdr(esc(p))}
       <div class="secret pop ${lie?"imp":"shown"}"><p style="margin:0;font-weight:700">Ta mission</p><div class="big">${lie?"Mens !":"Dis la vérité"}</div><p style="margin:0">${lie?"Invente une histoire crédible.":"Raconte ce qui s'est vraiment passé."}</p></div>
       <button class="btn" id="ok">Cacher et lire la question</button>`);
@@ -51,7 +70,7 @@ const Menteur = { deck:deckOf("mt",MENTEUR_Q),
       <button class="btn sun" id="rev">Révéler la réponse</button>`);
     onBack(home); $("#rev").onclick=()=>this.reveal();
   },
-  reveal(){ const p=turnOf(this.i);
+  reveal(){ SFX.reveal(); const p=turnOf(this.i);
     render(`${hdr("Verdict")}
       <div class="secret pop ${this.cur.lie?"imp":"shown"}"><p style="margin:0;font-weight:700">${esc(p)} a dit</p><div class="big">${this.cur.lie?"un mensonge":"la vérité"}</div><p style="margin:0">Ceux qui se sont trompés boivent une gorgée ou perdent un point.</p></div>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="nx">Joueur suivant</button></div>`);

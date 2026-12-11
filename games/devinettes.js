@@ -41,9 +41,9 @@ const Guess = (o) => ({
       <div class="row"><button class="btn alt" id="pass">Passer</button><button class="btn" id="ok">Trouvé !</button></div>`);
     onBack(()=>this.ready());
     const nextCard=()=>{ this.cur=this.deck.draw(); const c=$("#card"); c.innerHTML=o.show(this.cur); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); };
-    $("#ok").onclick=()=>{ this.found.push(this.cur); beep(990,.1); nextCard(); };
+    $("#ok").onclick=()=>{ this.found.push(this.cur); SFX.good(); nextCard(); };
     $("#pass").onclick=()=>{ this.passed.push(this.cur); beep(300,.1,"square",.06); nextCard(); };
-    countdown($("#t"),this.sec(),()=>{ beep(220,.6,"sawtooth",.12); this.end(); },s=>{ if(s<=5&&s>0&&s!==this._last){ this._last=s; beep(1200,.05); } });
+    countdown($("#t"),this.sec(),()=>{ SFX.end(); this.end(); },s=>{ if(s<=5&&s>0&&s!==this._last){ this._last=s; SFX.tick(); } });
   },
   end(){ const p=turnOf(this.i); this.scores[p]=(this.scores[p]||0)+this.found.length;
     const name=x=>esc(Array.isArray(x)?x[0]:x);
@@ -99,7 +99,7 @@ const Dessine = {
     app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ col=b.dataset.c; app.querySelectorAll(".dot,.tools .chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); });
     $("#clr").onclick=()=>ctx.clearRect(0,0,cv.width,cv.height);
     $("#ok").onclick=()=>this.found(true); $("#give").onclick=()=>this.found(false);
-    countdown($("#t"),60,()=>{ beep(220,.6,"sawtooth",.12); this.found(false); });
+    countdown($("#t"),60,()=>{ SFX.end(); this.found(false); });
   },
   found(ok){ const p=turnOf(this.i);
     if(!ok){ this.result(false); return; }
@@ -130,7 +130,7 @@ const Bombe = {
       if(Date.now()>=nextTick){ beep(left<5000?1400:900,.05,"square",.08); nextTick=Date.now()+Math.max(180,Math.min(900,left/12)); }
     },50); TIMERS.push(id);
   },
-  boom(cat){ beep(80,.9,"sawtooth",.3); beep(60,1.2,"square",.2); try{ navigator.vibrate&&navigator.vibrate([300,100,300]); }catch(e){}
+  boom(cat){ beep(80,.9,"sawtooth",.3); beep(60,1.2,"square",.2); buzz([400,100,400,100,600]);
     render(`${hdr("BOUM !")}<div class="secret imp pop"><div class="big" style="font-size:clamp(60px,20vw,110px)">BOUM</div><p style="margin:0;font-weight:700">Celui qui tient le téléphone a perdu : gage ou gorgée !</p><p class="small" style="margin:0">Catégorie : ${esc(cat)}</p></div>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Nouvelle bombe</button></div>`);
     onBack(home); $("#menu").onclick=home; $("#again").onclick=()=>this.play(); }
@@ -156,7 +156,7 @@ const PetitBac = {
       <section class="panel"><ul class="cats">${c.cats.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></section>
       <div class="row"><button class="btn alt" id="nl">Autre lettre</button><button class="btn" id="stop">Stop !</button></div>`);
     onBack(()=>this.setup()); $("#nl").onclick=()=>this.play();
-    const fin=()=>{ beep(220,.7,"sawtooth",.15); render(`${hdr("Stop !")}<div class="secret imp pop"><div class="big">Stylos levés</div><p style="margin:0;font-weight:700">Lettre ${L}. Lisez vos réponses catégorie par catégorie et comptez les points.</p></div>
+    const fin=()=>{ SFX.end(); render(`${hdr("Stop !")}<div class="secret imp pop"><div class="big">Stylos levés</div><p style="margin:0;font-weight:700">Lettre ${L}. Lisez vos réponses catégorie par catégorie et comptez les points.</p></div>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Nouvelle manche</button></div>`); onBack(home); $("#menu").onclick=home; $("#again").onclick=()=>this.play(); };
     $("#stop").onclick=fin; countdown($("#t"),c.sec,fin);
   }
