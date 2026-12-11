@@ -2,9 +2,9 @@
    Même salon que le petit bac en ligne (présence MQTT). L'hôte fait le croupier : il mélange, distribue
    et publie l'état de la table. Les cartes de chaque joueur sont chiffrées pour lui seul (ECDH + AES-GCM),
    donc les autres téléphones ne peuvent pas les lire. */
-GAMES.push({ id:"pokerOnline", cat:"casino", name:"Poker en ligne", color:"#1f8a5c", min:0, max:10,
+GAMES.push({ id:"pokerOnline", cat:"casino", name:"Texas Hold'em Poker", color:"#1f8a5c", min:0, max:10,
   desc:"Texas Hold'em chacun sur son téléphone : tu vois tes cartes, les autres voient les leurs. On rejoint la table avec un code.", start:()=>PokerOnline.lobby() });
-Object.assign(TITLES, { pokerOnline:["Poker","En ligne"] }); Object.assign(ICONS, { pokerOnline:"📲" }); Object.assign(NEON, { pokerOnline:"#3dd6ff" });
+Object.assign(TITLES, { pokerOnline:["Texas Hold'em","Poker"] }); Object.assign(ICONS, { pokerOnline:"♠️" }); Object.assign(NEON, { pokerOnline:"#4dff9a" });
 
 
 document.head.insertAdjacentHTML("beforeend", `<style>
@@ -90,7 +90,7 @@ const PokerOnline = {
   STREETS:["Préflop","Flop","Turn","River"],
   lobby(msg){
     const nm=store.get("bac-name","");
-    render(`${hdr("Poker en ligne")}
+    render(`${hdr("Texas Hold'em Poker")}
       <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b>. Un joueur crée la table et donne le code aux autres. Tu vois <b>tes 2 cartes</b> sur ton écran, les cartes du milieu, les mises et le pot s'affichent chez tout le monde.</p>
         <p class="mute small" style="margin:8px 0 0">2 à 10 joueurs. Jetons fictifs, aucun argent réel. Le téléphone qui crée la table fait le croupier : il doit rester ouvert pendant la partie.</p></section>
       ${msg?`<section class="panel" style="border-color:var(--red)"><p style="margin:0">${msg}</p></section>`:""}
@@ -113,7 +113,7 @@ const PokerOnline = {
     try{ this.rm=await R.join("poker-"+code.toLowerCase()); }catch(e){ return this.lobby("Impossible de rejoindre la table. Vérifie ta connexion internet, puis réessaie."); }
     this.code=code; this.name=name; this.host=host; this.key=""; this.mine=null; this.raiseTo=null; this.priv=null;
     this.me=this.rm.peers().find(p=>p.isMe).peer;
-    if(host){ const bb=(typeof Poker!=="undefined"&&Poker.cfg.bb)||20; this.st={ phase:"lobby", hn:0, bb, start:1000, stacks:{}, order:[], seats:[], seq:0 }; }
+    if(host){ const bb=store.get("pk-cfg",{}).bb||20; this.st={ phase:"lobby", hn:0, bb, start:1000, stacks:{}, order:[], seats:[], seq:0 }; }
     this.pres({ n:name, h:host, pk:pub, st:host?this.st:null, act:null });
     this.unsub=this.rm.onPeers(()=>this.update());
     this.update();
@@ -220,12 +220,12 @@ const PokerOnline = {
   show_lobby(st){
     const n=this.players().length;
     render(`${hdr("Table "+esc(this.code))}
-      <div class="secret shown pop" style="min-height:0"><p class="mute" style="margin:0">Code de la table</p><div class="big code">${esc(this.code)}</div><p style="margin:0">Les autres ouvrent « Poker en ligne » dans Casino, puis « Rejoindre » avec ce code.</p></div>
+      <div class="secret shown pop" style="min-height:0"><p class="mute" style="margin:0">Code de la table</p><div class="big code">${esc(this.code)}</div><p style="margin:0">Les autres ouvrent « Texas Hold'em Poker » dans Casino, puis « Rejoindre » avec ce code.</p></div>
       <section class="panel"><p class="label">Joueurs à la table (${n}/10)</p>${this.plist()}</section>
-      <section class="panel"><p class="mute small" style="margin:0">${st.start} jetons chacun · blindes ${st.bb/2} / ${st.bb}${this.host?" (modifiables dans le poker sur un seul téléphone)":""}</p></section>
+      <section class="panel"><p class="mute small" style="margin:0">${st.start} jetons chacun · blindes ${st.bb/2} / ${st.bb}</p>${this.host?`<div class="chips" style="margin-top:10px">${[10,20,50,100].map(b=>`<button class="chip ${st.bb===b?"on":""}" data-bb="${b}">${b/2} / ${b}</button>`).join("")}</div>`:""}</section>
       ${this.host?`<button class="btn" id="go" ${n<2?"disabled":""}>${n<2?"En attente d'au moins un autre joueur…":`Distribuer (${Math.min(n,10)} joueurs)`}</button>`:`<p class="note">En attente du lancement par le croupier…</p><button class="btn alt" id="q">Quitter la table</button>`}`);
     onBack(()=>this.quit()); const q=$("#q"); if(q) q.onclick=()=>this.quit();
-    if(this.host) $("#go").onclick=()=>{ $("#go").disabled=true; this.startHand(); };
+    if(this.host){ $("#go").onclick=()=>{ $("#go").disabled=true; this.startHand(); }; app.querySelectorAll("[data-bb]").forEach(b=>b.onclick=()=>{ this.st.bb=+b.dataset.bb; store.set("pk-cfg",{bb:this.st.bb}); SFX.tap(); this.publish(); }); }
   },
   /* ----- La table : ovale rouge, arche d'ampoules, gros pot, joueurs autour ----- */
   pot(st){ return st.seats.reduce((t,x)=>t+x.tot,0); },

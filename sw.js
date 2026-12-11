@@ -1,6 +1,6 @@
 /* Mode hors-ligne : garde une copie de l'appli sur le téléphone.
    Avec internet, on prend toujours la dernière version (mises à jour automatiques) ; sans internet, on sert la copie. */
-const CACHE = "jds-v7";
+const CACHE = "jds-v8";
 const CORE = ["./", "index.html", "manifest.webmanifest",
   "games/ambiance.js", "games/packs.js", "games/plus-ambiance.js", "games/plus-devinettes.js", "games/devineneuf-plus.js", "games/devinettes.js", "games/room.js", "games/bac-online.js",
   "games/devineneuf-data.js", "games/devineneuf.js", "games/mafia.js", "games/boire.js", "games/auto.js", "games/casino.js", "games/poker-online.js",
