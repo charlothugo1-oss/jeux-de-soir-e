@@ -303,6 +303,19 @@ input[type=text]:focus,input[type=password]:focus,.bacform input:focus{outline:n
 .eye{width:52px;flex:none;border-radius:14px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font-size:20px;cursor:pointer}
 .eye[aria-pressed="true"]{background:var(--glass2)}
 .picks3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.picks3 .btn{padding:0 6px}
+/* Soirée auto */
+.autobtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 18px;border-radius:22px;border:1px solid rgba(61,214,255,.35);background:linear-gradient(120deg,rgba(61,214,255,.16),rgba(181,123,255,.16));color:var(--ink);cursor:pointer;font:inherit}
+.autobtn>span:first-child{font-size:32px}.autobtn b{display:block;font-family:Fredoka,sans-serif;font-size:19px}.autobtn small{color:var(--mute);font-size:14px}
+.autobtn i{margin-left:auto;font-style:normal;font-size:26px;color:var(--cyan)}
+.autobtn:active{transform:scale(.98)}
+.autobar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:20;width:min(560px,calc(100% - 20px));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(20,19,60,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(61,214,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.autobar .ab-t{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.autobar button{border:0;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;cursor:pointer;color:var(--ink);background:var(--glass2)}
+.autobar .ab-x{width:40px;padding:0}
+.autobar.done{border-color:var(--gold);animation:pulse 1.2s ease-in-out infinite}
+.autobar.done .ab-n{background:var(--gold);color:#2a1a00}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,197,61,.25),0 10px 30px rgba(0,0,0,.4)}}
+body.auto-on .app{padding-bottom:84px}
 /* Packs à thème et interrupteur Soft / Hard */
 .packs{display:grid;gap:10px}
 .packs .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -461,6 +474,7 @@ function home(fresh){
       <div class="meta"><span>👥 ${Math.max(1,feat.min)}${feat.max>feat.min?` à ${feat.max}`:""} joueurs</span><span>${(CATS.find(c=>c[0]===feat.cat)||["","","🎲"])[2]} ${(CATS.find(c=>c[0]===feat.cat)||["","Jeu"])[1]}</span></div>
       <button class="btn" data-game="${feat.id}">${n>=feat.min?"Jouer":`Ajoute ${feat.min-n} joueur${feat.min-n>1?"s":""} pour jouer`}</button>
     </section>`:""}
+    ${typeof Auto!=="undefined"?Auto.homeBtn():""}
     <section class="panel">
       <div class="phead"><p class="label">Joueurs · ${n}/20</p>${n?`<button class="link" id="clear">Tout effacer</button>`:""}</div>
       <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${n>=20?"disabled":""}>Ajouter</button></form>
@@ -489,6 +503,7 @@ function home(fresh){
   const cl=$("#clear"); if(cl) cl.onclick=()=>{ if(cl.dataset.sure){ S.players=[]; savePlayers(); home(); } else { cl.dataset.sure=1; cl.textContent="Appuie encore pour confirmer"; } };
   app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.cat; store.set("cat",S.cat); home(true); const t=$(".catbar"); if(t&&t.getBoundingClientRect().top<0) t.scrollIntoView({block:"start"}); });
   const on=$(".catbar .on"); if(on&&on.scrollIntoView) on.scrollIntoView({block:"nearest",inline:"center"});
+  { const a=$("#auto"); if(a) a.onclick=()=>Auto.setup(); }
   app.querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>{ setHard(b.dataset.hard==="1"); SFX.tap(); home(); });
   app.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>Packs.open(b.dataset.pack));
   app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.players.splice(+b.dataset.del,1); savePlayers(); home(); });
@@ -812,6 +827,7 @@ const Palmier = {
 <script src="games/devineneuf.js"></script>
 <script src="games/mafia.js"></script>
 <script src="games/boire.js"></script>
+<script src="games/auto.js"></script>
 <script>home();
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
