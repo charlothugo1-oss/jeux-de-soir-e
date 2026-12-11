@@ -297,6 +297,18 @@ input[type=text]:focus,input[type=password]:focus,.bacform input:focus{outline:n
 .secret.shown{background:linear-gradient(160deg,#ffffff,#ece8ff);box-shadow:0 24px 50px rgba(0,0,0,.4),0 0 40px rgba(185,164,255,.25)}
 .secret.imp{background:linear-gradient(150deg,#ff5c93,#d8146a);box-shadow:0 24px 50px rgba(0,0,0,.4),0 0 40px rgba(255,61,127,.35)}
 .top h2{font-size:clamp(24px,6.8vw,30px)}
+/* Packs à thème et interrupteur Soft / Hard */
+.packs{display:grid;gap:10px}
+.packs .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.packs .label{margin:0}
+.seg{display:flex;border:1px solid var(--edge);border-radius:999px;padding:3px;background:var(--glass)}
+.seg button{border:0;background:transparent;color:var(--mute);font-weight:700;font-size:14px;min-height:36px;padding:0 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--glass2);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.prow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pack{--c:#ffc53d;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:radial-gradient(80% 70% at 50% 30%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%),var(--glass);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.pack span{font-size:28px;line-height:1.1}
+.pack.locked{opacity:.55}
+.pack:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){.app.enter .game,.games.fresh .game,body::before,.feat::after,.feat .ico,.app.enter,.pl,.ov,.ov .dlg{animation:none}}
 </style>
 </head>
@@ -344,6 +356,11 @@ const CATS = [["tous","Tous","🎲"],["ambiance","Ambiance","🎉"],["boire","À
 const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=2 : g.cat===k);
 if(!CATS.some(c=>c[0]===S.cat)) S.cat="tous";
 const savePlayers = () => store.set("players", S.players);
+/* Mode Soft / Hard : en Soft, les catégories osées (Épicé, Hard) sont cachées dans tous les jeux. */
+S.hard = store.get("hard", false);
+const HARD_CATS = new Set(["Épicé","Hard"]);
+const catOK = k => S.hard || !HARD_CATS.has(k);
+const setHard = v => { S.hard=!!v; store.set("hard",S.hard); };
 const app = $("#app");
 let TIMERS = [];
 const clearTimers = () => { TIMERS.forEach(clearInterval); TIMERS=[]; };
@@ -443,6 +460,10 @@ function home(fresh){
       <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${n>=20?"disabled":""}>Ajouter</button></form>
       <div class="players">${S.players.map((p,i)=>`<span class="pl"><i style="--a:${AVA[i%AVA.length]}" aria-hidden="true">${esc([...p][0].toUpperCase())}</i>${esc(p)}<button data-del="${i}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("") || `<span class="mute small">Ajoutez les prénoms un par un, ils restent enregistrés pour la prochaine fois.</span>`}</div>
     </section>
+    ${typeof PACKS!=="undefined"?`<section class="packs" aria-label="Packs à thème">
+      <div class="phead"><p class="label">Packs à thème</p><div class="seg" role="group" aria-label="Ambiance des questions"><button data-hard="0" aria-pressed="${!S.hard}">🧸 Soft</button><button data-hard="1" aria-pressed="${S.hard}">🌶️ Hard +18</button></div></div>
+      <div class="prow">${PACKS.map(pk=>`<button class="pack ${pk.hard&&!S.hard?"locked":""}" data-pack="${esc(pk.id)}" style="--c:${pk.c}"><span aria-hidden="true">${pk.e}</span>${esc(pk.id)}${pk.hard&&!S.hard?" 🔒":""}</button>`).join("")}</div>
+    </section>`:""}
     <nav class="catbar" aria-label="Catégories de jeux">${CATS.map(([k,l,e])=>`<button class="chip ${S.cat===k?"on":""}" data-cat="${k}" aria-pressed="${S.cat===k}"><span aria-hidden="true">${e}</span> ${l} <span class="cnt">${GAMES.filter(g=>inCat(g,k)).length}</span></button>`).join("")}</nav>
     ${(S.cat==="tous" ? CATS.filter(([k])=>k!=="tous"&&k!=="petit") : CATS.filter(([k])=>k===S.cat)).map(([k,l,e])=>{
       const list=GAMES.filter(g=>inCat(g,k)).sort((a,b)=>(n<a.min)-(n<b.min));
@@ -462,6 +483,8 @@ function home(fresh){
   const cl=$("#clear"); if(cl) cl.onclick=()=>{ if(cl.dataset.sure){ S.players=[]; savePlayers(); home(); } else { cl.dataset.sure=1; cl.textContent="Appuie encore pour confirmer"; } };
   app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.cat; store.set("cat",S.cat); home(true); const t=$(".catbar"); if(t&&t.getBoundingClientRect().top<0) t.scrollIntoView({block:"start"}); });
   const on=$(".catbar .on"); if(on&&on.scrollIntoView) on.scrollIntoView({block:"nearest",inline:"center"});
+  app.querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>{ setHard(b.dataset.hard==="1"); SFX.tap(); home(); });
+  app.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>Packs.open(b.dataset.pack));
   app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.players.splice(+b.dataset.del,1); savePlayers(); home(); });
   app.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{ const g=GAMES.find(x=>x.id===b.dataset.game);
     if(S.players.length<g.min){ const i=$("#name"); i.placeholder=`Ajoute au moins ${g.min} joueurs`; i.focus(); i.scrollIntoView&&i.scrollIntoView({block:"center"}); return; } g.start(); });
@@ -616,10 +639,10 @@ const Imposteur = {
 const QuiDeNousDeux = {
   cfg: store.get("qdnd-cfg", { cats:["Classique","Soirée"] }),
   setup(){
-    const c=this.cfg;
+    const c=this.cfg; c.cats=c.cats.filter(k=>QUESTIONS[k]&&catOK(k));
     render(`${hdr("Qui de nous deux")}
       <section class="panel"><p class="label">Catégories de questions</p>
-        <div class="chips">${Object.keys(QUESTIONS).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)} (${QUESTIONS[k].length})</button>`).join("")}</div></section>
+        <div class="chips">${Object.keys(QUESTIONS).filter(catOK).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)} (${QUESTIONS[k].length})</button>`).join("")}</div></section>
       <section class="panel"><p style="margin:0">${S.players.length>=3?"À chaque question, l'appli tire deux joueurs au hasard. Au signal, les deux pointent du doigt celui qui correspond le plus. Le reste du groupe juge !":S.players.length===2?"À chaque question, comptez jusqu'à trois et pointez celui de vous deux qui correspond le plus.":"Joue seul ou en couple : lis la question et réponds pour toi et la personne de ton choix. Ajoute des prénoms à l'accueil pour tirer des duos."}</p></section>
       <button class="btn" id="go" ${c.cats.length?"":"disabled"}>C'est parti</button>`);
     onBack(home);
@@ -641,11 +664,11 @@ const QuiDeNousDeux = {
 const JeNaiJamais = {
   cfg: store.get("jnj-cfg", { cats:["Classique","Soirée"] }),
   setup(){
-    const c=this.cfg;
+    const c=this.cfg; c.cats=c.cats.filter(k=>JAMAIS[k]&&catOK(k));
     render(`${hdr("Je n'ai jamais")}
       <section class="panel"><p style="margin:0">Lis la phrase à voix haute. Tous ceux qui l'ont <b>déjà fait</b> boivent une gorgée, lèvent la main ou perdent un point. Et on raconte l'histoire !</p></section>
       <section class="panel"><p class="label">Catégories</p>
-        <div class="chips">${Object.keys(JAMAIS).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)} (${JAMAIS[k].length})</button>`).join("")}</div></section>
+        <div class="chips">${Object.keys(JAMAIS).filter(catOK).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)} (${JAMAIS[k].length})</button>`).join("")}</div></section>
       <button class="btn" id="go" ${c.cats.length?"":"disabled"}>C'est parti</button>`);
     onBack(home);
     app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const k=b.dataset.c; c.cats=c.cats.includes(k)?c.cats.filter(x=>x!==k):[...c.cats,k]; store.set("jnj-cfg",c); this.setup(); });
@@ -666,11 +689,11 @@ const JeNaiJamais = {
 const ActionVerite = {
   cfg: store.get("av-cfg", { level:"Soft" }),
   setup(){
-    const c=this.cfg;
+    const c=this.cfg; if(!AV[c.level]||!catOK(c.level)) c.level="Soft";
     render(`${hdr("Action ou vérité")}
       <section class="panel"><p style="margin:0">Chacun son tour, l'appli désigne un joueur. Il choisit <b>Action</b> ou <b>Vérité</b> et doit relever le défi. S'il refuse, c'est un gage décidé par le groupe !</p></section>
       <section class="panel"><p class="label">Niveau</p>
-        <div class="chips">${Object.keys(AV).map(k=>`<button class="chip ${c.level===k?"on":""}" data-l="${esc(k)}">${esc(k)}</button>`).join("")}</div></section>
+        <div class="chips">${Object.keys(AV).filter(catOK).map(k=>`<button class="chip ${c.level===k?"on":""}" data-l="${esc(k)}">${esc(k)}</button>`).join("")}</div></section>
       <button class="btn" id="go">C'est parti</button>`);
     onBack(home);
     app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ c.level=b.dataset.l; store.set("av-cfg",c); this.setup(); });
@@ -773,6 +796,7 @@ const Palmier = {
 
 </script>
 <script src="games/ambiance.js"></script>
+<script src="games/packs.js"></script>
 <script src="games/devinettes.js"></script>
 <script src="games/room.js"></script>
 <script src="games/bac-online.js"></script>

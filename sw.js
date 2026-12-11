@@ -2,7 +2,7 @@
    Avec internet, on prend toujours la dernière version (mises à jour automatiques) ; sans internet, on sert la copie. */
 const CACHE = "jds-v2";
 const CORE = ["./", "index.html", "manifest.webmanifest",
-  "games/ambiance.js", "games/devinettes.js", "games/room.js", "games/bac-online.js",
+  "games/ambiance.js", "games/packs.js", "games/devinettes.js", "games/room.js", "games/bac-online.js",
   "games/devineneuf-data.js", "games/devineneuf.js", "games/mafia.js", "games/boire.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 
