@@ -378,9 +378,9 @@ const Poker = {
       <details style="margin-top:8px"><summary class="mute">Ordre des mains, de la plus forte à la plus faible</summary><ul class="rules" style="margin-top:6px">${["Quinte flush","Carré","Full","Couleur","Quinte","Brelan","Double paire","Paire","Carte haute"].map((n,i)=>`<li><b>${9-i}</b><span>${n}</span></li>`).join("")}</ul></details>
       <p class="mute small" style="margin:8px 0 0">Le poker se joue toujours avec les jetons (${Casino.START} chacun au départ, 10 joueurs max autour de la table). En mode gorgées, à la fin de chaque main, chaque perdant boit 1 gorgée par tranche de ${c.bb*5} jetons perdus.</p>`,
       ()=>{ this.hn=0; this.hand(); }, "Distribuer",
-      { extra:`<section class="panel"><p class="label">Blindes</p><div class="chips">${[10,20,50,100].map(b=>`<button class="chip ${c.bb===b?"on":""}" data-bb="${b}">${b/2} / ${b}</button>`).join("")}</div></section>`, noMode:false, after:()=>this.bindBB() });
+      { extra:`<button class="btn alt" id="pkon">📲 Jouer chacun sur son téléphone</button><section class="panel"><p class="label">Blindes</p><div class="chips">${[10,20,50,100].map(b=>`<button class="chip ${c.bb===b?"on":""}" data-bb="${b}">${b/2} / ${b}</button>`).join("")}</div></section>`, noMode:false, after:()=>this.bindBB() });
     this.bindBB(); },
-  bindBB(){ app.querySelectorAll("[data-bb]").forEach(b=>b.onclick=()=>{ this.cfg.bb=+b.dataset.bb; store.set("pk-cfg",this.cfg); SFX.tap(); this.setup(); }); },
+  bindBB(){ const on=$("#pkon"); if(on) on.onclick=()=>PokerOnline.lobby(); app.querySelectorAll("[data-bb]").forEach(b=>b.onclick=()=>{ this.cfg.bb=+b.dataset.bb; store.set("pk-cfg",this.cfg); SFX.tap(); this.setup(); }); },
   hand(){
     const seat=S.players.filter(p=>Casino.get(p)>0).slice(0,10);
     if(seat.length<2){ render(`${hdr("Poker")}<div class="secret pop"><div class="big">Fin de la partie</div><p style="margin:0">${seat.length?`${esc(seat[0])} a raflé tous les jetons ! 👑`:"Plus personne n'a de jetons."}</p></div>${Casino.bankHtml(true)}
