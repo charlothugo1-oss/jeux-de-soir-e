@@ -12,9 +12,9 @@ const D9_THEMES = {
 "Divertissement":[
 "9 films Disney ou Pixar|Le Roi Lion:1;La Reine des neiges:1;Toy Story:1;Aladdin:2;Le Monde de Nemo:2;Les Indestructibles:3;Coco:3;Vaiana:4;Ratatouille:4",
 "9 séries Netflix|Stranger Things:1;La Casa de Papel:1;Squid Game:1;Lupin:2;The Witcher:3;Wednesday:2;The Crown:3;Bridgerton:4;Narcos:4",
-"9 chanteurs ou chanteuses français|Stromae:1;Aya Nakamura:1;Johnny Hallyday:1;Angèle:2;Jul:2;Édith Piaf:2;Orelsan:3;Vianney:4;Zaz:5",
+"9 chanteurs ou chanteuses qui chantent en français|Stromae:1;Aya Nakamura:1;Johnny Hallyday:1;Angèle:2;Jul:2;Édith Piaf:2;Orelsan:3;Vianney:4;Zaz:5",
 "9 dessins animés de notre enfance|Pokémon:1;Dragon Ball:1;Bob l'éponge:1;Les Simpson:2;Totally Spies:3;Code Lyoko:3;Oui-Oui:4;Martin Matin:5;Kid Paddle:5",
-"9 rappeurs français|Booba:1;Ninho:1;Jul:1;Nekfeu:2;PNL:2;SCH:3;Damso:3;Gims:2;Niska:4",
+"9 rappeurs francophones|Booba:1;Ninho:1;Jul:1;Nekfeu:2;PNL:2;SCH:3;Damso:3;Gims:2;Niska:4",
 "9 émissions de télé-réalité|Koh-Lanta:1;Les Marseillais:1;Secret Story:2;La Villa des cœurs brisés:3;L'amour est dans le pré:2;Top Chef:2;Star Academy:1;Pékin Express:3;Mariés au premier regard:4",
 "9 films de super-héros|Avengers:1;Spider-Man:1;Batman:1;Black Panther:2;Iron Man:2;Wonder Woman:3;Deadpool:3;Aquaman:4;Les Gardiens de la Galaxie:4",
 "9 jeux télévisés|Questions pour un champion:1;Qui veut gagner des millions:1;Fort Boyard:1;Le Juste Prix:2;N'oubliez pas les paroles:2;Les Douze Coups de midi:2;Pyramide:4;Slam:4;Tout le monde veut prendre sa place:5"],
@@ -28,7 +28,7 @@ const D9_THEMES = {
 "9 grands tours ou courses célèbres|Tour de France:1;24 Heures du Mans:2;Paris-Dakar:2;Marathon de New York:3;Paris-Roubaix:3;Giro:4;Vendée Globe:4;Grand Prix de Monaco:2;Route du Rhum:4",
 "9 basketteurs NBA|LeBron James:1;Michael Jordan:1;Kobe Bryant:1;Stephen Curry:2;Tony Parker:2;Victor Wembanyama:2;Shaquille O'Neal:3;Kevin Durant:3;Giannis Antetokounmpo:5"],
 "Histoire":[
-"9 rois de France|Louis XIV:1;Louis XVI:1;Napoléon:2;François Ier:2;Henri IV:2;Charlemagne:3;Clovis:3;Saint Louis:4;Philippe le Bel:5",
+"9 rois ou empereurs de France|Louis XIV:1;Louis XVI:1;Napoléon:2;François Ier:2;Henri IV:2;Charlemagne:3;Clovis:3;Saint Louis:4;Philippe le Bel:5",
 "9 présidents de la Ve République|Emmanuel Macron:1;Charles de Gaulle:1;Jacques Chirac:1;François Hollande:1;Nicolas Sarkozy:1;François Mitterrand:2;Valéry Giscard d'Estaing:3;Georges Pompidou:3;Alain Poher:5",
 "9 présidents des États-Unis|Donald Trump:1;Barack Obama:1;Joe Biden:1;George Washington:2;Abraham Lincoln:2;John F. Kennedy:2;Bill Clinton:2;Ronald Reagan:3;Franklin Roosevelt:4",
 "9 civilisations antiques|Égyptiens:1;Romains:1;Grecs:1;Mayas:2;Aztèques:2;Incas:3;Vikings:3;Perses:4;Phéniciens:5",
@@ -73,7 +73,7 @@ const D9_THEMES = {
 "9 prénoms qui commencent par M|Marie:1;Mohamed:1;Manon:1;Mathis:2;Maxime:2;Marc:2;Mélanie:3;Margaux:3;Malik:4",
 "9 marques de vêtements|Nike:1;Adidas:1;Zara:1;H&M:2;Lacoste:2;Puma:2;The North Face:3;Ralph Lauren:3;Uniqlo:4"],
 "Football":[
-"9 clubs de Ligue 1|PSG:1;OM:1;OL:1;Monaco:2;Lille:2;Nice:2;Rennes:3;Lens:3;Brest:4",
+"9 clubs de football français|PSG:1;OM:1;OL:1;Monaco:2;Lille:2;Nice:2;Rennes:3;Lens:3;Brest:4",
 "9 joueurs de l'équipe de France championne du monde en 2018|Mbappé:1;Griezmann:1;Pogba:1;Lloris:2;Giroud:2;Varane:3;Kanté:3;Pavard:4;Matuidi:4",
 "9 clubs anglais|Manchester United:1;Liverpool:1;Arsenal:1;Chelsea:1;Manchester City:2;Tottenham:2;Newcastle:3;Aston Villa:4;Everton:4",
 "9 Ballons d'or|Lionel Messi:1;Cristiano Ronaldo:1;Zinédine Zidane:2;Karim Benzema:2;Ronaldinho:3;Kaká:4;Luka Modrić:4;Michel Platini:3;Rodri:5",
