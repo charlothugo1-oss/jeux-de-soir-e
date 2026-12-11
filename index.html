@@ -519,10 +519,12 @@ const Imposteur = {
     const c=this.cfg, n=S.players.length, {maxSpecial}=this.limits();
     while(c.nb+c.white>maxSpecial){ if(c.white>0) c.white--; else c.nb--; }
     if(c.nb+c.white<1) c.nb=1;
-    const used=store.get("imp-used",[]).length;
+    c.themes=(c.themes||[]).filter(k=>IMP_THEMES[k]); const pool=impPool(c.themes), used=this.usedList().filter(k=>pool.some(p=>impKey(p)===k)).length;
     render(`${hdr("L'Imposteur")}
       <section class="panel"><p style="margin:0">Tout le monde reçoit le même mot. Les <b>imposteurs</b> reçoivent un mot qui ressemble (banane / pomme) et ne savent pas qu'ils sont imposteurs. <b>Mr. White</b>, lui, n'a aucun mot et doit bluffer.</p>
-        <p class="mute small" style="margin:10px 0 0">${PAIRS.length} paires de mots, jamais deux fois la même tant que la liste n'est pas épuisée (${used} déjà jouées).</p></section>
+        <p class="mute small" style="margin:10px 0 0">${pool.length} paires de mots${c.themes.length?" dans ce thème":""}, jamais deux fois la même tant que la liste n'est pas épuisée (${used} déjà jouées).</p></section>
+      <section class="panel"><div class="phead"><p class="label">Thèmes</p>${c.themes.length?`<button class="link" id="allth">Tous les thèmes</button>`:""}</div>
+        <div class="chips"><button class="chip ${c.themes.length?"":"on"}" data-th="">🎲 Tous</button>${Object.keys(IMP_THEMES).map(k=>`<button class="chip ${c.themes.includes(k)?"on":""}" data-th="${esc(k)}">${esc(k)} (${IMP_THEMES[k].length})</button>`).join("")}</div></section>
       <section class="panel"><div class="row">
         <div><p class="label">Imposteurs</p><div class="stepper"><button id="m1" aria-label="Un imposteur de moins">−</button><b>${c.nb}</b><button id="p1" aria-label="Un imposteur de plus">+</button></div></div>
         <div><p class="label">Mr. White</p><div class="stepper"><button id="m3" aria-label="Un Mr. White de moins">−</button><b>${c.white}</b><button id="p3" aria-label="Un Mr. White de plus">+</button></div></div>
@@ -540,13 +542,16 @@ const Imposteur = {
     $("#m2").onclick=()=>{ c.timer=Math.max(0,c.timer-1); save(); };
     $("#p2").onclick=()=>{ c.timer=Math.min(10,c.timer+1); save(); };
     $("#go").onclick=()=>this.deal();
-    const r=$("#reset"); if(r) r.onclick=()=>{ store.set("imp-used",[]); this.setup(); };
+    const r=$("#reset"); if(r) r.onclick=()=>{ store.set("imp-used2",[]); this.setup(); };
+    app.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{ const k=b.dataset.th; c.themes = !k ? [] : c.themes.includes(k) ? c.themes.filter(x=>x!==k) : [...c.themes,k]; save(); });
+    const at=$("#allth"); if(at) at.onclick=()=>{ c.themes=[]; save(); };
   },
+  usedList(){ return store.get("imp-used2",[]); },
   pickPair(){
-    let used=store.get("imp-used",[]); if(used.length>=PAIRS.length) used=[];
-    const free=[]; for(let i=0;i<PAIRS.length;i++) if(!used.includes(i)) free.push(i);
-    const k=free[rnd(free.length)]; used.push(k); store.set("imp-used",used);
-    return PAIRS[k];
+    const pool=impPool(this.cfg.themes); let used=this.usedList(), free=pool.filter(p=>!used.includes(impKey(p)));
+    if(!free.length){ const keys=new Set(pool.map(impKey)); used=used.filter(k=>!keys.has(k)); free=pool; }
+    const p=free[rnd(free.length)]; used.push(impKey(p)); store.set("imp-used2",used.slice(-2000));
+    return p;
   },
   deal(){
     const c=this.cfg, pair=this.pickPair();
@@ -818,6 +823,7 @@ const Palmier = {
 };
 
 </script>
+<script src="games/imposteur-themes.js"></script>
 <script src="games/ambiance.js"></script>
 <script src="games/packs.js"></script>
 <script src="games/plus-ambiance.js"></script>
