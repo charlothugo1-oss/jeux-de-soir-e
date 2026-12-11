@@ -302,6 +302,7 @@ input[type=text]:focus,input[type=password]:focus,.bacform input:focus{outline:n
 .hidetxt{-webkit-text-security:disc;text-security:disc}
 .eye{width:52px;flex:none;border-radius:14px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font-size:20px;cursor:pointer}
 .eye[aria-pressed="true"]{background:var(--glass2)}
+.picks3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.picks3 .btn{padding:0 6px}
 /* Packs à thème et interrupteur Soft / Hard */
 .packs{display:grid;gap:10px}
 .packs .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -436,11 +437,11 @@ const GAMES = [
 /* ---------- Menu : titre sur deux lignes, illustration, néon ---------- */
 const TITLES = { imposteur:["Le jeu de","l'Imposteur"], quiDeNousDeux:["Qui de nous","Deux"], jeNaiJamais:["Je n'ai","Jamais"], actionVerite:["Action ou","Vérité"], palmier:["Le jeu du","Palmier"],
   tuPreferes:["Tu","Préfères"], quiPourrait:["Qui","Pourrait"], menteur:["Le","Menteur"], devineNeuf:["Devine","Neuf"], motInterdit:["Le mot","Interdit"], mimes:["Les","Mimes"], quiSuisJe:["Qui","Suis-je ?"],
-  dessine:["Dessine et","Devine"], bombe:["La","Bombe"], petitBac:["Le petit","Bac"], pendu:["Le","Pendu"], mafia:["La","Mafia"], pyramide:["La","Pyramide"], vingtEtUn:["Le","21"] };
+  dessine:["Dessine et","Devine"], bombe:["La","Bombe"], petitBac:["Le petit","Bac"], pendu:["Le","Pendu"], mafia:["La","Mafia"], pyramide:["La","Pyramide"], vingtEtUn:["Le","21"], purple:["","Purple"], cercleFeu:["Cercle de","Feu"], roiPouces:["Le roi des","Pouces"] };
 const ICONS = { imposteur:"🕵️", quiDeNousDeux:"👉", jeNaiJamais:"🤞", actionVerite:"⁉️", palmier:"🌴", tuPreferes:"⚖️", quiPourrait:"🫵", menteur:"🤥", devineNeuf:"9️⃣", motInterdit:"🤐", mimes:"🎭", quiSuisJe:"🤔",
-  dessine:"🎨", bombe:"💣", petitBac:"📝", pendu:"🪢", mafia:"🔫", pyramide:"🔺", vingtEtUn:"🍻" };
+  dessine:"🎨", bombe:"💣", petitBac:"📝", pendu:"🪢", mafia:"🔫", pyramide:"🔺", vingtEtUn:"🍻", purple:"🟣", cercleFeu:"🔥", roiPouces:"👍" };
 const NEON = { imposteur:"#ff3d7f", quiDeNousDeux:"#ffc53d", jeNaiJamais:"#ff9f1c", actionVerite:"#3dd6ff", palmier:"#4dff9a", tuPreferes:"#b57bff", quiPourrait:"#ff8a3d", menteur:"#ff5c5c", devineNeuf:"#ffd23d",
-  motInterdit:"#ff3d7f", mimes:"#3dd6ff", quiSuisJe:"#9dff5c", dessine:"#ff7ae0", bombe:"#ff5c3d", petitBac:"#5cc8ff", pendu:"#c9a7ff", mafia:"#ff3d5e", pyramide:"#ffc53d", vingtEtUn:"#4dffcf" };
+  motInterdit:"#ff3d7f", mimes:"#3dd6ff", quiSuisJe:"#9dff5c", dessine:"#ff7ae0", bombe:"#ff5c3d", petitBac:"#5cc8ff", pendu:"#c9a7ff", mafia:"#ff3d5e", pyramide:"#ffc53d", vingtEtUn:"#4dffcf", purple:"#b57bff", cercleFeu:"#ff5c3d", roiPouces:"#ffd23d" };
 
 /* ---------- Accueil ---------- */
 const LOGO = `<svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M42 78 A62 62 0 0 1 150 52" stroke="#3dd6ff"/><path d="M140 34 L156 54 L132 62" stroke="#3dd6ff"/><path d="M158 122 A62 62 0 0 1 50 148" stroke="#ff3d7f"/><path d="M60 166 L44 146 L68 138" stroke="#ff3d7f"/></g><g transform="rotate(-12 100 100)"><rect x="72" y="52" width="56" height="96" rx="12" fill="#1a1640" stroke="#ffc53d" stroke-width="7"/><rect x="80" y="64" width="40" height="66" rx="5" fill="#2a1670"/><text x="100" y="110" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="38" fill="#ffc53d">?</text></g></svg>`;
