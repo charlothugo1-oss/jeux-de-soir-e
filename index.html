@@ -478,6 +478,7 @@ function home(fresh){
     ${typeof Auto!=="undefined"?Auto.homeBtn():""}
     ${typeof Score!=="undefined"?Score.homeBtn():""}
     ${typeof DUO_OK!=="undefined"?`<button class="autobtn" id="duoBtn" style="border-color:rgba(255,122,224,.4);background:linear-gradient(120deg,rgba(255,122,224,.16),rgba(255,61,127,.14))"><span aria-hidden="true">💞</span><span><b>Mode à deux</b><small>Les meilleurs jeux pour jouer à deux</small></span><i aria-hidden="true" style="color:#ff7ae0">›</i></button>`:""}
+    ${typeof YtBoites!=="undefined"?`<button class="autobtn" id="ytBtn" style="border-color:rgba(255,61,61,.45);background:linear-gradient(120deg,rgba(255,61,61,.18),rgba(255,197,61,.12))"><span aria-hidden="true">▶️</span><span><b>Concepts YouTube</b><small>Boîtes mystère, L'Intrus, Trouve la règle, Cent pour cent, Vrai ou fake</small></span><i aria-hidden="true" style="color:#ff5c5c">›</i></button>`:""}
     <section class="panel">
       <div class="phead"><p class="label">Joueurs · ${n}/20</p>${n?`<button class="link" id="clear">Tout effacer</button>`:""}</div>
       <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${n>=20?"disabled":""}>Ajouter</button></form>
@@ -508,6 +509,7 @@ function home(fresh){
   app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.cat; store.set("cat",S.cat); home(true); const t=$(".catbar"); if(t&&t.getBoundingClientRect().top<0) t.scrollIntoView({block:"start"}); });
   const on=$(".catbar .on"); if(on&&on.scrollIntoView) on.scrollIntoView({block:"nearest",inline:"center"});
   { const a=$("#auto"); if(a) a.onclick=()=>Auto.setup(); }
+  { const y=$("#ytBtn"); if(y) y.onclick=()=>{ S.cat="youtube"; store.set("cat",S.cat); home(true); const t=$(".catbar"); if(t) t.scrollIntoView({block:"start",behavior:"smooth"}); }; }
   { const d=$("#duoBtn"); if(d) d.onclick=()=>{ S.cat="duo"; store.set("cat",S.cat); home(true); const t=$(".catbar"); if(t) t.scrollIntoView({block:"start",behavior:"smooth"}); }; }
   app.querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>{ setHard(b.dataset.hard==="1"); SFX.tap(); home(); });
   app.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>Packs.open(b.dataset.pack));
@@ -846,6 +848,7 @@ const Palmier = {
 <script src="games/poker-online.js"></script>
 <script src="games/mafia-online.js"></script>
 <script src="games/duo.js"></script>
+<script src="games/youtube.js"></script>
 <script src="games/auto.js"></script>
 <script src="games/score.js"></script>
 <script>home();
