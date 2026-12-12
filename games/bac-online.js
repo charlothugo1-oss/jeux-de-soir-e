@@ -33,7 +33,7 @@ const BacOnline = {
     if(!R) return this.lobby("Le mode en ligne n'est pas disponible ici. Vérifie ta connexion internet et réessaie. Tu peux aussi jouer sur un seul téléphone.");
     try{ this.rm=await R.join("bac-"+code.toLowerCase()); }catch(e){ return this.lobby("Impossible de rejoindre la salle. Vérifie ta connexion internet, puis réessaie."); }
     this.code=code; this.name=name; this.host=host; this.lastKey=""; this.myRound=-1;
-    if(host){ const c=PetitBac.cfg; this.st={ phase:"lobby", round:0, cats:c.cats.slice(0,12), sec:c.sec, letter:"", left:0, scores:{} }; }
+    if(host){ const c=PetitBac.cfg; this.st={ phase:"lobby", round:0, cats:c.cats.filter(catOK).slice(0,12), sec:c.sec, letter:"", left:0, scores:{} }; }
     this.pres({ n:name, h:host, st:host?this.st:null, a:null, x:null, stop:0 });
     this.unsub=this.rm.onPeers(()=>this.update());
     this.update();

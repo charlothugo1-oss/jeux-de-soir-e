@@ -23,12 +23,12 @@ GAMES.push(
 const Guess = (o) => ({
   ...o,
   /* Catégories (Mimes, Qui suis-je) : on choisit les listes à mélanger */
-  catsOn(){ const all=Object.keys(this.cats||{}); let c=store.get("cats-"+o.key,null); c=(c||all.filter(k=>k!=="Noël")).filter(k=>all.includes(k)); return c.length?c:all; },
+  catsOn(){ const all=Object.keys(this.cats||{}).filter(catOK); let c=store.get("cats-"+o.key,null); c=(c||all.filter(k=>!["Noël","Nouvel An","Fêtes","Hard"].includes(k))).filter(k=>all.includes(k)); return c.length?c:all; },
   intro(){ this.scores={}; this.i=rnd(Math.max(1,S.players.length));
     const C=this.cats, on=C?this.catsOn():null;
     this.deck=C?deckOf(o.key+":"+on.join(","),on.flatMap(k=>C[k])):deckOf(o.key,o.items);
     render(`${hdr(o.title)}<section class="panel"><p style="margin:0">${o.rules}</p></section>
-      ${C?`<section class="panel"><p class="label">Catégories</p><div class="chips">${Object.keys(C).map(k=>`<button class="chip ${on.includes(k)?"on":""}" data-k="${esc(k)}">${esc(k)} (${C[k].length})</button>`).join("")}</div></section>`:""}
+      ${C?`<section class="panel"><p class="label">Catégories</p><div class="chips">${Object.keys(C).filter(catOK).map(k=>`<button class="chip ${on.includes(k)?"on":""}" data-k="${esc(k)}">${esc(k)} (${C[k].length})</button>`).join("")}</div></section>`:""}
       <section class="panel"><p class="label">Durée d'un tour</p><div class="chips">${[30,60,90].map(s=>`<button class="chip ${this.sec()===s?"on":""}" data-s="${s}">${s} s</button>`).join("")}</div></section>
       <button class="btn" id="go">Commencer</button>`);
     onBack(home); app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ store.set("sec-"+o.key,+b.dataset.s); this.intro(); });
@@ -146,8 +146,9 @@ const Bombe = {
 const PetitBac = {
   cfg: store.get("bac-cfg",{ cats:["Prénom","Pays","Ville","Animal","Fruit ou légume","Métier","Objet","Célébrité"], sec:120 }),
   setup(){ const c=this.cfg;
+    c.cats=c.cats.filter(catOK);
     render(`${hdr("Le petit bac")}<section class="panel"><p style="margin:0">Chacun prend une feuille et écrit les catégories. Une lettre est tirée : trouvez un mot qui commence par cette lettre pour chaque catégorie. <b>Mot unique : 2 points, mot en double : 1 point.</b></p></section>
-      <section class="panel"><p class="label">Catégories (${c.cats.length})</p><div class="chips">${BAC_CATS.map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)}</button>`).join("")}</div></section>
+      <section class="panel"><p class="label">Catégories (${c.cats.length})</p><div class="chips">${BAC_CATS.filter(catOK).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)}</button>`).join("")}</div></section>
       <section class="panel"><p class="label">Temps</p><div class="chips">${[60,120,180].map(s=>`<button class="chip ${c.sec===s?"on":""}" data-s="${s}">${s/60} min</button>`).join("")}</div></section>
       <section class="panel online"><p class="label">Entre potes, chacun sur son téléphone</p><p style="margin:0 0 12px">Créez une salle avec un code : même lettre et même chrono pour tous, puis on compare et on vote.</p><button class="btn sun" id="online" ${c.cats.length?"":"disabled"}>Petit bac en ligne</button></section>
       <button class="btn" id="go" ${c.cats.length?"":"disabled"}>Sur un seul téléphone : tirer une lettre</button>`);
