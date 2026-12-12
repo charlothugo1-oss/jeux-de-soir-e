@@ -475,6 +475,7 @@ function home(fresh){
       <button class="btn" data-game="${feat.id}">${n>=feat.min?"Jouer":`Ajoute ${feat.min-n} joueur${feat.min-n>1?"s":""} pour jouer`}</button>
     </section>`:""}
     ${typeof Auto!=="undefined"?Auto.homeBtn():""}
+    ${typeof Score!=="undefined"?Score.homeBtn():""}
     <section class="panel">
       <div class="phead"><p class="label">Joueurs · ${n}/20</p>${n?`<button class="link" id="clear">Tout effacer</button>`:""}</div>
       <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${n>=20?"disabled":""}>Ajouter</button></form>
@@ -840,6 +841,7 @@ const Palmier = {
 <script src="games/casino.js"></script>
 <script src="games/poker-online.js"></script>
 <script src="games/auto.js"></script>
+<script src="games/score.js"></script>
 <script>home();
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
