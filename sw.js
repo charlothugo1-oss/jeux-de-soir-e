@@ -1,9 +1,9 @@
 /* Mode hors-ligne : garde une copie de l'appli sur le téléphone.
    Avec internet, on prend toujours la dernière version (mises à jour automatiques) ; sans internet, on sert la copie. */
-const CACHE = "jds-v12";
+const CACHE = "jds-v13";
 const CORE = ["./", "index.html", "manifest.webmanifest",
   "games/imposteur-themes.js", "games/ambiance.js", "games/packs.js", "games/plus-ambiance.js", "games/plus-devinettes.js", "games/devineneuf-plus.js", "games/plus-fetes.js", "games/devinettes.js", "games/room.js", "games/bac-online.js",
-  "games/devineneuf-data.js", "games/devineneuf.js", "games/mafia.js", "games/boire.js", "games/auto.js", "games/casino.js", "games/poker-online.js", "games/mafia-online.js",
+  "games/devineneuf-data.js", "games/devineneuf.js", "games/mafia.js", "games/boire.js", "games/auto.js", "games/score.js", "games/casino.js", "games/poker-online.js", "games/mafia-online.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 
 self.addEventListener("install", e => {
