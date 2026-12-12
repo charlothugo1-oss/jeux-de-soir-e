@@ -372,7 +372,7 @@ const store = {
 };
 const S = { players: store.get("players", []), cat: store.get("cat","tous") };
 const CATS = [["tous","Tous","🎲"],["ambiance","Ambiance","🎉"],["boire","À boire","🍻"],["devinettes","Devinettes et quiz","🧠"],["bluff","Rôles cachés","🕵️"],["casino","Casino","🎰"],["petit","Seul ou à deux","👤"]];
-const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=2 : g.cat===k);
+const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=2&&!g.online : g.cat===k);
 if(!CATS.some(c=>c[0]===S.cat)) S.cat="tous";
 const savePlayers = () => store.set("players", S.players);
 /* Mode Soft / Hard : en Soft, les catégories osées (Épicé, Hard) sont cachées dans tous les jeux. */
@@ -840,6 +840,7 @@ const Palmier = {
 <script src="games/boire.js"></script>
 <script src="games/casino.js"></script>
 <script src="games/poker-online.js"></script>
+<script src="games/mafia-online.js"></script>
 <script src="games/auto.js"></script>
 <script src="games/score.js"></script>
 <script>home();
