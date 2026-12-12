@@ -373,7 +373,7 @@ const store = {
 const S = { players: store.get("players", []), cat: store.get("cat","tous") };
 const CATS = [["tous","Tous","🎲"],["ambiance","Ambiance","🎉"],["boire","À boire","🍻"],["devinettes","Devinettes et quiz","🧠"],["bluff","Rôles cachés","🕵️"],["casino","Casino","🎰"],["duo","À deux","💞"],["petit","En solo","👤"]];
 /* « À deux » : les jeux faits pour deux (cat "duo") et les autres jeux qui marchent très bien à deux (DUO_OK, games/duo.js). */
-const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=1 : k==="duo" ? g.cat==="duo" || (typeof DUO_OK!=="undefined" && DUO_OK.has(g.id)) : g.cat===k);
+const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=1&&!g.online : k==="duo" ? g.cat==="duo" || (typeof DUO_OK!=="undefined" && DUO_OK.has(g.id)) : g.cat===k);
 if(!CATS.some(c=>c[0]===S.cat)) S.cat="tous";
 const savePlayers = () => store.set("players", S.players);
 /* Mode Soft / Hard : en Soft, les catégories osées (Épicé, Hard) sont cachées dans tous les jeux. */
@@ -465,7 +465,7 @@ function home(fresh){
   const pool = GAMES.filter(g=>n>=g.min).length ? GAMES.filter(g=>n>=g.min) : GAMES;
   if(!S.feat || !pool.some(g=>g.id===S.feat)) S.feat = pool[Math.floor(Date.now()/864e5) % pool.length].id;
   const feat = GAMES.find(g=>g.id===S.feat);
-  const CARD = g=>{ const ok = n>=g.min, [t1,t2]=TITLES[g.id]||["",g.name]; return `<button class="game ${ok?"":"locked"}" data-game="${g.id}" style="--c:${NEON[g.id]||g.color};--i:${CARD.i=(CARD.i||0)+1}" aria-label="${esc(g.name)}">${ok?"":`<span class="need">🔒 ${g.min} joueur${g.min>1?"s":""}</span>`}${S.cat==="duo"&&g.online?`<span class="tag2">📱📱 en ligne</span>`:""}<span class="ico" aria-hidden="true">${ICONS[g.id]||"🎲"}</span><span class="t1">${t1}</span><span class="t2">${t2}</span></button>`; };
+  const CARD = g=>{ const ok = n>=g.min, [t1,t2]=TITLES[g.id]||["",g.name]; return `<button class="game ${ok?"":"locked"}" data-game="${g.id}" style="--c:${NEON[g.id]||g.color};--i:${CARD.i=(CARD.i||0)+1}" aria-label="${esc(g.name)}">${ok?"":`<span class="need">🔒 ${g.min} joueur${g.min>1?"s":""}</span>`}${S.cat==="duo"&&g.net?`<span class="tag2">📱📱 en ligne</span>`:""}<span class="ico" aria-hidden="true">${ICONS[g.id]||"🎲"}</span><span class="t1">${t1}</span><span class="t2">${t2}</span></button>`; };
   render(`
     <header class="hero"><div class="brand">${LOGO}<span>${GAMES.length} jeux · 1 à 20 joueurs</span>${muteBtn()}</div><h1>Jeux de <span class="g">soirée</span></h1><p class="mute">Un seul téléphone qu'on se passe. Choisis un jeu, la soirée démarre.</p></header>
     ${feat?`<section class="feat" style="--c:${NEON[feat.id]||feat.color}" aria-label="Jeu à la une">
@@ -476,6 +476,7 @@ function home(fresh){
       <button class="btn" data-game="${feat.id}">${n>=feat.min?"Jouer":`Ajoute ${feat.min-n} joueur${feat.min-n>1?"s":""} pour jouer`}</button>
     </section>`:""}
     ${typeof Auto!=="undefined"?Auto.homeBtn():""}
+    ${typeof Score!=="undefined"?Score.homeBtn():""}
     ${typeof DUO_OK!=="undefined"?`<button class="autobtn" id="duoBtn" style="border-color:rgba(255,122,224,.4);background:linear-gradient(120deg,rgba(255,122,224,.16),rgba(255,61,127,.14))"><span aria-hidden="true">💞</span><span><b>Mode à deux</b><small>Les meilleurs jeux pour jouer à deux</small></span><i aria-hidden="true" style="color:#ff7ae0">›</i></button>`:""}
     <section class="panel">
       <div class="phead"><p class="label">Joueurs · ${n}/20</p>${n?`<button class="link" id="clear">Tout effacer</button>`:""}</div>
@@ -843,8 +844,10 @@ const Palmier = {
 <script src="games/boire.js"></script>
 <script src="games/casino.js"></script>
 <script src="games/poker-online.js"></script>
+<script src="games/mafia-online.js"></script>
 <script src="games/duo.js"></script>
 <script src="games/auto.js"></script>
+<script src="games/score.js"></script>
 <script>home();
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>

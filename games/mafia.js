@@ -11,11 +11,11 @@ const Mafia = {
     render(`${hdr("Mafia")}<section class="panel"><p style="margin:0">La nuit, le téléphone passe de main en main : chacun fait son action <b>en secret</b>, même les villageois (pour que personne ne devine les rôles). Le jour, tout le monde discute et vote pour éliminer un suspect. Les villageois gagnent quand la Mafia est éliminée, la Mafia gagne quand elle est aussi nombreuse que les autres.</p></section>
       <section class="panel"><p class="label">Mafieux</p><div class="stepper"><button id="m" aria-label="Moins">−</button><b>${c.mafia}</b><button id="p" aria-label="Plus">+</button></div>
         <p class="label" style="margin-top:16px">Rôles spéciaux</p><div class="chips"><button class="chip ${c.doc?"on":""}" id="doc">Docteur</button><button class="chip ${c.det?"on":""}" id="det">Détective</button></div></section>
-      <button class="btn" id="go">Distribuer les rôles</button>`);
+      <button class="btn" id="go">Distribuer les rôles</button><button class="btn alt" id="online">Chacun sur son téléphone (en ligne)</button>`);
     onBack(home); const save=()=>{ store.set("maf-cfg",c); this.setup(); };
     $("#m").onclick=()=>{ c.mafia=Math.max(1,c.mafia-1); save(); }; $("#p").onclick=()=>{ c.mafia=Math.min(maxM,c.mafia+1); save(); };
     $("#doc").onclick=()=>{ c.doc=!c.doc; save(); }; $("#det").onclick=()=>{ c.det=!c.det; save(); };
-    $("#go").onclick=()=>this.deal();
+    $("#go").onclick=()=>this.deal(); $("#online").onclick=()=>MafiaOnline.lobby();
   },
   deal(){ const c=this.cfg, pool=shuffle(S.players); this.roles={}; this.alive=new Set(S.players); this.night=0;
     pool.forEach((p,k)=>this.roles[p]= k<c.mafia?"mafia": (c.doc&&k===c.mafia)?"doc": (c.det&&k===c.mafia+(c.doc?1:0))?"det":"vil");

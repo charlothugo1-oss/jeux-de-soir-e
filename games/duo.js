@@ -4,13 +4,13 @@
    et les deux téléphones recalculent la partie de la même façon. Rien n'est caché dans la présence, sauf à la bataille
    navale où la flotte reste sur le téléphone : on publie seulement les tirs et les réponses (à l'eau, touché, coulé). */
 GAMES.push(
-  { id:"quatre", cat:"duo", name:"4 à la suite", color:"#ffc53d", min:0, max:2, online:true,
+  { id:"quatre", cat:"duo", name:"4 à la suite", color:"#ffc53d", min:0, max:2, net:true,
     desc:"Fais tomber tes jetons dans la grille : le premier qui en aligne 4 gagne. À deux, contre le téléphone ou en ligne.", start:()=>Quatre.setup() },
-  { id:"morpion", cat:"duo", name:"Morpion", color:"#3dd6ff", min:0, max:2, online:true,
+  { id:"morpion", cat:"duo", name:"Morpion", color:"#3dd6ff", min:0, max:2, net:true,
     desc:"Le morpion classique, ou le morpion géant : 9 grilles dans une grille, ta case décide où l'autre joue.", start:()=>Morpion.setup() },
-  { id:"navale", cat:"duo", name:"Bataille navale", color:"#5cc8ff", min:0, max:2, online:true,
+  { id:"navale", cat:"duo", name:"Bataille navale", color:"#5cc8ff", min:0, max:2, net:true,
     desc:"Chacun cache sa flotte sur son téléphone, puis on tire à tour de rôle. À l'eau, touché… coulé !", start:()=>Navale.setup() },
-  { id:"connais", cat:"duo", name:"Tu me connais ?", color:"#ff7ae0", min:0, max:2, online:true,
+  { id:"connais", cat:"duo", name:"Tu me connais ?", color:"#ff7ae0", min:0, max:2, net:true,
     desc:"Chacun répond pour lui et devine la réponse de l'autre. À la fin : votre score de complicité.", start:()=>Connais.setup() },
   { id:"yams", cat:"duo", name:"Yams", color:"#4dff9a", min:0, max:6,
     desc:"5 dés, 3 lancers par tour, 13 combinaisons à remplir. Le plus gros total gagne. De 1 à 6 joueurs.", start:()=>Yams.setup() }
@@ -617,4 +617,4 @@ const Yams = {
     onBack(home); $("#again").onclick=()=>{ this.ps.forEach(q=>q.sc={}); this.cur=0; this.newTurn(); }; $("#m").onclick=home; }
 };
 /* Le poker et le petit bac se jouent déjà chacun sur son téléphone */
-GAMES.forEach(g=>{ if(g.id==="pokerOnline"||g.id==="petitBac") g.online=true; });
+GAMES.forEach(g=>{ if(g.id==="pokerOnline"||g.id==="petitBac") g.net=true; });
