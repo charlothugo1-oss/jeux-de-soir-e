@@ -1,16 +1,16 @@
 /* Jeux à boire : Pyramide, Le 21, Purple, Cercle de feu, Roi des pouces */
 GAMES.push(
  { id:"pyramide", cat:"boire", name:"Pyramide", color:"#b8892c", min:2, max:20, desc:"Chacun mémorise 4 cartes, puis on retourne la pyramide. Bluff autorisé !", start:()=>Pyramide.setup() },
- { id:"vingtEtUn", cat:"boire", name:"Le 21", color:"#1f8a5c", min:2, max:20, desc:"On compte jusqu'à 21 chacun son tour. Celui qui dit 21 invente une nouvelle règle.", start:()=>VingtEtUn.setup() },
+ { id:"vingtEtUn", cat:"boire", name:"Le 21", color:"#1f8a5c", min:2, max:20, desc:"On compte jusqu'à 21 chacun son tour. La personne qui dit 21 invente une nouvelle règle.", start:()=>VingtEtUn.setup() },
  { id:"purple", cat:"boire", name:"Purple", color:"#8a4dff", min:1, max:20, desc:"Rouge, noir ou purple ? Devine la couleur des cartes. Si tu te trompes, tu bois toute la pile.", start:()=>Purple.setup() },
  { id:"cercleFeu", cat:"boire", name:"Cercle de feu", color:"#ff5c3d", min:2, max:20, desc:"Chaque carte a sa règle, et le quatrième roi boit le verre du milieu.", start:()=>CercleFeu.setup() },
- { id:"roiPouces", cat:"boire", name:"Le Roi des pouces", color:"#ffc53d", min:3, max:20, desc:"Le roi pose son pouce sur la table, tout le monde l'imite. Le dernier boit. Le téléphone sonne aussi au hasard !", start:()=>RoiPouces.setup() }
+ { id:"roiPouces", cat:"boire", name:"Le Roi des pouces", color:"#ffc53d", min:3, max:20, desc:"Le roi pose son pouce sur la table, tout le monde l'imite. La dernière personne boit. Le téléphone sonne aussi au hasard !", start:()=>RoiPouces.setup() }
 );
 const MODERATION = `<p class="note">L'abus d'alcool est dangereux pour la santé. Buvez avec modération, gardez de l'eau à côté et ne prenez pas le volant. Ces jeux marchent aussi très bien sans alcool.</p>`;
 const VNAME = {A:"As",V:"Valet",D:"Dame",R:"Roi"};
 const newDeck = n => { let d=[]; for(let k=0;k<n;k++) d=d.concat(SUITS.flatMap(s=>VALUES.map(v=>({v,s:s[0],color:s[1]})))); return shuffle(d); };
 const Pyramide = {
-  setup(){ render(`${hdr("Pyramide")}<section class="panel"><p style="margin:0">Chaque joueur regarde <b>4 cartes en secret</b> et doit les mémoriser. Ensuite on retourne les 15 cartes de la pyramide, de la base au sommet. Si tu as la même valeur, tu <b>distribues</b> des gorgées : 1 au premier étage, jusqu'à 5 au sommet. Tu peux bluffer ! Si quelqu'un crie « Menteur ! », on vérifie : le menteur boit le double, sinon c'est l'accusateur.</p></section>
+  setup(){ render(`${hdr("Pyramide")}<section class="panel"><p style="margin:0">Chaque joueur regarde <b>4 cartes en secret</b> et doit les mémoriser. Ensuite on retourne les 15 cartes de la pyramide, de la base au sommet. Si tu as la même valeur, tu <b>distribues</b> des gorgées : 1 au premier étage, jusqu'à 5 au sommet. Tu peux bluffer ! Si quelqu'un crie « Menteur ! », on vérifie : la personne qui a menti boit le double, sinon c'est celle qui a accusé.</p></section>
       ${MODERATION}<button class="btn" id="go">Distribuer les cartes</button>`);
     onBack(home); $("#go").onclick=()=>this.deal(); },
   deal(){ const n=S.players.length, deck=newDeck(Math.ceil((15+4*n)/52)); this.hands={}; S.players.forEach(p=>this.hands[p]=deck.splice(0,4)); this.pyr=deck.splice(0,15); this.k=0; this.flipped=0; this.pass(); },
@@ -31,7 +31,7 @@ const Pyramide = {
       ${last?`<details class="panel"><summary>Vérifier un joueur accusé</summary><div class="chips" style="margin-top:10px">${S.players.map(p=>`<button class="chip" data-c="${esc(p)}">${esc(p)}</button>`).join("")}</div><p id="chk" style="margin:10px 0 0;font-weight:700"></p></details>`:""}
       ${done?`<div class="row"><button class="btn alt" id="hands">Voir toutes les cartes</button><button class="btn" id="again">Rejouer</button></div>`:`<button class="btn sun" id="flip">Retourner la carte ${this.flipped+1} / 15</button>`}`);
     onBack(home);
-    app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const p=b.dataset.c, k=this.hands[p].filter(c=>c.v===last.v).length; $("#chk").textContent = k?`${p} a bien ${k} ${VNAME[last.v]||last.v} : l'accusateur boit le double !`:`${p} n'a pas de ${VNAME[last.v]||last.v} : c'était du bluff, double gorgées pour ${p} !`; });
+    app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const p=b.dataset.c, k=this.hands[p].filter(c=>c.v===last.v).length; $("#chk").textContent = k?`${p} a bien ${k} ${VNAME[last.v]||last.v} : la personne qui a accusé boit le double !`:`${p} n'a pas de ${VNAME[last.v]||last.v} : c'était du bluff, double gorgées pour ${p} !`; });
     if(done){ $("#again").onclick=()=>this.deal(); $("#hands").onclick=()=>{ render(`${hdr("Les mains")}<ul class="list">${S.players.map(p=>`<li><span>${esc(p)}</span><span>${this.hands[p].map(c=>(VNAME[c.v]||c.v)+c.s).join(" ")}</span></li>`).join("")}</ul><div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Rejouer</button></div>`); onBack(home); $("#menu").onclick=home; $("#again").onclick=()=>this.deal(); }; }
     else $("#flip").onclick=()=>{ this.flipped++; SFX.flip(); this.board(); };
   }
@@ -39,7 +39,7 @@ const Pyramide = {
 const VingtEtUn = {
   rules: store.get("21-rules",{}),
   setup(){ const R=this.rules, keys=Object.keys(R).map(Number).sort((a,b)=>a-b);
-    render(`${hdr("Le 21")}<section class="panel"><p style="margin:0">On compte de 1 à 21, chacun son tour dans le cercle. À ton tour, tu peux dire <b>1, 2 ou 3 nombres</b> d'affilée. Celui qui dit <b>21</b> boit une gorgée et invente une règle : un nombre est remplacé par une action ou un mot (exemple : « 7 = on tape dans les mains »). Celui qui se trompe ou hésite boit une gorgée, et on recommence à 1.</p></section>
+    render(`${hdr("Le 21")}<section class="panel"><p style="margin:0">On compte de 1 à 21, chacun son tour dans le cercle. À ton tour, tu peux dire <b>1, 2 ou 3 nombres</b> d'affilée. La personne qui dit <b>21</b> boit une gorgée et invente une règle : un nombre est remplacé par une action ou un mot (exemple : « 7 = on tape dans les mains »). La personne qui se trompe ou hésite boit une gorgée, et on recommence à 1.</p></section>
       <section class="panel"><p class="label">Règles en cours (${keys.length})</p>
         ${keys.length?`<ul class="rules">${keys.map(k=>`<li><b>${k}</b><span>${esc(R[k])} <button class="link" data-x="${k}">retirer</button></span></li>`).join("")}</ul>`:`<p class="mute" style="margin:0">Aucune règle pour l'instant. Comptez !</p>`}</section>
       <section class="panel"><p class="label">Quelqu'un a dit 21 ! Nouvelle règle</p>
@@ -69,7 +69,7 @@ const Purple = {
         <div class="pcard back"><div class="mid">?</div></div>
         <p style="margin:0;font-weight:700">Pile : ${this.pile} carte${this.pile>1?"s":""} · Série : ${this.streak}</p>${msg||""}</div>
       <div class="picks3"><button class="btn" id="r" style="background:linear-gradient(135deg,#ff5c5c,#d8143a)">Rouge</button><button class="btn alt" id="n" style="background:#141325">Noir</button><button class="btn" id="pu" style="background:linear-gradient(135deg,#b57bff,#6a2bd9)">Purple</button></div>
-      ${S.players.length>1?`<button class="btn alt" id="pass" ${can?"":"disabled"}>${can?"Passer le téléphone au suivant":`Encore ${3-this.streak} bonne${3-this.streak>1?"s":""} réponse${3-this.streak>1?"s":""} pour passer`}</button>`:""}`);
+      ${S.players.length>1?`<button class="btn alt" id="pass" ${can?"":"disabled"}>${can?"Passer le téléphone à la personne suivante":`Encore ${3-this.streak} bonne${3-this.streak>1?"s":""} réponse${3-this.streak>1?"s":""} pour passer`}</button>`:""}`);
     onBack(()=>this.setup());
     $("#r").onclick=()=>this.guess("rouge"); $("#n").onclick=()=>this.guess("noir"); $("#pu").onclick=()=>this.guess("purple");
     const ps=$("#pass"); if(ps) ps.onclick=()=>{ this.k++; this.streak=0; this.turn(); };
@@ -90,19 +90,19 @@ const Purple = {
 /* ---------- Cercle de feu : une règle par carte, le 4e roi boit le verre du milieu ---------- */
 const CercleFeu = {
   cfg: store.get("cf-cfg",{ soft:false }),
-  RULES:{ A:["Cascade","Tout le monde commence à boire en même temps que toi. Personne ne peut s'arrêter avant que son voisin de droite ne s'arrête."],
-    "2":["Pour toi","Choisis quelqu'un : il boit 2 gorgées."], "3":["Pour moi","Tu bois 3 gorgées."],
+  RULES:{ A:["Cascade","Tout le monde commence à boire en même temps que toi. Personne ne peut s'arrêter avant que la personne à sa droite ne s'arrête."],
+    "2":["Pour toi","Choisis quelqu'un : cette personne boit 2 gorgées."], "3":["Pour moi","Tu bois 3 gorgées."],
     "4":["Les filles","Toutes les filles boivent une gorgée."],
-    "5":["Roi des pouces","Tu deviens le Roi des pouces jusqu'au prochain 5. Quand tu poses discrètement ton pouce sur le bord de la table, tout le monde doit t'imiter. Le dernier boit."],
-    "6":["Les garçons","Tous les garçons boivent une gorgée."], "7":["Au ciel","Tout le monde lève la main vers le ciel. Le dernier boit."],
-    "8":["Binôme","Choisis un binôme : jusqu'au prochain 8, chaque fois que tu bois, il boit aussi."],
-    "9":["Rimes","Dis un mot. Chacun son tour trouve une rime. Le premier qui sèche ou répète boit."],
-    "10":["Catégorie","Choisis une catégorie (fromages, chanteurs…). Chacun donne un exemple. Le premier qui sèche boit."],
+    "5":["Roi des pouces","Tu deviens le Roi des pouces jusqu'au prochain 5. Quand tu poses discrètement ton pouce sur le bord de la table, tout le monde doit t'imiter. La dernière personne boit."],
+    "6":["Les garçons","Tous les garçons boivent une gorgée."], "7":["Au ciel","Tout le monde lève la main vers le ciel. La dernière personne boit."],
+    "8":["Binôme","Choisis un binôme : jusqu'au prochain 8, chaque fois que tu bois, ton binôme boit aussi."],
+    "9":["Rimes","Dis un mot. Chacun son tour trouve une rime. La première personne qui sèche ou répète boit."],
+    "10":["Catégorie","Choisis une catégorie (fromages, chanteurs…). Chacun donne un exemple. La première personne qui sèche boit."],
     V:["Nouvelle règle","Invente une règle valable jusqu'à la fin de la partie (interdit de dire « boire », on parle avec un accent…)."],
     D:["Maître des questions","Jusqu'à la prochaine Dame, tous ceux qui répondent à une de tes questions boivent une gorgée."],
     R:["Verre du milieu","Verse un peu de ton verre dans le verre du milieu."] },
   setup(){ const c=this.cfg;
-    render(`${hdr("Cercle de feu")}<section class="panel"><p style="margin:0">Posez un verre vide au milieu de la table. Chacun son tour pioche une carte et applique sa règle. Le joueur qui tire le <b>quatrième Roi</b> boit le verre du milieu.</p></section>
+    render(`${hdr("Cercle de feu")}<section class="panel"><p style="margin:0">Posez un verre vide au milieu de la table. Chacun son tour pioche une carte et applique sa règle. La personne qui tire le <b>quatrième Roi</b> boit le verre du milieu.</p></section>
       <section class="panel"><p class="label">Le quatrième Roi</p><div class="chips"><button class="chip ${!c.soft?"on":""}" data-s="0">Boit le verre du milieu</button><button class="chip ${c.soft?"on":""}" data-s="1">Version douce : 3 gorgées</button></div></section>
       <section class="panel"><p class="label">Les règles</p><ul class="rules">${VALUES.map(v=>`<li><b>${VNAME[v]||v}</b><span>${this.RULES[v][0]} : ${this.RULES[v][1]}</span></li>`).join("")}</ul></section>
       ${MODERATION}<button class="btn" id="go">Battre le paquet</button>`);
@@ -135,8 +135,8 @@ const CercleFeu = {
 const RoiPouces = {
   cfg: store.get("rp-cfg",{ alerts:true, min:1, max:4 }),
   setup(){ const c=this.cfg;
-    render(`${hdr("Le Roi des pouces")}<section class="panel"><p style="margin:0">Le téléphone désigne un <b>Roi des pouces</b>. Quand il le veut, il pose discrètement son pouce sur le bord de la table. Dès qu'on le remarque, on fait pareil. <b>Le dernier à poser son pouce boit</b> une gorgée… et devient le nouveau roi.</p>
-      <p style="margin:10px 0 0">Avec les <b>alertes surprises</b>, le téléphone sonne et vibre à un moment au hasard : tout le monde pose son pouce, le dernier boit.</p></section>
+    render(`${hdr("Le Roi des pouces")}<section class="panel"><p style="margin:0">Le téléphone désigne un <b>Roi des pouces</b>. Quand bon lui semble, le roi pose discrètement son pouce sur le bord de la table. Dès qu'on le remarque, on fait pareil. <b>La dernière personne à poser son pouce boit</b> une gorgée… et devient le nouveau roi.</p>
+      <p style="margin:10px 0 0">Avec les <b>alertes surprises</b>, le téléphone sonne et vibre à un moment au hasard : tout le monde pose son pouce, la dernière personne boit.</p></section>
       <section class="panel"><p class="label">Alertes surprises</p><div class="chips"><button class="chip ${c.alerts?"on":""}" data-a="1">Oui, entre ${c.min} et ${c.max} min</button><button class="chip ${!c.alerts?"on":""}" data-a="0">Non, juste le roi</button></div>
         ${c.alerts?`<div class="chips" style="margin-top:10px">${[[1,4],[3,8],[5,15]].map(([a,b])=>`<button class="chip ${c.min===a?"on":""}" data-r="${a}-${b}">${a} à ${b} min</button>`).join("")}</div>`:""}</section>
       ${MODERATION}<button class="btn" id="go">Désigner le roi</button>`);
@@ -148,7 +148,7 @@ const RoiPouces = {
   wait(){ const c=this.cfg;
     render(`${hdr("Le Roi des pouces")}
       <div class="secret shown pop"><p style="margin:0;font-weight:800">Roi des pouces</p><div class="big who">👍 ${esc(this.king)}</div><p style="margin:0;font-weight:700">${c.alerts?"Gardez un œil sur le roi… et une oreille sur le téléphone !":"Gardez un œil sur ses pouces !"}</p></div>
-      <button class="btn sun" id="last">Quelqu'un a été le dernier</button>
+      <button class="btn sun" id="last">Quelqu'un a été la dernière personne</button>
       ${this.board()}
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn alt" id="re">Tirer un autre roi</button></div>`);
     onBack(()=>this.setup()); $("#menu").onclick=home;
@@ -158,11 +158,11 @@ const RoiPouces = {
     try{ navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){}
   },
   alert(){ SFX.end(); buzz([500,150,500,150,800]);
-    render(`${hdr("Alerte !")}<div class="secret imp pop"><div class="big">👍 POUCES !</div><p style="margin:0;font-weight:700">Tout le monde pose son pouce sur la table, vite ! Le dernier boit.</p></div>
-      <button class="btn sun" id="last">Désigner le dernier</button>`);
+    render(`${hdr("Alerte !")}<div class="secret imp pop"><div class="big">👍 POUCES !</div><p style="margin:0;font-weight:700">Tout le monde pose son pouce sur la table, vite ! La dernière personne boit.</p></div>
+      <button class="btn sun" id="last">Désigner la dernière personne</button>`);
     onBack(()=>this.wait()); $("#last").onclick=()=>this.who(true); },
   who(fromAlert){
-    render(`${hdr("Qui était le dernier ?")}<section class="panel"><p style="margin:0">Il boit une gorgée${fromAlert?"":" et devient le nouveau Roi des pouces"}.</p></section>
+    render(`${hdr("Qui était la dernière personne ?")}<section class="panel"><p style="margin:0">Cette personne boit une gorgée${fromAlert?"":" et devient le nouveau Roi des pouces"}.</p></section>
       <div class="picks">${S.players.map(p=>`<button class="btn alt" data-o="${esc(p)}">${esc(p)}</button>`).join("")}</div>`);
     onBack(()=>this.wait());
     app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ const p=b.dataset.o; this.tally[p]=(this.tally[p]||0)+1; if(!fromAlert) this.king=p; SFX.bad(); this.wait(); });

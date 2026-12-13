@@ -19,16 +19,16 @@ const Score = {
 
   /* Encadré de l'accueil */
   homeBtn(){ const top=this.ranks(this.ranking()).filter(x=>x.n>0).slice(0,3);
-    return `<button class="autobtn scorebtn" data-score-open><span aria-hidden="true">🏆</span><span><b>Classement de la soirée</b><small>${top.length?top.map(x=>`${this.medal(x.r)} ${esc(x.p)} ${x.n}`).join(" · "):"Les points suivent tous les jeux, un gagnant à la fin"}</small></span><i aria-hidden="true">›</i></button>`; },
+    return `<button class="autobtn scorebtn" data-score-open><span aria-hidden="true">🏆</span><span><b>Classement de la soirée</b><small>${top.length?top.map(x=>`${this.medal(x.r)} ${esc(x.p)} ${x.n}`).join(" · "):"Les points suivent tous les jeux, un gagnant ou une gagnante à la fin"}</small></span><i aria-hidden="true">›</i></button>`; },
 
   /* Page du classement */
   open(from){ this.back=from||this.back||home; const list=this.ranks(this.ranking()), max=Math.max(1,...list.map(x=>x.n)), games=new Set(this.d.log.map(l=>l.g)).size;
     render(`${hdr("Classement de la soirée")}
-      ${list.length?`<section class="panel"><p style="margin:0">${this.total()?`${this.d.log.length} point${this.d.log.length>1?"s":""} donné${this.d.log.length>1?"s":""} sur ${games} jeu${games>1?"x":""}. `:""}Pendant un jeu, touche le bouton <b>🏆</b> en bas de l'écran pour donner des points. L'Imposteur et la Mafia les donnent tout seuls aux gagnants.</p></section>
+      ${list.length?`<section class="panel"><p style="margin:0">${this.total()?`${this.d.log.length} point${this.d.log.length>1?"s":""} donné${this.d.log.length>1?"s":""} sur ${games} jeu${games>1?"x":""}. `:""}Pendant un jeu, touche le bouton <b>🏆</b> en bas de l'écran pour donner des points. L'Imposteur et la Mafia les donnent tout seul ou toute seules aux gagnants.</p></section>
       <ul class="sc-list">${list.map(x=>`<li class="${x.r===1&&x.n>0?"lead":""}"><span class="sc-r">${this.medal(x.r)}</span><span class="sc-n">${esc(x.p)}<i style="width:${Math.max(0,x.n)/max*100}%"></i></span><span class="sc-s">
         <button data-sc-m="${esc(x.p)}" aria-label="Retirer un point à ${esc(x.p)}">−</button><b>${x.n}</b><button data-sc-p="${esc(x.p)}" aria-label="Donner un point à ${esc(x.p)}">+</button></span></li>`).join("")}</ul>
       ${this.d.log.length?`<p class="note"><button class="link" id="scundo">Annuler le dernier point (${esc(this.d.log[this.d.log.length-1].p)} ${this.d.log[this.d.log.length-1].n>0?"+":""}${this.d.log[this.d.log.length-1].n})</button></p>`:""}
-      <button class="btn sun" id="scend" ${this.total()?"":"disabled"}>🏁 Terminer la soirée et voir le gagnant</button>
+      <button class="btn sun" id="scend" ${this.total()?"":"disabled"}>🏁 Terminer la soirée et voir qui a gagné</button>
       <button class="btn alt" id="screset">Nouvelle soirée : remettre les scores à zéro</button>`
       :`<section class="panel"><p style="margin:0">Ajoute d'abord les prénoms à l'accueil. Ensuite, les points de chaque jeu s'additionnent ici toute la soirée.</p></section><button class="btn" id="schome">Retour à l'accueil</button>`}`);
     onBack(()=>this.back());
@@ -47,7 +47,7 @@ const Score = {
     const block=(x,h)=>x?`<div class="pd" style="--h:${h}px"><span class="pd-m">${this.medal(x.r)}</span><b>${esc(x.p)}</b><small>${x.n} pt${Math.abs(x.n)>1?"s":""}</small><div class="pd-b"></div></div>`:`<div class="pd" style="--h:${h}px"></div>`;
     render(`${hdr("Fin de soirée")}
       <div class="sc-conf" aria-hidden="true">${conf}</div>
-      <div class="secret shown pop" style="min-height:0"><p style="margin:0;font-weight:800">${win.length>1?"Égalité ! Les gagnants de la soirée":"Le grand gagnant de la soirée"}</p>
+      <div class="secret shown pop" style="min-height:0"><p style="margin:0;font-weight:800">${win.length>1?"Égalité ! Les gagnants de la soirée":"Le grand gagnant ou la grande gagnante de la soirée"}</p>
         <div class="big who">👑 ${win.map(x=>esc(x.p)).join(" & ")}</div><p style="margin:0;font-weight:700">avec ${win[0].n} point${Math.abs(win[0].n)>1?"s":""}</p></div>
       <div class="podium">${block(top[1],70)}${block(top[0],110)}${block(top[2],45)}</div>
       ${list.length>3?`<ul class="list">${list.slice(3).map(x=>`<li><span>${x.r}. ${esc(x.p)}</span><span>${x.n} pt${Math.abs(x.n)>1?"s":""}</span></li>`).join("")}</ul>`:""}

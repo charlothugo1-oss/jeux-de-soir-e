@@ -9,11 +9,11 @@ CATS.splice(CATS.findIndex(c=>c[0]==="petit"), 0, ["youtube","Concepts YouTube",
 if(store.get("cat","")==="youtube") S.cat="youtube";
 GAMES.push(
   { id:"ytBoites", cat:"youtube", name:"Boîtes mystère", color:"#ffc53d", min:0, max:20,
-    desc:"Chacun découvre sa boîte en secret et bluffe. Le Décideur, lui, ne voit rien : il échange à l'aveugle pour finir avec le meilleur lot. Aussi en solo et en ligne.", start:()=>YtBoites.setup() },
+    desc:"Chacun découvre sa boîte en secret et bluffe. Le Décideur ne voit rien et échange à l'aveugle pour finir avec le meilleur lot. Aussi en solo et en ligne.", start:()=>YtBoites.setup() },
   { id:"ytIntrus", cat:"youtube", name:"L'Intrus", color:"#ff3d7f", min:3, max:20,
-    desc:"Tout le monde reçoit la même question… sauf un joueur, qui ne sait même pas qu'il est l'intrus. Répondez en même temps et démasquez-le.", start:()=>YtIntrus.setup() },
+    desc:"Tout le monde reçoit la même question… sauf une personne, qui ne sait même pas qu'elle est l'intrus. Répondez en même temps et démasquez-la.", start:()=>YtIntrus.setup() },
   { id:"ytRegle", cat:"youtube", name:"Trouve la règle", color:"#3dd6ff", min:0, max:20,
-    desc:"Une règle secrète décide quels mots sont acceptés. Proposez des mots, observez, et soyez le premier à trouver la règle. Aussi en solo.", start:()=>YtRegle.setup() },
+    desc:"Une règle secrète décide quels mots sont acceptés. Proposez des mots, observez, et soyez le premier ou la première à trouver la règle. Aussi en solo.", start:()=>YtRegle.setup() },
   { id:"ytCent", cat:"youtube", name:"Cent pour cent", color:"#4dff9a", min:3, max:20,
     desc:"Chacun répond en secret à la même question, puis tout le monde vote pour sa réponse préférée. Le but : obtenir 100 % des votes.", start:()=>YtCent.setup() },
   { id:"ytVraiFake", cat:"youtube", name:"Vrai ou fake", color:"#b57bff", min:0, max:20,
@@ -80,7 +80,7 @@ const YtBoites = {
         <p class="mute small" style="margin:8px 0 0">À la fin, on ouvre tout. Celui qui a le meilleur lot gagne 2 points. Le Décideur change à chaque manche.</p></section>
       ${solo?`<section class="panel"><p style="margin:0">👤 <b>En solo</b> : tu es le Décideur face à 4 joueurs virtuels qui bluffent. Ajoute au moins 3 prénoms à l'accueil pour jouer en groupe.</p></section>`:""}
       <section class="panel"><p class="label">Jokers « Comparer » du Décideur</p><div class="stepper"><button id="jm" aria-label="Moins">−</button><b>${c.jokers}</b><button id="jp" aria-label="Plus">+</button></div>
-        <p class="mute small" style="margin:8px 0 0">Un joker dit si la boîte d'un joueur est meilleure ou moins bonne que celle du Décideur.</p>
+        <p class="mute small" style="margin:8px 0 0">Un joker dit si la boîte de quelqu'un est meilleure ou moins bonne que celle du Décideur.</p>
         <p class="label" style="margin-top:16px">Échanges possibles</p><div class="stepper"><button id="sm" aria-label="Moins">−</button><b>${c.swaps}</b><button id="sp" aria-label="Plus">+</button></div></section>
       <button class="btn" id="go">${solo?"Jouer en solo":`C'est parti sur ce téléphone (${n} joueurs)`}</button>
       <button class="btn sun" id="online">📱📱 En ligne, chacun son téléphone</button>`);
@@ -105,7 +105,7 @@ const YtBoites = {
     if(r.seen>=order.length) return this.talk();
     const i=order[r.seen];
     ytPass(`Manche ${this.round} · boîte ${r.seen+1}/${order.length}`, r.names[i], `Je suis ${esc(r.names[i])}, ouvrir ma boîte`, ()=>this.peek(i), ()=>this.setup(),
-      r.seen===0?`<section class="panel"><p style="margin:0">Le Décideur de cette manche est <b>${esc(r.names[r.dec])}</b>. Il ne regarde pas sa boîte.</p></section>`:"");
+      r.seen===0?`<section class="panel"><p style="margin:0">Le Décideur de cette manche est <b>${esc(r.names[r.dec])}</b>. Cette personne ne regarde pas sa boîte.</p></section>`:"");
   },
   peek(i){ SFX.secret(); const r=this.r, [e,t]=YT_LOTS[r.hold[i]];
     render(`${hdr(esc(r.names[i]))}<p class="note" style="color:var(--red)">Cache ton écran !</p>
@@ -124,7 +124,7 @@ const YtBoites = {
   /* Solo : les joueurs virtuels annoncent leur boîte (en bluffant parfois) */
   botTalk(){ const r=this.r, N=YT_LOTS.length;
     const say=v=>{ const good=v>=N*.6, mid=v>=N*.35, lie=Math.random()<.35, g=lie?!good:good;
-      const G=["Franchement, je la garde !","C'est énorme, je ne lâche rien.","Je suis trop content de ma boîte.","Pas touche, elle est parfaite."],
+      const G=["Franchement, je la garde !","C'est énorme, je ne lâche rien.","Je suis trop content·e de ma boîte.","Pas touche, elle est parfaite."],
             M=["Bof, c'est correct.","Ça ira, sans plus.","Moyen… mais je peux faire avec."],
             B=["Catastrophe, je veux l'échanger…","C'est nul, prends-la si tu veux.","Je n'en veux pas, sérieux.","Ça sent pas bon là-dedans…"];
       const pool=mid&&!lie&&!good?M:g?G:B; return pool[rnd(pool.length)]; };
@@ -178,19 +178,19 @@ const YtBoites = {
 const YT_INTRUS = [
   ["Un pays où tu rêves d'aller ?","Un pays où tu n'irais pour rien au monde ?"],
   ["Un animal que tu aimerais avoir chez toi ?","Un animal qui te fait peur ?"],
-  ["Un film que tu pourrais revoir dix fois ?","Un film qui t'a ennuyé ?"],
+  ["Un film que tu pourrais revoir dix fois ?","Un film qui t'a ennuyé·e ?"],
   ["Ce que tu emportes sur une île déserte ?","Ce que tu jetterais par la fenêtre ?"],
   ["Une couleur pour ta future voiture ?","Une couleur que tu détestes porter ?"],
   ["Un métier que tu aimerais faire ?","Un métier que tu ne ferais pour rien au monde ?"],
   ["Un super-pouvoir que tu aimerais avoir ?","Un super-pouvoir complètement inutile ?"],
   ["Le prénom que tu donnerais à un chien ?","Le prénom que tu donnerais à un bateau ?"],
   ["Une célébrité avec qui tu aimerais dîner ?","Une célébrité qui t'agace ?"],
-  ["Un sport que tu aimes regarder ?","Un sport où tu serais nul ?"],
+  ["Un sport que tu aimes regarder ?","Un sport où tu serais nul ou nulle ?"],
   ["Une chanson pour mettre l'ambiance ?","Une chanson que tu ne supportes plus ?"],
   ["Un objet que tu as toujours sur toi ?","Un objet que tu perds tout le temps ?"],
   ["Ton émoji préféré ?","Un émoji que tu n'utilises jamais ?"],
   ["Un fruit que tu adores ?","Un fruit que tu n'as jamais goûté ?"],
-  ["Ta saison préférée ?","La saison où tu es le plus fatigué ?"],
+  ["Ta saison préférée ?","La saison où tu es le plus fatigué·e ?"],
   ["Une ville où tu aimerais vivre ?","Une ville où tu as eu froid ?"],
   ["Un dessin animé de ton enfance ?","Un dessin animé qui te faisait peur ?"],
   ["Un plat que tu sais cuisiner ?","Un plat que tu rates à chaque fois ?"],
@@ -202,10 +202,10 @@ const YT_INTRUS = [
   ["Un vêtement que tu portes tout le temps ?","Un vêtement que tu n'oserais jamais porter ?"],
   ["Une destination pour des vacances parfaites ?","Un endroit où tu as passé de mauvaises vacances ?"],
   ["Note de 1 à 10 ton amour pour les pâtes","Note de 1 à 10 ta peur des araignées"],
-  ["Note de 1 à 10 tes talents de cuisinier","Note de 1 à 10 ton envie d'aller courir demain"],
+  ["Note de 1 à 10 tes talents en cuisine","Note de 1 à 10 ton envie d'aller courir demain"],
   ["Note de 1 à 10 ton niveau en danse","Note de 1 à 10 ton niveau de mauvaise foi"],
-  ["Sur 10, à quel point tu aimes les surprises ?","Sur 10, à quel point tu es rancunier ?"],
-  ["Sur 10, à quel point tu es fêtard ?","Sur 10, à quel point tu es maniaque ?"],
+  ["Sur 10, à quel point tu aimes les surprises ?","Sur 10, à quel point tu es rancunier ou rancunière ?"],
+  ["Sur 10, à quel point tu es fêtard ou fêtarde ?","Sur 10, à quel point tu es maniaque ?"],
   ["Combien de verres d'eau tu bois par jour ?","Combien de fois tu te laves les mains par jour ?"],
   ["Combien de parts de pizza tu peux manger d'affilée ?","Combien de jours tu pourrais tenir sans internet ?"],
   ["Combien d'amis proches tu as ?","Combien de pays tu as visités ?"],
@@ -225,9 +225,9 @@ const YT_INTRUS = [
 const YtIntrus = { deck:deckOf("yti",YT_INTRUS),
   setup(){
     render(`${hdr("L'Intrus")}
-      <section class="panel"><p style="margin:0">Chacun lit sa question <b>en secret</b>. Tout le monde a la même… sauf <b>l'intrus</b>, qui a une question proche et <b>ne sait pas</b> qu'il est l'intrus.</p>
+      <section class="panel"><p style="margin:0">Chacun lit sa question <b>en secret</b>. Tout le monde a la même… sauf <b>l'intrus</b>, qui a une question proche et <b>ne sait pas</b> qu'elle est l'intrus.</p>
         <p style="margin:8px 0 0">Au signal, tout le monde répond <b>en même temps</b> (à voix haute, ou en montrant quelqu'un du doigt). Ensuite on découvre la vraie question, on débat et on vote.</p>
-        <p class="mute small" style="margin:8px 0 0">Intrus démasqué : +1 point pour les autres. Intrus pas trouvé : +2 points pour lui.</p></section>
+        <p class="mute small" style="margin:8px 0 0">Intrus démasqué : +1 point pour les autres. Intrus pas trouvé : +2 points pour l'intrus.</p></section>
       <button class="btn" id="go">C'est parti (${S.players.length} joueurs)</button>`);
     onBack(home); $("#go").onclick=()=>this.deal();
   },
@@ -510,8 +510,8 @@ const YtBoitesOnline = {
   lobby(msg){
     const nm=store.get("bac-name","");
     render(`${hdr("Boîtes mystère en ligne")}
-      <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b> : ta boîte s'ouvre en secret sur ton écran, et le Décideur échange depuis le sien. Un joueur crée la partie et donne le code aux autres.</p>
-        <p class="mute small" style="margin:8px 0 0">3 à 12 joueurs. Le téléphone qui crée la partie doit rester ouvert (son joueur joue aussi).</p></section>
+      <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b> : ta boîte s'ouvre en secret sur ton écran, et le Décideur échange depuis le sien. Quelqu'un crée la partie et donne le code aux autres.</p>
+        <p class="mute small" style="margin:8px 0 0">3 à 12 joueurs. Le téléphone qui crée la partie doit rester ouvert (la personne qui l'utilise joue aussi).</p></section>
       ${msg?`<section class="panel" style="border-color:var(--red)"><p style="margin:0">${msg}</p></section>`:""}
       <section class="panel"><p class="label">Ton prénom</p><input type="text" id="me" maxlength="16" value="${esc(nm)}" placeholder="Ton prénom" autocomplete="off"></section>
       <button class="btn sun" id="create">Créer une partie</button>
@@ -620,7 +620,7 @@ const YtBoitesOnline = {
   show_play(st){
     const i=this.myIdx(st), d=st.dec, dn=st.seats[d].n, P=this.P;
     const log=st.log.length?`<section class="panel"><p class="label">Ce qu'a fait ${esc(dn)}</p><ul class="yt-log">${st.log.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`:"";
-    if(i<0){ render(`${hdr(`Manche ${st.round}`)}<div class="secret pop"><div class="big">Manche en cours</div><p class="mute" style="margin:0">Tu es arrivé pendant la manche. Tu joueras à la suivante.</p></div>${log}<button class="btn alt" id="q">Quitter</button>`); onBack(()=>this.quit()); $("#q").onclick=()=>this.quit(); return; }
+    if(i<0){ render(`${hdr(`Manche ${st.round}`)}<div class="secret pop"><div class="big">Manche en cours</div><p class="mute" style="margin:0">Tu es arrivé·e pendant la manche. Tu joueras à la suivante.</p></div>${log}<button class="btn alt" id="q">Quitter</button>`); onBack(()=>this.quit()); $("#q").onclick=()=>this.quit(); return; }
     if(!P){ render(`${hdr(`Manche ${st.round}`)}<div class="secret pop"><p class="mute" style="margin:0">${this.pErr?"Impossible de lire ta boîte. Quitte et rejoins la partie.":"Réception de ta boîte…"}</p></div>`); onBack(()=>this.quit()); return; }
     if(i!==d){
       const lot=P.lot!=null?YT_LOTS[P.lot]:null;
