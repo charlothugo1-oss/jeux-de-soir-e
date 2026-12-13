@@ -7,7 +7,7 @@ GAMES.push(
   { id:"quatre", cat:"duo", name:"4 à la suite", color:"#ffc53d", min:0, max:2, net:true,
     desc:"Fais tomber tes jetons dans la grille : le premier qui en aligne 4 gagne. À deux, contre le téléphone ou en ligne.", start:()=>Quatre.setup() },
   { id:"morpion", cat:"duo", name:"Morpion", color:"#3dd6ff", min:0, max:2, net:true,
-    desc:"Le morpion classique, ou le morpion géant : 9 grilles dans une grille, ta case décide où l'autre joue.", start:()=>Morpion.setup() },
+    desc:"Le morpion classique, ou le morpion géant : 9 grilles dans une grille, on joue où on veut.", start:()=>Morpion.setup() },
   { id:"navale", cat:"duo", name:"Bataille navale", color:"#5cc8ff", min:0, max:2, net:true,
     desc:"Chacun cache sa flotte sur son téléphone, puis on tire à tour de rôle. À l'eau, touché… coulé !", start:()=>Navale.setup() },
   { id:"connais", cat:"duo", name:"Tu me connais ?", color:"#ff7ae0", min:0, max:2, net:true,
@@ -273,20 +273,20 @@ const line3 = (a,w) => L3.find(l=>l.every(i=>a[i]===w));
 const XO = seat => seat?`<span class="dz-o">◯</span>`:`<span class="dz-x">✕</span>`;
 const Morpion = turnGame({
   key:"morpion", name:"Morpion", color:["#ff3d7f","#3dd6ff"], defOpt:"geant",
-  rules:"<b>Classique</b> : aligne 3 symboles. <b>Géant</b> : 9 petites grilles. La case où tu joues envoie l'autre dans la grille correspondante. Gagne une petite grille pour y poser ton symbole, et aligne 3 petites grilles pour gagner.",
+  rules:"<b>Classique</b> : aligne 3 symboles. <b>Géant</b> : 9 petites grilles. Tu peux jouer dans n'importe quelle grille encore ouverte. Gagne une petite grille pour y poser ton symbole, et aligne 3 petites grilles pour gagner.",
   options:o=>`<section class="panel"><p class="label">Version</p><div class="chips"><button class="chip ${o==="classique"?"on":""}" data-opt="classique">Classique 3×3</button><button class="chip ${o!=="classique"?"on":""}" data-opt="geant">Géant 9×9</button></div></section>`,
   sym:seat=>`<span class="dz-sym">${XO(seat)}</span>`,
   init:o=>o==="classique"?{ k:1, b:Array(9).fill(-1) }:{ k:2, b:Array(81).fill(-1), w:Array(9).fill(-1), nx:-1 },
-  legal:(s,m)=>s.k===1?(m>=0&&m<9&&s.b[m]===-1):(m>=0&&m<81&&s.b[m]===-1&&s.w[m/9|0]===-1&&(s.nx===-1||s.nx===(m/9|0))),
+  legal:(s,m)=>s.k===1?(m>=0&&m<9&&s.b[m]===-1):(m>=0&&m<81&&s.b[m]===-1&&s.w[m/9|0]===-1),
   apply:(s,m,seat)=>{ const b=s.b.slice(); b[m]=seat; if(s.k===1) return { k:1, b, last:m };
     const g=m/9|0, c=m%9, w=s.w.slice(), sub=b.slice(g*9,g*9+9);
     if(line3(sub,seat)) w[g]=seat; else if(sub.every(x=>x!==-1)) w[g]=2;
-    return { k:2, b, w, nx:w[c]===-1?c:-1, last:m }; },
+    return { k:2, b, w, nx:-1, last:m }; },
   result:s=>{ const a=s.k===1?s.b:s.w; for(const w of [0,1]){ const l=line3(a,w); if(l) return { win:w, line:l }; }
     return a.every(x=>x!==-1)?{ draw:true }:null; },
   board:(s,can,res)=>{ const win=new Set(res&&res.line||[]);
     if(s.k===1) return `<div class="dz-ttt">${s.b.map((v,i)=>`<button data-mv="${i}" class="${win.has(i)?"win":""} ${i===s.last?"last":""}" ${can&&v===-1?"":"disabled"} aria-label="Case ${i+1}">${v>=0?XO(v):""}</button>`).join("")}</div>`;
-    return `<div class="dz-ult">${[...Array(9).keys()].map(g=>{ const open=can&&s.w[g]===-1&&(s.nx===-1||s.nx===g);
+    return `<div class="dz-ult">${[...Array(9).keys()].map(g=>{ const open=can&&s.w[g]===-1;
       return `<div class="dz-mini ${open?"on":""} ${win.has(g)?"wl":""}">${[...Array(9).keys()].map(c=>{ const i=g*9+c, v=s.b[i]; return `<button data-mv="${i}" class="${i===s.last?"last":""}" ${open&&v===-1?"":"disabled"} aria-label="Grille ${g+1}, case ${c+1}">${v>=0?XO(v):""}</button>`; }).join("")}${s.w[g]>=0&&s.w[g]<2?`<div class="big">${XO(s.w[g])}</div>`:s.w[g]===2?`<div class="big" style="font-size:28px;color:var(--mute)">nul</div>`:""}</div>`; }).join("")}</div>`; },
   ai:(s,seat)=>{
     const legal=[...Array(s.b.length).keys()].filter(m=>Morpion.def.legal(s,m));
@@ -298,8 +298,8 @@ const Morpion = turnGame({
       if(r&&r.win===seat) v+=1000;
       if(n.w[g]===seat) v+=40+(g===4?6:0);
       { const sub=s.b.slice(g*9,g*9+9); sub[c]=1-seat; if(line3(sub,1-seat)) v+=25; }
-      if(n.nx===-1) v-=12; else if(canWinSmall(n,n.nx,1-seat)) v-=30;
-      if(n.nx!==-1&&canWinSmall(n,n.nx,1-seat)&&(()=>{ const w2=n.w.slice(); w2[n.nx]=1-seat; return line3(w2,1-seat); })()) v-=500;
+      /* L'autre peut jouer partout : on regarde ce qu'il pourrait gagner au coup suivant */
+      for(let g2=0;g2<9;g2++) if(canWinSmall(n,g2,1-seat)){ v-=8; const w2=n.w.slice(); w2[g2]=1-seat; if(line3(w2,1-seat)) v-=500; }
       if(c===4) v+=3; if(g===4) v+=2;
       if(v>best){ best=v; pick=[m]; } }
     return pick[0];
