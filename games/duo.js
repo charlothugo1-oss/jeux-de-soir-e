@@ -505,14 +505,14 @@ const Connais = {
       init:host=>({ q:host?this.pickQs():null, a:[], j:[] }), fresh:(c,g)=>({ g, a:[], j:[], q:c.host?this.pickQs():null }), view:c=>this.online(c) });
   },
   /* Écran de réponse : d'abord pour soi, puis on devine l'autre */
-  ask(qi, k, other, back, done){
+  ask(qi, k, other, back, done, first){
     const [q,opts]=CONNAIS_ALL[qi]; let self=-1;
     const draw=()=>{ render(`${hdr("Tu me connais ?")}
       <p class="note">Question ${k+1}/${this.ROUNDS}</p>
       <div class="dz-q">${esc(q)}</div>
-      <p class="label" style="margin:0;text-align:center">${self<0?"Ta réponse":`Et d'après toi, qu'a répondu ${esc(other)} ?`}</p>
+      <p class="label" style="margin:0;text-align:center">${self<0?"Ta réponse, pour toi":`Maintenant, devine : d'après toi, ${first?"que va répondre":"qu'a répondu"} ${esc(other)} ?`}</p>
       <div class="dz-opts">${opts.map((o,i)=>`<button class="btn ${self<0?"alt":"sun"}" data-o="${i}">${esc(o)}</button>`).join("")}</div>
-      ${self>=0?`<p class="note">Ta réponse : <b>${esc(opts[self])}</b> · <button class="link" id="chg">changer</button></p>`:""}`);
+      ${self>=0?`<p class="note">✓ Ta réponse est enregistrée, elle reste cachée jusqu'à la fin de la question · <button class="link" id="chg">la changer</button></p>`:""}`);
       onBack(back);
       app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ SFX.tap(); if(self<0){ self=+b.dataset.o; draw(); } else done([self,+b.dataset.o]); });
       const ch=$("#chg"); if(ch) ch.onclick=()=>{ self=-1; draw(); }; };
@@ -544,7 +544,7 @@ const Connais = {
     const p=this.step;
     if(p===0||p===2){ const who=p/2; render(`${hdr("Tu me connais ?")}<div class="secret pop"><p class="mute" style="margin:0">Question ${this.k+1}/${this.ROUNDS}</p><div class="big">Passe le téléphone à ${esc(n[who])}</div><p class="mute" style="margin:0">${esc(n[1-who])}, ne regarde pas !</p></div><button class="btn" id="go">C'est ${esc(n[who])}, on y va</button>`); onBack(back);
       $("#go").onclick=()=>{ this.step++; this.localDraw(); }; return; }
-    if(p===1||p===3){ const who=(p-1)/2; this.ask(this.qs[this.k],this.k,n[1-who],back,a=>{ this.ans[who][this.k]=a; this.step++; this.localDraw(); }); return; }
+    if(p===1||p===3){ const who=(p-1)/2; this.ask(this.qs[this.k],this.k,n[1-who],back,a=>{ this.ans[who][this.k]=a; this.step++; this.localDraw(); }, who===0); return; }
     if(p===4){ SFX.reveal(); this.step=5; }
     const k=this.k, vd=this.vd[k]||(this.vd[k]=[null,null]);
     const [p0,p1]=this.pts(this.ans[0],this.ans[1],this.vd);
