@@ -74,7 +74,7 @@ const Mimes = Guess({ key:"mm", title:"Mimes", items:MIMES,
   show:c=>`<p class="mute small" style="margin:0">Mime</p><div class="big q">${esc(c)}</div>` });
 
 const QuiSuisJe = Guess({ key:"qsj", title:"Qui suis-je ?", items:QUI_SUIS_JE,
-  rules:"Le joueur pose le téléphone <b>sur son front</b>, écran vers les autres. Il pose des questions auxquelles on répond par oui ou non, ou les autres lui donnent des indices sans dire le nom. Les autres touchent « Trouvé ! » ou « Passer ».",
+  rules:"Le joueur pose le téléphone <b>sur son front</b>, écran vers les autres. Il pose des questions auxquelles on répond par oui ou non, ou les autres lui donnent des indices <b>sans dire le nom ni les mots interdits</b> affichés en dessous. Les autres touchent « Trouvé ! » ou « Passer ».",
   who:"Le téléphone sur le front de", readyHint:"Ne regarde pas l'écran ! Mets-le sur ton front quand le chrono démarre.",
   show:c=>`<div class="big" style="font-size:clamp(40px,13vw,72px)">${esc(c)}</div>` });
 
