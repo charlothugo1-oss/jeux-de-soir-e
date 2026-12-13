@@ -501,7 +501,7 @@ const Connais = {
         <button class="btn sun" id="online">📱📱 En ligne, chacun son téléphone</button>
         <button class="btn alt" id="local">👥 À deux sur ce téléphone (on se le passe)</button>
       </div>
-      <p class="note">Sur un seul téléphone, ne regarde pas l'écran quand c'est le tour de l'autre !</p>`);
+      <p class="note">Sur un seul téléphone, ne regarde pas l'écran quand c'est le tour de l'autre ! Une question sur deux, c'est l'autre qui commence.</p>`);
     onBack(home);
     $("#local").onclick=()=>{ this.names=duoNames(); this.qs=this.pickQs(); this.k=0; this.ans=[[],[]]; this.vd=[]; this.step=0; this.localDraw(); };
     $("#online").onclick=()=>Duel.lobby({ key:"connais", title:"Tu me connais ?", back:()=>this.setup(),
@@ -551,9 +551,11 @@ const Connais = {
     if(this.k>=this.ROUNDS){ SFX.win(); render(`${hdr("Tu me connais ?")}${this.finalHTML(n,this.ans[0],this.ans[1],this.vd)}<button class="btn" id="again">Rejouer</button><button class="btn alt" id="m">Menu</button>`); onBack(back);
       $("#again").onclick=()=>{ this.qs=this.pickQs(); this.k=0; this.ans=[[],[]]; this.vd=[]; this.step=0; this.localDraw(); }; $("#m").onclick=home; return; }
     const p=this.step;
-    if(p===0||p===2){ const who=p/2; render(`${hdr("Tu me connais ?")}<div class="secret pop"><p class="mute" style="margin:0">Question ${this.k+1}/${this.ROUNDS}</p><div class="big">Passe le téléphone à ${esc(n[who])}</div><p class="mute" style="margin:0">${esc(n[1-who])}, ne regarde pas !</p></div><button class="btn" id="go">C'est ${esc(n[who])}, on y va</button>`); onBack(back);
+    /* Une question sur deux, c'est l'autre joueur qui commence. */
+    const first=this.k%2, whoAt=q=>q<2?first:1-first;
+    if(p===0||p===2){ const who=whoAt(p); render(`${hdr("Tu me connais ?")}<div class="secret pop"><p class="mute" style="margin:0">Question ${this.k+1}/${this.ROUNDS}</p><div class="big">Passe le téléphone à ${esc(n[who])}</div><p class="mute" style="margin:0">${esc(n[1-who])}, ne regarde pas !</p></div><button class="btn" id="go">C'est ${esc(n[who])}, on y va</button>`); onBack(back);
       $("#go").onclick=()=>{ this.step++; this.localDraw(); }; return; }
-    if(p===1||p===3){ const who=(p-1)/2; this.ask(this.qs[this.k],this.k,n[1-who],back,a=>{ this.ans[who][this.k]=a; this.step++; this.localDraw(); }, who===0); return; }
+    if(p===1||p===3){ const who=whoAt(p); this.ask(this.qs[this.k],this.k,n[1-who],back,a=>{ this.ans[who][this.k]=a; this.step++; this.localDraw(); }, p===1); return; }
     if(p===4){ SFX.reveal(); this.step=5; }
     const k=this.k, vd=this.vd[k]||(this.vd[k]=[null,null]);
     const [p0,p1]=this.pts(this.ans[0],this.ans[1],this.vd);
