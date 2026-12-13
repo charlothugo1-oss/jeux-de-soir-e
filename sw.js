@@ -1,6 +1,6 @@
 /* Mode hors-ligne : garde une copie de l'appli sur le téléphone.
    Avec internet, on prend toujours la dernière version (mises à jour automatiques) ; sans internet, on sert la copie. */
-const CACHE = "jds-v15";
+const CACHE = "jds-v16";
 const CORE = ["./", "index.html", "manifest.webmanifest",
   "games/imposteur-themes.js", "games/ambiance.js", "games/packs.js", "games/plus-ambiance.js", "games/plus-devinettes.js", "games/devineneuf-plus.js", "games/plus-fetes.js", "games/devinettes.js", "games/room.js", "games/bac-online.js",
   "games/devineneuf-data.js", "games/devineneuf.js", "games/mafia.js", "games/boire.js", "games/auto.js", "games/score.js", "games/casino.js", "games/poker-online.js", "games/mafia-online.js", "games/duo.js", "games/youtube.js",
@@ -32,7 +32,8 @@ self.addEventListener("fetch", e => {
   // Fichiers de l'appli : internet d'abord (4 s max), sinon la copie.
   e.respondWith(caches.open(CACHE).then(async c => {
     try {
-      const r = await timeout(fetch(req), 4000);
+      // « no-cache » : on redemande toujours au serveur si le fichier a changé (sinon le navigateur peut garder une vieille version jusqu'à 10 min).
+      const r = await timeout(fetch(req.mode === "navigate" ? req.url : req, { cache: "no-cache" }), 4000);
       if (r.ok) c.put(req, r.clone());
       return r;
     } catch (err) {
