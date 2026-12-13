@@ -1,14 +1,14 @@
 /* Mafia : rôles secrets, le téléphone fait le meneur */
 GAMES.push({ id:"mafia", cat:"bluff", name:"Mafia", color:"#18201c", min:5, max:20, desc:"Mafieux, docteur, détective et villageois. Le téléphone fait le meneur pour la nuit et le jour.", start:()=>Mafia.setup() });
-const ROLE = { mafia:["Mafieux","Chaque nuit, choisis une victime avec les autres mafieux. Le jour, fais-toi passer pour un villageois."],
-  doc:["Docteur","Chaque nuit, choisis quelqu'un à protéger (toi compris). S'il est attaqué, il survit."],
-  det:["Détective","Chaque nuit, enquête sur un joueur : le téléphone te dit s'il fait partie de la Mafia."],
-  vil:["Villageois","Tu n'as pas de pouvoir. Le jour, trouve les mafieux et vote pour les éliminer."] };
+const ROLE = { mafia:["Membre de la Mafia","Chaque nuit, choisis une victime avec les autres membres de la Mafia. Le jour, fais-toi passer pour un villageois ou une villageoise."],
+  doc:["Docteur","Chaque nuit, choisis quelqu'un à protéger (toi aussi). Si cette personne est attaquée, elle survit."],
+  det:["Détective","Chaque nuit, enquête sur quelqu'un : le téléphone te dit si cette personne fait partie de la Mafia."],
+  vil:["Villageois·e","Tu n'as pas de pouvoir. Le jour, trouve les mafieux et vote pour les éliminer."] };
 const Mafia = {
   cfg: Object.assign({ mafia:1, doc:true, det:true }, store.get("maf-cfg",{})),
   setup(){ const c=this.cfg, n=S.players.length, maxM=Math.max(1,Math.floor((n-1)/3));
     if(c.mafia>maxM) c.mafia=maxM;
-    render(`${hdr("Mafia")}<section class="panel"><p style="margin:0">La nuit, le téléphone passe de main en main : chacun fait son action <b>en secret</b>, même les villageois (pour que personne ne devine les rôles). Le jour, tout le monde discute et vote pour éliminer un suspect. Les villageois gagnent quand la Mafia est éliminée, la Mafia gagne quand elle est aussi nombreuse que les autres.</p></section>
+    render(`${hdr("Mafia")}<section class="panel"><p style="margin:0">La nuit, le téléphone passe de main en main : chacun fait son action <b>en secret</b>, même les villageois (pour que personne ne devine les rôles). Le jour, tout le monde discute et vote pour éliminer quelqu'un. Les villageois gagnent quand la Mafia est éliminée, la Mafia gagne quand elle est aussi nombreuse que les autres.</p></section>
       <section class="panel"><p class="label">Mafieux</p><div class="stepper"><button id="m" aria-label="Moins">−</button><b>${c.mafia}</b><button id="p" aria-label="Plus">+</button></div>
         <p class="label" style="margin-top:16px">Rôles spéciaux</p><div class="chips"><button class="chip ${c.doc?"on":""}" id="doc">Docteur</button><button class="chip ${c.det?"on":""}" id="det">Détective</button></div></section>
       <button class="btn" id="go">Distribuer les rôles</button><button class="btn alt" id="online">Chacun sur son téléphone (en ligne)</button>`);
@@ -29,7 +29,7 @@ const Mafia = {
       $("#ok").onclick=()=>{ if(this.k<this.order.length-1){ this.k++; this.passRole(); } else this.startNight(); }; };
   },
   startNight(){ this.night++; this.votes={}; this.save=null; this.k=0; this.nightOrder=this.order.filter(p=>this.alive.has(p));
-    render(`${hdr(`Nuit ${this.night}`)}<div class="secret pop"><div class="big">La nuit tombe</div><p style="margin:0">Le téléphone va passer à chaque joueur vivant. Chacun fait son action en secret, puis passe le téléphone.</p></div>
+    render(`${hdr(`Nuit ${this.night}`)}<div class="secret pop"><div class="big">La nuit tombe</div><p style="margin:0">Le téléphone va passer à chaque personne encore en vie. Chacun fait son action en secret, puis passe le téléphone.</p></div>
       <button class="btn" id="go">Commencer la nuit</button>`); onBack(home); $("#go").onclick=()=>this.nightPass(); },
   nightPass(){ const p=this.nightOrder[this.k];
     render(`${hdr(`Nuit ${this.night} · ${this.k+1}/${this.nightOrder.length}`)}<div class="secret pop"><p class="mute" style="margin:0">Passe le téléphone à</p><div class="big who">${esc(p)}</div></div>
@@ -53,15 +53,15 @@ const Mafia = {
     if(e.length){ const max=Math.max(...e.map(x=>x[1])); const tops=e.filter(x=>x[1]===max).map(x=>x[0]); victim=tops[rnd(tops.length)]; }
     const saved = victim && victim===this.save; if(victim&&!saved) this.alive.delete(victim); SFX.reveal();
     render(`${hdr(`Jour ${this.night}`)}<div class="secret pop ${victim&&!saved?"imp":"shown"}"><p style="margin:0;font-weight:700">Le village se réveille…</p>
-      ${!victim?`<div class="big">Personne n'a été attaqué</div>`:saved?`<div class="big">Le docteur a sauvé ${esc(victim)} !</div>`:`<div class="big who">${esc(victim)}</div><p style="margin:0;font-weight:700">a été éliminé par la Mafia. Son rôle : ${ROLE[this.roles[victim]][0].toLowerCase()}.</p>`}</div>
+      ${!victim?`<div class="big">Personne n'a été attaqué</div>`:saved?`<div class="big">Le docteur a sauvé ${esc(victim)} !</div>`:`<div class="big who">${esc(victim)}</div><p style="margin:0;font-weight:700">a été éliminé·e par la Mafia. Son rôle : ${ROLE[this.roles[victim]][0].toLowerCase()}.</p>`}</div>
       <button class="btn" id="go">${this.winner()?"Voir le résultat":"Passer au vote"}</button>`);
     onBack(home); $("#go").onclick=()=>this.winner()?this.over():this.vote();
   },
   vote(){ const alive=this.order.filter(x=>this.alive.has(x));
-    render(`${hdr("Le vote")}<section class="panel"><p style="margin:0">Discutez, accusez, défendez-vous. Puis votez à main levée et touchez le joueur éliminé.</p></section>
+    render(`${hdr("Le vote")}<section class="panel"><p style="margin:0">Discutez, accusez, défendez-vous. Puis votez à main levée et touchez la personne éliminée.</p></section>
       <div class="picks">${alive.map(o=>`<button class="btn alt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}<button class="btn alt" data-o="">Personne (égalité)</button></div>`);
     onBack(home); app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ const o=b.dataset.o; if(o) this.alive.delete(o); SFX.reveal();
-      render(`${hdr("Verdict")}<div class="secret pop ${o&&this.roles[o]==="mafia"?"shown":"imp"}">${o?`<div class="big who">${esc(o)}</div><p style="margin:0;font-weight:700">est éliminé. Son rôle : ${ROLE[this.roles[o]][0].toLowerCase()}.</p>`:`<div class="big">Personne n'est éliminé</div>`}</div>
+      render(`${hdr("Verdict")}<div class="secret pop ${o&&this.roles[o]==="mafia"?"shown":"imp"}">${o?`<div class="big who">${esc(o)}</div><p style="margin:0;font-weight:700">est éliminé·e. Son rôle : ${ROLE[this.roles[o]][0].toLowerCase()}.</p>`:`<div class="big">Personne n'est éliminé</div>`}</div>
         <button class="btn" id="go">${this.winner()?"Voir le résultat":"La nuit tombe"}</button>`);
       $("#go").onclick=()=>this.winner()?this.over():this.startNight(); });
   },

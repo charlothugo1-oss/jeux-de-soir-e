@@ -91,7 +91,7 @@ const PokerOnline = {
   lobby(msg){
     const nm=store.get("bac-name","");
     render(`${hdr("Texas Hold'em Poker")}
-      <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b>. Un joueur crée la table et donne le code aux autres. Tu vois <b>tes 2 cartes</b> sur ton écran, les cartes du milieu, les mises et le pot s'affichent chez tout le monde.</p>
+      <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b>. Quelqu'un crée la table et donne le code aux autres. Tu vois <b>tes 2 cartes</b> sur ton écran, les cartes du milieu, les mises et le pot s'affichent chez tout le monde.</p>
         <p class="mute small" style="margin:8px 0 0">2 à 10 joueurs. Jetons fictifs, aucun argent réel. Le téléphone qui crée la table fait le croupier : il doit rester ouvert pendant la partie.</p></section>
       ${msg?`<section class="panel" style="border-color:var(--red)"><p style="margin:0">${msg}</p></section>`:""}
       <section class="panel"><p class="label">Ton prénom</p><input type="text" id="me" maxlength="16" value="${esc(nm)}" placeholder="Ton prénom" autocomplete="off"></section>
@@ -273,7 +273,7 @@ const PokerOnline = {
       act=`${canRaise&&this.raiseOpen?`<div class="pk-raise pop"><div class="stepper" style="justify-content:center"><button id="rm" aria-label="Moins">−</button><b>${this.fmt(this.raiseTo)}</b><button id="rp" aria-label="Plus">+</button></div>
         <div class="amts" style="justify-content:center"><button class="chip" data-to="${minTo}">Min</button><button class="chip" data-to="${Math.max(minTo,Math.min(maxTo,st.cur+Math.round(pot/2)))}">½ pot</button><button class="chip" data-to="${Math.max(minTo,Math.min(maxTo,st.cur+pot+call))}">Pot</button><button class="chip" data-to="${maxTo}">Tapis</button></div></div>`:""}
         <div class="pk-acts"><button class="pk-btn" id="fold">Se coucher</button><button class="pk-btn" id="call">${call?(call>=x.stack?`Tapis ${this.fmt(call)}`:`Suivre ${this.fmt(call)}`):"Parole"}</button>${canRaise?`<button class="pk-btn red" id="raise">${this.raiseOpen?(this.raiseTo===maxTo?"Tapis !":`${st.cur?"Relancer":"Miser"} ${this.fmt(this.raiseTo)}`):(st.cur?"Relancer":"Miser")}</button>`:""}</div>`;
-    } else act=`<p class="pk-wait">${cur?(x&&x.fold?"Tu es couché · ":"")+`Au tour de <b>${esc(cur.n)}</b>…`:""}</p>${this.host&&cur&&!this.players().some(p=>p.peer===cur.id)?`<button class="pk-btn" id="kick">${esc(cur.n)} a quitté : le coucher</button>`:""}`;
+    } else act=`<p class="pk-wait">${cur?(x&&x.fold?"Tu es couché·e · ":"")+`Au tour de <b>${esc(cur.n)}</b>…`:""}</p>${this.host&&cur&&!this.players().some(p=>p.peer===cur.id)?`<button class="pk-btn" id="kick">${esc(cur.n)} a quitté : le coucher</button>`:""}`;
     render(`<div class="pk"><div class="top"><button class="back" id="back" aria-label="Quitter">‹</button><h2 class="pk-h">Table ${esc(this.code)} <small>main ${st.hn} · blindes ${st.bb/2}-${st.bb}</small></h2>${muteBtn()}</div>
       ${this.stage(st,false)}${this.meHtml(st,false)}<div class="pk-bar">${act}</div></div>`);
     this._lastPot=this.pot(st);
@@ -287,7 +287,7 @@ const PokerOnline = {
     $("#fold").onclick=()=>send("fold"); $("#call").onclick=()=>send("call");
     const r=$("#raise"); if(r) r.onclick=()=>{ if(!this.raiseOpen){ this.raiseOpen=true; SFX.tap(); return this.show_hand(st); } send("raise", this.raiseTo); };
   },
-  confirmQuit(){ const b=$("#back"); if(b.dataset.sure) return this.quit(); b.dataset.sure=1; const n=document.createElement("p"); n.className="note"; n.style.color="var(--red)"; n.textContent=this.host?"Tu es le croupier : si tu quittes, la partie s'arrête. Touche encore ‹ pour quitter.":"Touche encore ‹ pour quitter la table."; app.prepend(n); },
+  confirmQuit(){ const b=$("#back"); if(b.dataset.sure) return this.quit(); b.dataset.sure=1; const n=document.createElement("p"); n.className="note"; n.style.color="var(--red)"; n.textContent=this.host?"Tu fais le croupier : si tu quittes, la partie s'arrête. Touche encore ‹ pour quitter.":"Touche encore ‹ pour quitter la table."; app.prepend(n); },
   show_end(st){
     const sh=st.show||{pots:[],net:{},cards:{},hands:{}}, name=id=>(st.seats.find(x=>x.id===id)||{n:"?"}).n;
     const w=[...new Set(sh.pots.flatMap(p=>p.w))], iWon=w.includes(this.me), gain=sh.net[this.me]||0, total=sh.pots.reduce((t,p)=>t+p.amt,0);

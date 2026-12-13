@@ -5,13 +5,13 @@
    navale où la flotte reste sur le téléphone : on publie seulement les tirs et les réponses (à l'eau, touché, coulé). */
 GAMES.push(
   { id:"quatre", cat:"duo", name:"4 à la suite", color:"#ffc53d", min:0, max:2, net:true,
-    desc:"Fais tomber tes jetons dans la grille : le premier qui en aligne 4 gagne. À deux, contre le téléphone ou en ligne.", start:()=>Quatre.setup() },
+    desc:"Fais tomber tes jetons dans la grille : le premier ou la première qui en aligne 4 gagne. À deux, contre le téléphone ou en ligne.", start:()=>Quatre.setup() },
   { id:"morpion", cat:"duo", name:"Morpion", color:"#3dd6ff", min:0, max:2, net:true,
     desc:"Le morpion classique, ou le morpion géant : 9 grilles dans une grille, on joue où on veut.", start:()=>Morpion.setup() },
   { id:"navale", cat:"duo", name:"Bataille navale", color:"#5cc8ff", min:0, max:2, net:true,
     desc:"Chacun cache sa flotte sur son téléphone, puis on tire à tour de rôle. À l'eau, touché… coulé !", start:()=>Navale.setup() },
   { id:"connais", cat:"duo", name:"Tu me connais ?", color:"#ff7ae0", min:0, max:2, net:true,
-    desc:"Chacun répond pour lui et devine la réponse de l'autre. À la fin : votre score de complicité.", start:()=>Connais.setup() },
+    desc:"Chacun répond pour soi et devine la réponse de l'autre. À la fin : votre score de complicité.", start:()=>Connais.setup() },
   { id:"yams", cat:"duo", name:"Yams", color:"#4dff9a", min:0, max:6,
     desc:"5 dés, 3 lancers par tour, 13 combinaisons à remplir. Le plus gros total gagne. De 1 à 6 joueurs.", start:()=>Yams.setup() }
 );
@@ -155,7 +155,7 @@ const Duel = {
     if(!opp){
       render(`${hdr("Salle "+esc(this.code))}
         <div class="secret shown pop" style="min-height:0"><p class="mute" style="margin:0">Code de la partie</p><div class="big code">${esc(this.code)}</div>
-        <p style="margin:0">${this.host?`Donne ce code à l'autre joueur : il touche « ${esc(this.o.title)} », puis « En ligne » et « Rejoindre ».`:`En attente de la personne qui a créé la partie… Vérifie le code avec elle.`}</p></div>
+        <p style="margin:0">${this.host?`Donne ce code à l'autre personne : elle touche « ${esc(this.o.title)} », puis « En ligne » et « Rejoindre ».`:`En attente de la personne qui a créé la partie… Vérifie le code avec elle.`}</p></div>
         <p class="note">En attente de l'autre joueur…</p><button class="btn alt" id="q">Quitter</button>`);
       onBack(()=>this.quit()); $("#q").onclick=()=>this.quit(); return;
     }
@@ -249,7 +249,7 @@ const C4LINES = (()=>{ const L=[]; for(let r=0;r<6;r++) for(let c=0;c<7;c++) for
 const c4drop = (b,c,who) => { for(let r=5;r>=0;r--) if(b[r*7+c]===-1){ const n=b.slice(); n[r*7+c]=who; return n; } return null; };
 const Quatre = turnGame({
   key:"quatre", name:"4 à la suite", color:["#ff3d7f","#ffc53d"],
-  rules:"Chacun son tour, fais tomber un jeton dans une colonne. Le premier qui aligne <b>4 jetons</b> (en ligne, en colonne ou en diagonale) gagne la manche.",
+  rules:"Chacun son tour, fais tomber un jeton dans une colonne. Le premier ou la première qui aligne <b>4 jetons</b> (en ligne, en colonne ou en diagonale) gagne la manche.",
   sym:seat=>`<span class="dz-sym dz-disc" style="--d:${seat?"#ffc53d":"#ff3d7f"}"></span>`,
   init:()=>({ b:Array(42).fill(-1), last:-1 }),
   legal:(s,c)=>c>=0&&c<7&&s.b[c]===-1,
@@ -321,7 +321,7 @@ const Navale = {
   hits(res){ return res.filter(r=>r!==0).length; },
   setup(){
     render(`${hdr("Bataille navale")}
-      ${dzPanel(`Chacun a <b>5 bateaux</b> cachés sur une grille de 10×10 (les bateaux ne se touchent pas). À tour de rôle, on tire sur une case de l'autre : <b>à l'eau</b>, <b>touché</b> ou <b>coulé</b>. Le premier qui coule toute la flotte adverse gagne.`)}
+      ${dzPanel(`Chacun a <b>5 bateaux</b> cachés sur une grille de 10×10 (les bateaux ne se touchent pas). À tour de rôle, on tire sur une case de l'autre : <b>à l'eau</b>, <b>touché</b> ou <b>coulé</b>. Le premier ou la première qui coule toute la flotte adverse gagne.`)}
       <div class="dz-mode">
         <button class="btn sun" id="online">📱📱 En ligne, chacun son téléphone</button>
         <button class="btn alt" id="ai">🤖 Contre le téléphone</button>
@@ -351,7 +351,7 @@ const Navale = {
     render(`${hdr("Bataille navale")}
       ${dzPanel("Voici ta flotte. Change la position jusqu'à ce qu'elle te plaise, puis lance la partie.")}
       ${this.ownGrid(fleet,[])}
-      <div class="row"><button class="btn alt" id="mix">🔀 Autre position</button><button class="btn" id="ok">Je suis prêt</button></div>`);
+      <div class="row"><button class="btn alt" id="mix">🔀 Autre position</button><button class="btn" id="ok">Je suis prêt·e</button></div>`);
     onBack(back); $("#mix").onclick=()=>{ SFX.tap(); onShuffle(); }; $("#ok").onclick=onReady;
   },
   playScreen({ title, myShots, myRes, oppShots, fleet, can, back, extra }){
@@ -432,7 +432,7 @@ const CONNAIS_Q = [
   ["Au restaurant, on prend…",["Toujours le même plat","Un plat qu'on ne connaît pas"]],
   ["Plutôt série ou film ?",["Série","Film"]],
   ["Quel genre de film ?",["Comédie","Horreur","Action","Romantique"]],
-  ["Ton pire défaut ?",["Toujours en retard","Têtu","Bordélique","Râleur"]],
+  ["Ton pire défaut ?",["Toujours en retard","Têtu·e","Bordélique","Râleur·se"]],
   ["En cas de dispute…",["Je boude","J'explique tout de suite","Je fais une blague","Je laisse couler"]],
   ["Le cadeau qui fait plaisir ?",["Un objet","Une sortie ou un voyage","Un mot écrit à la main","De l'argent"]],
   ["Le dessert préféré ?",["Chocolat","Fruits","Glace","Fromage plutôt que dessert"]],
@@ -442,7 +442,7 @@ const CONNAIS_Q = [
   ["Le sport, c'est…",["Tous les jours","De temps en temps","Seulement à la télé","Jamais"]],
   ["Plutôt été ou hiver ?",["Été","Hiver"]],
   ["Ton animal totem ?",["Lion","Chat","Dauphin","Paresseux"]],
-  ["En soirée, tu es plutôt…",["Sur la piste de danse","Près du buffet","En grande discussion","Le premier parti"]],
+  ["En soirée, tu es plutôt…",["Sur la piste de danse","Près du buffet","En grande discussion","Le premier ou la première à partir"]],
   ["Le matin, la première chose ?",["Le téléphone","Le café","La douche","Rester encore au lit"]],
   ["Quelle musique en voiture ?",["Rap","Pop","Rock","Variété française"]],
   ["Tu préfères cuisiner ou faire la vaisselle ?",["Cuisiner","La vaisselle"]],
@@ -451,9 +451,9 @@ const CONNAIS_Q = [
   ["Le meilleur moment de la journée ?",["Le matin","Le midi","Le soir","La nuit"]],
   ["Plutôt ville ou campagne ?",["Ville","Campagne"]],
   ["Ton style de vacances ?",["Tout prévu à l'avance","À l'improviste"]],
-  ["Une soirée jeux de société, tu es…",["Mauvais perdant","Tricheur","Celui qui lit les règles","Celui qui s'en fiche"]],
+  ["Une soirée jeux de société, tu es…",["Mauvais perdant ou mauvaise perdante","Tricheur ou tricheuse","Celui ou celle qui lit les règles","Celui ou celle qui s'en fiche"]],
   ["La boisson préférée ?",["Café","Thé","Soda","Jus de fruits"]],
-  ["Si tu devais changer de métier ?",["Artiste","Chef cuisinier","Aventurier","Rentier"]],
+  ["Si tu devais changer de métier ?",["Artiste","Chef en cuisine","Explorer le monde","Vivre de mes rentes"]],
   ["Tu chantes sous la douche ?",["Tout le temps","Parfois","Jamais"]],
   ["Ton réseau social préféré ?",["Instagram","TikTok","Snapchat","Aucun"]],
   ["Le plus gros péché mignon ?",["Le chocolat","Les chips","Le fromage","Les bonbons"]],
@@ -465,9 +465,9 @@ const CONNAIS_Q = [
   ["Le dimanche idéal ?",["Grasse matinée","Brunch","Sport","Balade"]],
   ["Ta saison préférée ?",["Printemps","Été","Automne","Hiver"]],
   ["Pour te détendre ?",["Musique","Jeux vidéo","Lecture","Sport"]],
-  ["Tu es plutôt…",["Organisé","Désorganisé mais ça marche"]],
+  ["Tu es plutôt…",["Organisé·e","Désorganisé·e mais ça marche"]],
   ["Sucré ou salé ?",["Sucré","Salé"]],
-  ["Dans un film d'horreur, tu es…",["Celui qui meurt en premier","Celui qui survit","Celui qui fait les blagues"]],
+  ["Dans un film d'horreur, tu es…",["Celui ou celle qui meurt en premier","Celui ou celle qui survit","Celui ou celle qui fait les blagues"]],
   ["Le meilleur compliment ?",["Tu es drôle","Tu es beau / belle","Tu es intelligent(e)","Tu es gentil(le)"]],
   ["Ton plat réconfort ?",["Pâtes","Raclette","Pizza","Soupe"]],
   ["Plutôt câlin ou chatouilles ?",["Câlin","Chatouilles","Ni l'un ni l'autre"]],
@@ -484,15 +484,15 @@ const CONNAIS_Q = [
   ["Le plat que tu cuisines le mieux ?",["Les pâtes","Les œufs","Un vrai plat mijoté","Je ne cuisine pas"]],
   ["Tu préfères les vacances…",["Actives","Farniente","Culturelles"]],
   ["Ton genre de musique pour faire la fête ?",["Années 80","Rap","Électro","Latino"]],
-  ["Ton rapport aux anniversaires ?",["J'adore qu'on me fête","Je préfère rester discret","Je déteste vieillir"]],
-  ["En voiture, tu es…",["Le conducteur","Le copilote DJ","Celui qui dort","Celui qui a faim"]],
-  ["Tu es plutôt…",["Bavard","Discret","Ça dépend avec qui"]],
+  ["Ton rapport aux anniversaires ?",["J'adore qu'on me fête","Je préfère rester discret ou discrète","Je déteste vieillir"]],
+  ["En voiture, tu es…",["Au volant","Copilote DJ","Celui ou celle qui dort","Celui ou celle qui a faim"]],
+  ["Tu es plutôt…",["Bavard·e","Discret·e","Ça dépend avec qui"]],
   ["Ton style vestimentaire ?",["Décontracté","Chic","Sportswear","Je mets ce qui est propre"]],
   ["La chose dont tu ne peux pas te passer ?",["Le café","Mon téléphone","La musique","Le sucre"]],
   ["Ton rêve de maison ?",["Appartement en ville","Maison à la campagne","Maison au bord de la mer","Chalet en montagne"]],
   ["Combien d'enfants idéalement ?",["Aucun","Un","Deux","Trois ou plus"]],
-  ["Ta réaction face à une surprise ?",["J'adore","Je suis gêné","Je pleure","Je le savais déjà"]],
-  ["Tu es plutôt…",["Économe","Dépensier","Généreux avec les autres"]],
+  ["Ta réaction face à une surprise ?",["J'adore","Je suis gêné·e","Je pleure","Je le savais déjà"]],
+  ["Tu es plutôt…",["Économe","Dépensier·ère","Généreux ou généreuse avec les autres"]],
   ["Le jeu de société préféré ?",["Monopoly","Uno","Loup-garou","Jeux de cartes"]],
   ["Ton plus grand talent caché ?",["Cuisiner","Chanter","Danser","Imiter les gens"]],
   ["Ton moment préféré de l'année ?",["Noël","L'été","Ton anniversaire","Le Nouvel An"]],
@@ -500,7 +500,7 @@ const CONNAIS_Q = [
   ["Ton rapport au sport à la télé ?",["Je regarde tout","Seulement les grands matchs","Jamais"]],
   ["Tu préfères recevoir…",["Des fleurs","Des chocolats","Un voyage","Un bijou"]],
   ["Quel animal te ressemble le plus ?",["Un chat","Un chien","Un hibou","Un ours"]],
-  ["Ton défaut au volant ?",["Trop rapide","Trop prudent","Je râle sur tout le monde","Je me perds"]],
+  ["Ton défaut au volant ?",["Trop rapide","Trop prudent·e","Je râle sur tout le monde","Je me perds"]],
   ["Le dessert au restaurant ?",["Toujours","Jamais","Seulement s'il y a du chocolat","Je pique dans celui de l'autre"]],
   ["Tu es plutôt…",["Matin pressé","Matin tranquille avec un bon petit-déj"]],
   ["Ta série préférée, c'est plutôt…",["Comédie","Policier","Fantastique","Téléréalité"]],
@@ -514,15 +514,15 @@ const CONNAIS_Q = [
   ["Tu préfères les films…",["En VF","En VO","Ça m'est égal"]],
   ["Tu as peur…",["De l'avion","Des hauteurs","Des insectes","De rien du tout"]],
   ["Ta technique pour t'endormir ?",["Lire","Regarder une série","Écouter de la musique","Je m'endors tout de suite"]],
-  ["Le pire pour toi ?",["Avoir faim","Avoir froid","Être fatigué","Attendre"]],
-  ["Tu es plutôt…",["Patient","Impatient","Ça dépend de la situation"]],
+  ["Le pire pour toi ?",["Avoir faim","Avoir froid","Être fatigué·e","Attendre"]],
+  ["Tu es plutôt…",["Patient·e","Impatient·e","Ça dépend de la situation"]],
   ["Le repas le plus important ?",["Le petit-déjeuner","Le déjeuner","Le dîner","Le goûter"]],
   ["Le fast-food préféré ?",["McDo","Burger King","KFC","Un kebab"]],
   ["Tu pars en week-end, tu prends…",["Un petit sac","Une grosse valise","Tout au dernier moment"]],
   ["Le genre de livre ?",["Roman","Policier","Développement personnel","Je ne lis pas"]],
   ["Ton moyen de transport préféré ?",["Voiture","Train","Vélo","Avion"]],
   ["Tu fais du sport plutôt…",["Seul","En équipe","À la salle","Jamais"]],
-  ["Ta tenue à la maison ?",["Pyjama","Jogging","Habillé comme dehors","Le plus léger possible"]],
+  ["Ta tenue à la maison ?",["Pyjama","Jogging","Habillé·e comme dehors","Le plus léger possible"]],
   ["Ton fromage préféré ?",["Camembert","Comté","Raclette","Chèvre"]],
   ["Pour un anniversaire, tu préfères…",["Une grosse fête","Un dîner en petit comité","Rien du tout"]],
   ["Quand tu stresses, tu…",["Manges","Fais du sport","Dors","Parles beaucoup"]],
@@ -542,7 +542,7 @@ const CONNAIS_Q = [
   ["Ton petit-déj de vacances ?",["Croissants","Œufs bacon","Fruits","Juste un café"]],
   ["Le loisir rêvé ?",["Apprendre un instrument","Peindre","Faire de la plongée","Piloter un avion"]],
   ["Ton goût de glace ?",["Vanille","Chocolat","Fraise","Pistache"]],
-  ["Tu es plutôt…",["Casanier","Toujours dehors"]],
+  ["Tu es plutôt…",["Casanier·ère","Toujours dehors"]],
   ["Ta réaction quand tu perds à un jeu ?",["Je rigole","Je boude","Je veux une revanche","Je triche la prochaine fois"]],
   ["Ta météo préférée ?",["Soleil","Pluie","Orage","Neige"]],
   ["Pour te faire plaisir, tu…",["Achètes un truc","Manges un bon plat","Fais une sieste","Vois tes amis"]],
@@ -569,14 +569,14 @@ const CONNAIS_Q = [
   ["Ton endroit préféré dans la maison ?",["Le canapé","Le lit","La cuisine","La salle de bain"]],
   ["Ton idée d'un rendez-vous parfait ?",["Pique-nique","Escape game","Concert","Dîner chic"]],
   ["Le genre de jeux vidéo ?",["Course","Combat","Aventure","Je n'y joue pas"]],
-  ["Ta qualité principale ?",["Gentil","Drôle","Loyal","Courageux"]],
+  ["Ta qualité principale ?",["Gentillesse","Humour","Loyauté","Courage"]],
   ["Si tu étais un fruit ?",["Une fraise","Une banane","Un ananas","Un citron"]]
 ];
 const CONNAIS_HOT = [
   ["Le premier rencard idéal ?",["Restaurant","Cinéma","Balade","Verre en terrasse"]],
   ["Ce qui fait craquer en premier ?",["Le sourire","Les yeux","L'humour","La voix"]],
   ["Le bisou parfait, c'est…",["Doux","Passionné","Surprise"]],
-  ["Plutôt jaloux ?",["Pas du tout","Un peu","Beaucoup"]],
+  ["Plutôt jaloux ou jalouse ?",["Pas du tout","Un peu","Beaucoup"]],
   ["Une déclaration d'amour, plutôt…",["En face","Par écrit","En chanson","Jamais"]],
   ["Le plus romantique ?",["Dîner aux chandelles","Week-end surprise","Lettre d'amour","Petit-déjeuner au lit"]],
   ["Dans un couple, il faut avant tout…",["De la confiance","De l'humour","De la passion","De la complicité"]],
@@ -587,7 +587,7 @@ const CONNAIS_HOT = [
   ["Tu préfères qu'on te dise…",["Je t'aime","Tu es magnifique","Je suis fier(e) de toi"]],
   ["Le surnom idéal ?",["Mon cœur","Bébé","Chéri(e)","Son prénom, tout simplement"]],
   ["Faire le premier pas, c'est…",["Facile","Terrifiant","Jamais moi"]],
-  ["Après une dispute, qui s'excuse ?",["Toujours le premier","Ça dépend","Jamais en premier"]],
+  ["Après une dispute, qui s'excuse ?",["Toujours le premier ou la première","Ça dépend","Jamais en premier"]],
   ["Le compliment qui fait le plus plaisir ?",["Sur le physique","Sur l'intelligence","Sur l'humour","Sur la gentillesse"]],
   ["Le moment le plus romantique ?",["Un coucher de soleil","Un slow","Un petit-déjeuner au lit","Une lettre surprise"]],
   ["Ce qui énerve le plus dans le couple ?",["Le téléphone à table","Les retards","Le bazar","Les ronflements"]],
@@ -606,7 +606,7 @@ const CONNAIS_HOT = [
   ["Le surnom que tu préfères recevoir ?",["Mon amour","Mon bébé","Ma puce","Un surnom ridicule"]],
   ["Le premier souvenir à deux le plus fort ?",["Le premier regard","Le premier bisou","Le premier voyage","La première dispute"]],
   ["Une soirée en amoureux, c'est…",["Chic","Cocooning","Improvisée","Pleine d'activités"]],
-  ["En couple, qui décide ?",["Moi","L'autre","On décide ensemble","Celui qui insiste le plus"]],
+  ["En couple, qui décide ?",["Moi","L'autre","On décide ensemble","Celui ou celle qui insiste le plus"]],
   ["Le message préféré à recevoir ?",["Un mot doux","Une photo","Un mème","Un vocal"]]
 ];
 const CONNAIS_ALL = [...CONNAIS_Q, ...CONNAIS_HOT];

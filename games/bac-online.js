@@ -15,7 +15,7 @@ const BacOnline = {
   lobby(msg){
     const nm=store.get("bac-name","");
     render(`${hdr("Petit bac en ligne")}
-      <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b>. Un joueur crée la partie et donne le code aux autres. Tout le monde voit la même lettre et le même chrono, puis on compare les réponses et on vote.</p></section>
+      <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b>. Quelqu'un crée la partie et donne le code aux autres. Tout le monde voit la même lettre et le même chrono, puis on compare les réponses et on vote.</p></section>
       ${msg?`<section class="panel" style="border-color:var(--red)"><p style="margin:0">${msg}</p></section>`:""}
       <section class="panel"><p class="label">Ton prénom</p><input type="text" id="me" maxlength="16" value="${esc(nm)}" placeholder="Ton prénom" autocomplete="off"></section>
       <button class="btn sun" id="create">Créer une partie</button>
@@ -47,7 +47,7 @@ const BacOnline = {
   update(){
     if(!this.rm) return;
     const st=this.state();
-    if(!st){ if(this.lastKey!=="wait"){ this.lastKey="wait"; render(`${hdr("Salle "+esc(this.code))}<div class="secret pop"><div class="big">En attente…</div><p class="mute" style="margin:0">Personne n'a encore créé la partie ${esc(this.code)}. Vérifie le code avec ton ami.</p></div><button class="btn alt" id="q">Quitter</button>`); onBack(()=>this.quit()); $("#q").onclick=()=>this.quit(); } return; }
+    if(!st){ if(this.lastKey!=="wait"){ this.lastKey="wait"; render(`${hdr("Salle "+esc(this.code))}<div class="secret pop"><div class="big">En attente…</div><p class="mute" style="margin:0">Personne n'a encore créé la partie ${esc(this.code)}. Vérifie le code avec tes amis.</p></div><button class="btn alt" id="q">Quitter</button>`); onBack(()=>this.quit()); $("#q").onclick=()=>this.quit(); } return; }
     const key=st.phase+":"+st.round;
     if(key!==this.lastKey){ this.lastKey=key; this["show_"+st.phase](st); }
     else this["refresh_"+st.phase]&&this["refresh_"+st.phase](st);

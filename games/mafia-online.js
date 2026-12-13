@@ -11,8 +11,8 @@ const MafiaOnline = {
   lobby(msg){
     const nm=store.get("bac-name","");
     render(`${hdr("Mafia en ligne")}
-      <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b>. Un joueur crée la partie et donne le code aux autres. Ton <b>rôle s'affiche en secret</b> sur ton écran, la nuit tu fais ton action sur ton téléphone, et le jour tout le monde vote depuis le sien.</p>
-        <p class="mute small" style="margin:8px 0 0">4 à 20 joueurs. Le téléphone qui crée la partie fait le meneur : il doit rester ouvert pendant la partie (son joueur joue aussi).</p></section>
+      <section class="panel"><p style="margin:0">Chacun joue sur <b>son propre téléphone</b>. Quelqu'un crée la partie et donne le code aux autres. Ton <b>rôle s'affiche en secret</b> sur ton écran, la nuit tu fais ton action sur ton téléphone, et le jour tout le monde vote depuis le sien.</p>
+        <p class="mute small" style="margin:8px 0 0">4 à 20 joueurs. Le téléphone qui crée la partie fait le meneur : il doit rester ouvert pendant la partie (la personne qui l'utilise joue aussi).</p></section>
       ${msg?`<section class="panel" style="border-color:var(--red)"><p style="margin:0">${msg}</p></section>`:""}
       <section class="panel"><p class="label">Ton prénom</p><input type="text" id="me" maxlength="16" value="${esc(nm)}" placeholder="Ton prénom" autocomplete="off"></section>
       <button class="btn sun" id="create">Créer une partie</button>
@@ -40,7 +40,7 @@ const MafiaOnline = {
   },
   pres(p){ if(this.rm) this.rm.presence(p).catch(()=>{}); },
   quit(){ try{ this.unsub&&this.unsub(); this.rm&&this.rm.leave(); }catch(e){} this.rm=null; this.unsub=null; this.st=null; this.priv=null; home(); },
-  confirmQuit(){ const b=$("#back"); if(!b||b.dataset.sure) return this.quit(); b.dataset.sure=1; const n=document.createElement("p"); n.className="note"; n.style.color="var(--red)"; n.textContent=this.host?"Tu es le meneur : si tu quittes, la partie s'arrête pour tout le monde. Touche encore ‹ pour quitter.":"Touche encore ‹ pour quitter la partie."; app.prepend(n); },
+  confirmQuit(){ const b=$("#back"); if(!b||b.dataset.sure) return this.quit(); b.dataset.sure=1; const n=document.createElement("p"); n.className="note"; n.style.color="var(--red)"; n.textContent=this.host?"Tu mènes la partie : si tu quittes, la partie s'arrête pour tout le monde. Touche encore ‹ pour quitter.":"Touche encore ‹ pour quitter la partie."; app.prepend(n); },
   players(){ return (this.rm?this.rm.peers():[]).filter(p=>p.presence&&typeof p.presence.n==="string"&&p.presence.pk).slice(0,20); },
   hostPeer(){ const hs=this.players().filter(p=>p.presence.h&&p.presence.st); hs.sort((a,b)=>a.peer<b.peer?-1:1); return hs[0]; },
   state(){ if(this.host) return this.st; const h=this.hostPeer(); return h?h.presence.st:null; },
@@ -154,12 +154,12 @@ const MafiaOnline = {
   roleCard(P, big){
     if(!P) return `<div class="secret pop"><p class="mute" style="margin:0">${this.pErr?"Impossible de lire ton rôle. Quitte et rejoins la partie.":"Réception de ton rôle secret…"}</p></div>`;
     const r=P.role; return `<div class="secret pop ${r==="mafia"?"imp":"shown"}" ${big?"":`style="min-height:0"`}><p style="margin:0;font-weight:700">Tu es</p><div class="big">${ROLE[r][0]}</div><p style="margin:0">${ROLE[r][1]}</p>
-      ${r==="mafia"?`<p style="margin:0;font-weight:700">${P.mates&&P.mates.length?`Tes complices : ${P.mates.map(esc).join(", ")}`:"Tu es le seul mafieux."}</p>`:""}
+      ${r==="mafia"?`<p style="margin:0;font-weight:700">${P.mates&&P.mates.length?`Tes complices : ${P.mates.map(esc).join(", ")}`:"Tu es seul·e dans la Mafia."}</p>`:""}
       ${r==="det"&&P.inv&&P.inv.length?`<p style="margin:0">${P.inv.map(x=>`${esc(x.n)} : <b>${x.bad?"Mafia":"innocent"}</b>`).join(" · ")}</p>`:""}</div>`; },
   peekBtn(st){ const i=this.myIdx(st); if(i<0) return "";
     return `${this.peek?this.roleCard(this.P,false):""}<button class="btn alt" id="peek">${this.peek?"Cacher mon rôle":"Voir mon rôle en secret"}</button>`; },
   wirePeek(){ const b=$("#peek"); if(b) b.onclick=()=>{ this.peek=!this.peek; if(this.peek) SFX.secret(); this.key=""; this.update(); }; },
-  aliveList(st){ return `<ul class="list">${st.seats.map(s=>`<li class="${s.alive?"":"imp"}"><span>${s.alive?"":"✝ "}${esc(s.n)}${s.id===this.me?" (toi)":""}</span><span>${s.alive?"en vie":"éliminé"}</span></li>`).join("")}</ul>`; },
+  aliveList(st){ return `<ul class="list">${st.seats.map(s=>`<li class="${s.alive?"":"imp"}"><span>${s.alive?"":"✝ "}${esc(s.n)}${s.id===this.me?" (toi)":""}</span><span>${s.alive?"en vie":"éliminé·e"}</span></li>`).join("")}</ul>`; },
   hostOnly(html){ return this.host?html:`<p class="note">En attente du meneur…</p>`; },
 
   show_lobby(st){
@@ -179,7 +179,7 @@ const MafiaOnline = {
     $("#go").onclick=()=>{ $("#go").disabled=true; c.mafia=m; this.deal(); };
   },
   spectator(st, title){
-    render(`${hdr(title)}<div class="secret pop"><div class="big">Partie en cours</div><p class="mute" style="margin:0">Tu es arrivé après la distribution des rôles. Tu joueras à la prochaine partie.</p></div>${this.aliveList(st)}<button class="btn alt" id="q">Quitter</button>`);
+    render(`${hdr(title)}<div class="secret pop"><div class="big">Partie en cours</div><p class="mute" style="margin:0">Tu es arrivé·e après la distribution des rôles. Tu joueras à la prochaine partie.</p></div>${this.aliveList(st)}<button class="btn alt" id="q">Quitter</button>`);
     this.wire(); $("#q").onclick=()=>this.quit(); },
   show_roles(st){
     const i=this.myIdx(st); if(i<0) return this.spectator(st,"Distribution");
@@ -202,7 +202,7 @@ const MafiaOnline = {
     const k="n"+st.night, al=this.alive(st), left=al.filter(x=>!st.done.includes(x)).length, ids=new Set(this.players().map(p=>p.peer));
     const missing=al.filter(x=>!st.done.includes(x)&&!ids.has(st.seats[x].id)).length;
     const wait=`<p class="note">${left?`En attente de ${left} joueur${left>1?"s":""}…`:"Le jour se lève…"}</p>${this.host&&missing?`<button class="btn alt" id="skip">${missing} joueur${missing>1?"s ont":" a"} quitté : continuer sans ${missing>1?"eux":"lui"}</button>`:""}`;
-    if(!st.seats[i].alive){ render(`${hdr(`Nuit ${st.night}`)}<div class="secret pop"><div class="big">La nuit tombe</div><p class="mute" style="margin:0">Tu as été éliminé. Ne dis rien et regarde la partie.</p></div>${wait}`); this.wire(); this.wireSkip(); return; }
+    if(!st.seats[i].alive){ render(`${hdr(`Nuit ${st.night}`)}<div class="secret pop"><div class="big">La nuit tombe</div><p class="mute" style="margin:0">Tu as été éliminé·e. Ne dis rien et regarde la partie.</p></div>${wait}`); this.wire(); this.wireSkip(); return; }
     const done=st.done.includes(i)||this.sent===k;
     if(done||!this.P){ render(`${hdr(`Nuit ${st.night}`)}<div class="secret pop"><div class="big">${done?"C'est fait":"La nuit tombe"}</div><p class="mute" style="margin:0">${done?"Pose ton téléphone écran vers le bas et attends le lever du jour.":this.pErr?"Impossible de lire ton rôle. Quitte et rejoins la partie.":"Réception de ton rôle…"}</p></div>${wait}${done?this.peekBtn(st):""}`);
       this.wire(); this.wireSkip(); this.wirePeek(); return; }
@@ -223,7 +223,7 @@ const MafiaOnline = {
   show_dawn(st){
     const r=st.res||{}, i=this.myIdx(st), dead=r.role&&r.who;
     render(`${hdr(`Jour ${st.night}`)}<div class="secret pop ${dead?"imp":"shown"}"><p style="margin:0;font-weight:700">Le village se réveille…</p>
-      ${!r.who?`<div class="big">Personne n'a été attaqué</div>`:r.saved?`<div class="big">Le docteur a sauvé ${esc(r.who)} !</div>`:`<div class="big who">${esc(r.who)}</div><p style="margin:0;font-weight:700">a été éliminé par la Mafia. Son rôle : ${ROLE[r.role][0].toLowerCase()}.</p>`}</div>
+      ${!r.who?`<div class="big">Personne n'a été attaqué</div>`:r.saved?`<div class="big">Le docteur a sauvé ${esc(r.who)} !</div>`:`<div class="big who">${esc(r.who)}</div><p style="margin:0;font-weight:700">a été éliminé·e par la Mafia. Son rôle : ${ROLE[r.role][0].toLowerCase()}.</p>`}</div>
       ${i>=0&&dead&&st.seats[i].n===r.who?`<p class="note" style="color:var(--red)">C'est toi ! Tu ne peux plus parler ni voter.</p>`:""}
       ${this.hostOnly(`<button class="btn" id="go">${st.win?"Voir le résultat":"Passer au vote"}</button>`)}${this.peekBtn(st)}`);
     this.wire(); this.wirePeek(); const g=$("#go"); if(g) g.onclick=()=>{ g.disabled=true; st.win?this.over():this.startDay(); };
@@ -231,9 +231,9 @@ const MafiaOnline = {
   show_day(st){
     const i=this.myIdx(st), k="d"+st.night, al=this.alive(st), me=i>=0&&st.seats[i].alive, voted=new Set(st.voted||[]);
     const mine=this.myVote&&this.myVote.k===k?this.myVote.t:undefined;
-    render(`${hdr("Le vote")}<section class="panel"><p style="margin:0">Discutez, accusez, défendez-vous. Puis chacun vote sur son téléphone. Le joueur qui a le plus de voix est éliminé (égalité : personne).</p></section>
+    render(`${hdr("Le vote")}<section class="panel"><p style="margin:0">Discutez, accusez, défendez-vous. Puis chacun vote sur son téléphone. La personne qui a le plus de voix est éliminée (égalité : personne).</p></section>
       ${me?`<p class="label">Ton vote${mine!==undefined?" (tu peux changer tant que tout le monde n'a pas voté)":""}</p><div class="picks">${al.filter(x=>x!==i).map(o=>`<button class="btn ${mine===o?"":"alt"}" data-o="${o}">${esc(st.seats[o].n)}</button>`).join("")}<button class="btn ${mine===-1?"":"alt"}" data-o="-1">Personne</button></div>`
-        :`<p class="note">${i>=0?"Tu es éliminé : tu ne votes plus.":"Tu regardes la partie."}</p>`}
+        :`<p class="note">${i>=0?"Tu es éliminé·e : tu ne votes plus.":"Tu regardes la partie."}</p>`}
       <section class="panel"><p class="label">A voté (${voted.size}/${al.length})</p><div class="players">${al.map(x=>`<span class="pl" style="padding-right:14px;${voted.has(x)?"":"opacity:.45"}">${voted.has(x)?"✓ ":""}${esc(st.seats[x].n)}</span>`).join("")}</div></section>
       ${this.host?`<button class="btn sun" id="close">Clore le vote maintenant</button>`:""}${this.peekBtn(st)}`);
     this.wire(); this.wirePeek();
@@ -243,7 +243,7 @@ const MafiaOnline = {
   },
   show_verdict(st){
     const r=st.res||{}, bad=r.role==="mafia";
-    render(`${hdr("Verdict")}<div class="secret pop ${r.who?(bad?"shown":"imp"):""}">${r.who?`<div class="big who">${esc(r.who)}</div><p style="margin:0;font-weight:700">est éliminé. Son rôle : ${ROLE[r.role][0].toLowerCase()}.</p>`:`<div class="big">Personne n'est éliminé</div>${r.tie?`<p style="margin:0">Égalité dans les votes.</p>`:""}`}</div>
+    render(`${hdr("Verdict")}<div class="secret pop ${r.who?(bad?"shown":"imp"):""}">${r.who?`<div class="big who">${esc(r.who)}</div><p style="margin:0;font-weight:700">est éliminé·e. Son rôle : ${ROLE[r.role][0].toLowerCase()}.</p>`:`<div class="big">Personne n'est éliminé</div>${r.tie?`<p style="margin:0">Égalité dans les votes.</p>`:""}`}</div>
       ${r.tally&&r.tally.length?`<ul class="list">${r.tally.map(([n,c])=>`<li><span>${esc(n)}</span><span>${c} voix</span></li>`).join("")}</ul>`:""}
       ${this.hostOnly(`<button class="btn" id="go">${st.win?"Voir le résultat":"La nuit tombe"}</button>`)}${this.peekBtn(st)}`);
     this.wire(); this.wirePeek(); const g=$("#go"); if(g) g.onclick=()=>{ g.disabled=true; st.win?this.over():this.startNight(); };

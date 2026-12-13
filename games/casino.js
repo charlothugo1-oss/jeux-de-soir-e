@@ -94,7 +94,7 @@ const Casino = {
     const ps=S.players, bets=[]; let i=0;
     const step=()=>{
       if(i>=ps.length){
-        if(!bets.length){ render(`${hdr(o.title)}<div class="secret pop"><div class="big">Personne n'a misé</div><p class="mute" style="margin:0">Au moins un joueur doit miser pour lancer la partie.</p></div><div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Recommencer les mises</button></div>`);
+        if(!bets.length){ render(`${hdr(o.title)}<div class="secret pop"><div class="big">Personne n'a misé</div><p class="mute" style="margin:0">Au moins une personne doit miser pour lancer la partie.</p></div><div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Recommencer les mises</button></div>`);
           onBack(o.back); $("#menu").onclick=home; $("#again").onclick=()=>this.betRound(o); return; }
         return o.done(bets);
       }
@@ -375,7 +375,7 @@ const Poker = {
     Casino.intro("Poker Texas Hold'em", `<p style="margin:0">Chacun reçoit <b>2 cartes secrètes</b>, puis 5 cartes sont retournées au milieu (flop, turn, river). Fais la meilleure main de 5 cartes avec tes 2 cartes et celles du milieu.</p>
       <p style="margin:8px 0 0">À ton tour, passe-toi le téléphone, regarde tes cartes et choisis : <b>parole</b>, <b>suivre</b>, <b>relancer</b>, <b>tapis</b> ou <b>se coucher</b>. Les petites et grosses blindes tournent à chaque main.</p>
       <details style="margin-top:8px"><summary class="mute">Ordre des mains, de la plus forte à la plus faible</summary><ul class="rules" style="margin-top:6px">${["Quinte flush","Carré","Full","Couleur","Quinte","Brelan","Double paire","Paire","Carte haute"].map((n,i)=>`<li><b>${9-i}</b><span>${n}</span></li>`).join("")}</ul></details>
-      <p class="mute small" style="margin:8px 0 0">Le poker se joue toujours avec les jetons (${Casino.START} chacun au départ, 10 joueurs max autour de la table). En mode gorgées, à la fin de chaque main, chaque perdant boit 1 gorgée par tranche de ${c.bb*5} jetons perdus.</p>`,
+      <p class="mute small" style="margin:8px 0 0">Le poker se joue toujours avec les jetons (${Casino.START} chacun au départ, 10 joueurs max autour de la table). En mode gorgées, à la fin de chaque main, chaque personne qui a perdu boit 1 gorgée par tranche de ${c.bb*5} jetons perdus.</p>`,
       ()=>{ this.hn=0; this.hand(); }, "Distribuer",
       { extra:`<button class="btn alt" id="pkon">📲 Jouer chacun sur son téléphone</button><section class="panel"><p class="label">Blindes</p><div class="chips">${[10,20,50,100].map(b=>`<button class="chip ${c.bb===b?"on":""}" data-bb="${b}">${b/2} / ${b}</button>`).join("")}</div></section>`, noMode:false, after:()=>this.bindBB() });
     this.bindBB(); },
@@ -414,7 +414,7 @@ const Poker = {
   runout(){ render(`${hdr(`Poker · ${this.STREETS[this.street]}`)}${this.felt()}${this.seats(-1)}<p class="note">Tapis ! On retourne toutes les cartes.</p>`); onBack(()=>this.quit());
     TIMERS.push(setTimeout(()=>this.flow(), 1300)); },
   felt(){ const b=this.board; return `<div class="felt pop" style="min-height:0"><p class="lbl">${this.STREETS[this.street]} · Pot : ${this.pot()} 🪙</p><div class="cards">${[0,1,2,3,4].map(i=>b[i]?cface(b[i]):`<div class="pcard xs empty"></div>`).join("")}</div></div>`; },
-  seats(cur){ return `<ul class="seats">${this.P.map((x,i)=>`<li class="${i===cur?"cur":""} ${x.fold?"out":""}">${i===this.btn?`<span class="dbtn" title="Donneur">D</span>`:""}<span>${esc(x.p)}</span><span class="r">🪙 ${x.stack}${x.bet?` · mise ${x.bet}`:""}${x.fold?" · couché":x.allin?" · <b>tapis</b>":""}</span></li>`).join("")}</ul>`; },
+  seats(cur){ return `<ul class="seats">${this.P.map((x,i)=>`<li class="${i===cur?"cur":""} ${x.fold?"out":""}">${i===this.btn?`<span class="dbtn" title="Donneur">D</span>`:""}<span>${esc(x.p)}</span><span class="r">🪙 ${x.stack}${x.bet?` · mise ${x.bet}`:""}${x.fold?" · couché·e":x.allin?" · <b>tapis</b>":""}</span></li>`).join("")}</ul>`; },
   quit(){ this.P.forEach(x=>Casino.set(x.p, x.stack+x.tot)); this.setup(); },
   pass(){ const x=this.P[this.toAct];
     render(`${hdr(`Poker · ${this.STREETS[this.street]}`)}${this.felt()}
