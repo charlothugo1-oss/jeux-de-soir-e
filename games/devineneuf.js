@@ -1,14 +1,16 @@
 /* Devine-Neuf : équipes, rounds, thèmes, jokers. Une question, 60 secondes, 9 réponses à points. */
 GAMES.unshift({ id:"devineNeuf", cat:"devinettes", name:"Devine-Neuf", color:"#e8a33d", min:0, max:20, desc:"En équipes : une question, 60 secondes, 9 réponses à trouver. Plus elle est dure, plus elle rapporte.", start:()=>DevineNeuf.setup() });
 const D9_COLORS = ["#f2a93b","#2ec4b6","#ff4d6d","#4ea8ff","#b388ff","#9ad94b"];
-const D9 = Object.fromEntries(Object.entries(D9_THEMES).map(([k,qs])=>[k,qs.map(s=>{ const [q,a]=s.split("|"); return { q, a:a.split(";").map(x=>{ const i=x.lastIndexOf(":"); return [x.slice(0,i),+x.slice(i+1)]; }) }; })]));
+const D9 = Object.fromEntries(Object.entries(D9_THEMES).map(([k,qs])=>[k,qs.map(s=>{ const [q,a,t]=s.split("|"); const m=t&&t.match(/^(.*?)\s*(?:\[(.*)\])?$/);
+  return { q, a:a.split(";").map(x=>{ const i=x.lastIndexOf(":"); return [x.slice(0,i),+x.slice(i+1)]; }), trap:m?{ name:m[1], why:m[2]||"" }:null }; })]));
+const D9_TRAP = 5;
 const JOKERS = { plus:["+2","Ajoute 2 points à chaque réponse trouvée."], fois:["×2","Double les points de chaque réponse trouvée."], swap:["?","Change de question, une seule fois."] };
 const DevineNeuf = {
   cfg: Object.assign({ teams:2, rounds:5, themes:Object.keys(D9_THEMES).filter(k=>k!=="Football"&&k!=="Jeux vidéo"), same:false, jokers:true }, store.get("d9-cfg",{})),
   save(){ store.set("d9-cfg",this.cfg); },
   setup(){ const c=this.cfg;
     render(`${hdr("Devine-Neuf")}
-      <section class="panel"><p style="margin:0">Chaque équipe a <b>60 secondes</b> pour citer les <b>9 réponses</b> d'une question. Une équipe adverse tient le téléphone et touche les bonnes réponses. Les réponses faciles valent 1 point, les plus dures jusqu'à 5.</p></section>
+      <section class="panel"><p style="margin:0">Chaque équipe a <b>60 secondes</b> pour citer les <b>9 réponses</b> d'une question. Une équipe adverse tient le téléphone et touche les bonnes réponses. Les réponses faciles valent 1 point, les plus dures jusqu'à 5.</p><p style="margin:8px 0 0">⚠ Certaines questions cachent une <b>réponse piège</b> qui a l'air juste mais qui est fausse : la citer coûte <b>−${D9_TRAP} points</b>.</p></section>
       <section class="panel set">
         <div><span>Nombre d'équipes</span><div class="stepper"><button id="tm" aria-label="Moins">−</button><b>${c.teams}</b><button id="tp" aria-label="Plus">+</button></div></div>
         <div><span>Nombre de rounds</span><div class="stepper"><button id="rm" aria-label="Moins">−</button><b>${c.rounds}</b><button id="rp" aria-label="Plus">+</button></div></div>
@@ -51,6 +53,7 @@ const DevineNeuf = {
     render(`<div class="top"><button class="back" id="back" aria-label="Accueil">⌂</button>${this.bar(t)}</div>
       <div class="secret shown pop" style="min-height:0"><p class="label" style="margin:0;color:var(--red)">Round ${this.round} / ${this.cfg.rounds} · ${esc(this.q.theme)}</p>
         <div class="big q">Citez ${esc(this.q.q)}</div>
+        ${this.q.trap?`<p class="trapwarn">⚠ Attention, un piège à −${D9_TRAP} se cache dans cette question</p>`:""}
         <button class="btn" id="go" style="max-width:300px">▶ Jouer</button></div>
       ${J?`<section class="panel"><p class="label">Jokers de ${esc(t.name)}</p><div class="jokers">${Object.entries(JOKERS).map(([k,j])=>`<button class="jk ${this.boost===k?"on":""}" data-j="${k}" ${t.jok[k]&&(!this.boost||this.boost===k)?"":"disabled"}><b>${j[0]}</b><span>${k==="swap"?"Changer":k==="plus"?"+2 / réponse":"Points ×2"}</span></button>`).join("")}</div>
         <p class="note" style="text-align:left;margin-top:8px">${this.boost?`Joker ${JOKERS[this.boost][0]} activé pour ce tour.`:"Un seul joker par tour, chacun utilisable une fois dans la partie."}</p></section>`:""}
@@ -62,25 +65,30 @@ const DevineNeuf = {
       if(this.boost===k){ this.boost=null; } else { this.boost=k; beep(900,.1); } this.ready(false); });
   },
   pts(p){ return this.boost==="plus"?p+2:this.boost==="fois"?p*2:p; },
-  play(){ const t=this.teams[this.t]; if(this.boost) t.jok[this.boost]=false; this.found=new Set(); let over=false;
+  play(){ const t=this.teams[this.t]; if(this.boost) t.jok[this.boost]=false; this.found=new Set(); this.trapped=false; let over=false; const tr=this.q.trap;
     render(`<div class="top"><button class="back" id="back" aria-label="Accueil">⌂</button>${this.bar(t)}</div>
       <section class="qcard"><p class="big q" style="margin:0">Citez ${esc(this.q.q)}</p>
         <div class="tbar"><b id="t">60</b><div class="track"><i id="tb" style="background:${t.color}"></i></div></div>
-        <ul class="ans">${this.q.a.map(([a,p],i)=>`<li><button data-i="${i}"><span>${esc(a)}</span><em>${this.pts(p)}</em></button></li>`).join("")}</ul></section>
+        <ul class="ans">${this.q.a.map(([a,p],i)=>`<li><button data-i="${i}"><span>${esc(a)}</span><em>${this.pts(p)}</em></button></li>`).join("")}
+          ${tr?`<li class="trap"><button id="trap"><span>⚠ Piège : ${esc(tr.name)}</span><em>−${D9_TRAP}</em></button></li>`:""}</ul></section>
       <div class="row"><button class="btn alt" id="stop">Terminer</button><p class="live" id="live">0 pt</p></div>`);
     $("#back").onclick=home;
-    const total=()=>[...this.found].reduce((s,i)=>s+this.pts(this.q.a[i][1]),0);
+    const total=()=>[...this.found].reduce((s,i)=>s+this.pts(this.q.a[i][1]),0)-(this.trapped?D9_TRAP:0);
+    const live=()=>{ const n=total(); $("#live").textContent=`${n} pt${Math.abs(n)>1?"s":""}`; };
     const finish=()=>{ if(over) return; over=true; this.result(total()); };
     app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(this.found.has(i)) this.found.delete(i); else { this.found.add(i); beep(700+this.found.size*50,.08); }
-      b.classList.toggle("on",this.found.has(i)); b.style.setProperty("--tc",t.color); $("#live").textContent=`${total()} pt${total()>1?"s":""}`; if(this.found.size===9){ beep(1320,.3); finish(); } });
+      b.classList.toggle("on",this.found.has(i)); b.style.setProperty("--tc",t.color); live(); if(this.found.size===9){ beep(1320,.3); finish(); } });
+    if(tr) $("#trap").onclick=e=>{ this.trapped=!this.trapped; e.currentTarget.classList.toggle("on",this.trapped); if(this.trapped){ beep(220,.35); if(navigator.vibrate) navigator.vibrate(200); } live(); };
     $("#stop").onclick=finish;
     countdown(null,60,()=>{ SFX.end(); finish(); },s=>{ $("#t").textContent=s; $("#tb").style.width=(s/60*100)+"%"; if(s<=5&&s>0&&s!==this._last){ this._last=s; SFX.tick(); } });
   },
   result(gain){ const t=this.teams[this.t]; t.score+=gain;
     const lastTeam=this.t===this.teams.length-1, lastRound=this.round>=this.cfg.rounds;
     render(`<div class="top"><button class="back" id="back" aria-label="Accueil">⌂</button>${this.bar(t)}</div>
-      <div class="secret shown pop" style="min-height:0"><p style="margin:0;font-weight:700">${esc(t.name)} marque</p><div class="big">${gain} point${gain>1?"s":""}</div><p class="mute" style="margin:0">${this.found.size} réponse${this.found.size>1?"s":""} sur 9${this.boost?` · joker ${JOKERS[this.boost][0]}`:""}</p></div>
-      <section class="panel"><p class="label">Toutes les réponses</p><ul class="ans small">${this.q.a.map(([a,p],i)=>`<li class="${this.found.has(i)?"got":""}"><span>${esc(a)}</span><em>${p}</em></li>`).join("")}</ul></section>
+      <div class="secret shown pop" style="min-height:0"><p style="margin:0;font-weight:700">${esc(t.name)} marque</p><div class="big">${gain} point${Math.abs(gain)>1?"s":""}</div><p class="mute" style="margin:0">${this.found.size} réponse${this.found.size>1?"s":""} sur 9${this.boost?` · joker ${JOKERS[this.boost][0]}`:""}</p>
+        ${this.trapped?`<p class="trapwarn">Tombé dans le piège : −${D9_TRAP} points</p>`:""}</div>
+      <section class="panel"><p class="label">Toutes les réponses</p><ul class="ans small">${this.q.a.map(([a,p],i)=>`<li class="${this.found.has(i)?"got":""}"><span>${esc(a)}</span><em>${p}</em></li>`).join("")}
+        ${this.q.trap?`<li class="trap ${this.trapped?"got":""}"><span>⚠ Piège : ${esc(this.q.trap.name)}${this.q.trap.why?`<small>${esc(this.q.trap.why)}</small>`:""}</span><em>−${D9_TRAP}</em></li>`:""}</ul></section>
       ${this.board()}
       <button class="btn" id="nx">${lastTeam&&lastRound?"Classement final":lastTeam?`Round ${this.round+1}`:`Au tour de ${esc(this.teams[this.t+1].name)}`}</button>`);
     $("#back").onclick=home;

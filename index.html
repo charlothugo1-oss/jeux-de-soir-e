@@ -188,6 +188,10 @@ input[type=password]{width:100%;min-height:52px;border-radius:14px;border:1px so
 .ans button,.ans.small li{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:left;cursor:pointer;border-radius:12px}
 .ans em{font-style:normal;font-family:Fredoka,sans-serif;font-size:20px;min-width:2ch;text-align:right}
 .ans button.on{background:var(--tc,#2ec4b6);color:#14102e}
+.ans li.trap button,.ans.small li.trap{color:var(--red)}.ans li.trap,.ans.small li.trap{border-top:2px dashed var(--red)}
+.ans li.trap button.on{background:var(--red);color:#fff}.ans.small li.trap.got{color:var(--red)}.ans.small li.trap.got span::before{content:none}
+.ans li.trap small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.trapwarn{margin:0;color:var(--red);font-weight:800}
 .ans.small li{min-height:40px;border-top-color:var(--line);color:var(--mute);font-weight:700}.ans.small li.got{color:var(--ink)}.ans.small li.got span::before{content:"✓ ";color:#2ec4b6}
 .live{margin:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:26px;color:var(--gold)}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:220px}
@@ -841,6 +845,7 @@ const Palmier = {
 <script src="games/devineneuf-data.js"></script>
 <script src="games/devineneuf-plus.js"></script>
 <script src="games/plus-fetes.js"></script>
+<script src="games/devineneuf-pieges.js"></script>
 <script src="games/qsj-interdits.js"></script>
 <script src="games/devineneuf.js"></script>
 <script src="games/mafia.js"></script>

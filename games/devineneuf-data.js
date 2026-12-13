@@ -61,7 +61,7 @@ const D9_THEMES = {
 "9 organes du corps humain|Cœur:1;Poumons:1;Cerveau:1;Foie:2;Reins:2;Estomac:2;Intestins:3;Pancréas:4;Rate:5",
 "9 scientifiques célèbres|Albert Einstein:1;Isaac Newton:1;Marie Curie:2;Galilée:2;Charles Darwin:3;Louis Pasteur:2;Nikola Tesla:3;Stephen Hawking:4;Copernic:5",
 "9 réseaux sociaux ou applications de messagerie|Instagram:1;TikTok:1;Snapchat:1;WhatsApp:1;Facebook:2;Telegram:3;Discord:3;Signal:4;BeReal:4",
-"9 dinosaures|Tyrannosaure:1;Vélociraptor:2;Tricératops:2;Diplodocus:2;Stégosaure:3;Brachiosaure:3;Ptérodactyle:2;Spinosaure:4;Ankylosaure:5",
+"9 dinosaures|Tyrannosaure:1;Vélociraptor:2;Tricératops:2;Diplodocus:2;Stégosaure:3;Brachiosaure:3;Iguanodon:4;Spinosaure:4;Ankylosaure:5",
 "9 inventions qui ont changé le monde|Roue:1;Électricité:1;Imprimerie:2;Téléphone:1;Internet:1;Ampoule:2;Vaccin:3;Machine à vapeur:4;Boussole:4"],
 "Divers":[
 "9 choses qu'on met dans une valise|Vêtements:1;Brosse à dents:1;Chargeur:1;Maillot de bain:2;Passeport:2;Crème solaire:2;Pyjama:3;Trousse de toilette:3;Adaptateur de prise:5",
