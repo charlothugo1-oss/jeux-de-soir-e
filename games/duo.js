@@ -82,6 +82,9 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .dz-vd button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);color:inherit;font:700 14px inherit;cursor:pointer;opacity:.55}
 .dz-vd button.on{opacity:1}.dz-vd button.y.on{background:#4dff9a33;border-color:#4dff9a;color:#4dff9a}.dz-vd button.n.on{background:#ff7a9c33;border-color:#ff7a9c;color:#ff7a9c}
 .dz-debat{text-align:center;margin:4px 0 0;font-weight:700}
+.dz-ans b{font-size:22px}
+.dz-same{text-align:center;margin:0;padding:8px 12px;border-radius:14px;font-weight:800}
+.dz-same.y{background:#4dff9a22;color:#4dff9a}.dz-same.n{background:#ffc53d22;color:#ffc53d}
 .dz-dice{display:flex;gap:8px;justify-content:center}
 .dz-dice button{width:min(17vw,72px);aspect-ratio:1;border-radius:16px;border:0;padding:0;background:none;cursor:pointer;position:relative;transition:transform .15s}
 .dz-dice svg{width:100%;height:100%;display:block}
@@ -527,9 +530,15 @@ const Connais = {
       const vdHTML=can[i]
         ? `<div class="dz-vd"><button class="y ${ok?"on":""}" data-vd="${i}" data-v="1">✓ Vrai</button><button class="n ${ok?"":"on"}" data-vd="${i}" data-v="0">✗ Faux</button></div>`
         : `<p style="margin:6px 0 0" class="${ok?"ok":"ko"}">${ok?"✓ Vrai, +1":"✗ Faux"}</p>${judge[i]?`<small class="who">${vd[i]===true||vd[i]===false?`validé par ${esc(judge[i])}`:`${esc(judge[i])} valide…`}</small>`:""}`;
-      return `<div><small>${esc(n)} a répondu</small><b>${esc(opts[mine[0]])}</b><small>et pensait que l'autre dirait « ${esc(opts[mine[1]])} »</small>${vdHTML}</div>`; };
-    return `<div class="dz-q">${esc(q)}</div><div class="dz-rev pop">${box(0,names[0],a0,a1)}${box(1,names[1],a1,a0)}</div>${same?`<p class="note">💞 Même réponse tous les deux !</p>`:""}
-      <p class="dz-debat">🗣️ Débattez ! Puis validez chaque devinette : vrai ou faux ?</p>`;
+      return `<div><small>${esc(n)} pensait que ${esc(names[1-i])} dirait</small><b>${esc(opts[mine[1]])}</b>${vdHTML}</div>`; };
+    const ans=(i,mine)=>`<div><small>${esc(names[i])}</small><b>${esc(opts[mine[0]])}</b></div>`;
+    return `<div class="dz-q">${esc(q)}</div>
+      <p class="label" style="margin:0;text-align:center">Vos réponses</p>
+      <div class="dz-rev dz-ans pop">${ans(0,a0)}${ans(1,a1)}</div>
+      <p class="dz-same ${same?"y":"n"}">${same?"💞 Même réponse tous les deux !":"↔️ Réponses différentes"}</p>
+      <p class="label" style="margin:0;text-align:center">Vos devinettes</p>
+      <div class="dz-rev pop">${box(0,names[0],a0,a1)}${box(1,names[1],a1,a0)}</div>
+      <p class="dz-debat">🗣️ Débriefez ! Puis validez chaque devinette : vrai ou faux ?</p>`;
   },
   bindVerdict(set){ app.querySelectorAll("[data-vd]").forEach(b=>b.onclick=()=>{ SFX.tap(); set(+b.dataset.vd, b.dataset.v==="1"); }); },
   pts(a0,a1,vd=[]){ let p0=0,p1=0,same=0; for(let i=0;i<Math.min(a0.length,a1.length);i++){ const v=vd[i]||[]; if(this.ok(a0[i],a1[i],v[0])) p0++; if(this.ok(a1[i],a0[i],v[1])) p1++; if(a0[i][0]===a1[i][0]) same++; } return [p0,p1,same]; },
