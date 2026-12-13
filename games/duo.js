@@ -77,6 +77,11 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .dz-rev b{display:block;font:700 19px Fredoka,sans-serif;margin:4px 0}
 .dz-rev small{color:var(--mute)}
 .dz-rev .ok{color:#4dff9a;font-weight:800}.dz-rev .ko{color:#ff7a9c;font-weight:800}
+.dz-rev .who{display:block;font-size:12px;margin-top:6px}
+.dz-vd{display:flex;gap:6px;margin-top:8px}
+.dz-vd button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);color:inherit;font:700 14px inherit;cursor:pointer;opacity:.55}
+.dz-vd button.on{opacity:1}.dz-vd button.y.on{background:#4dff9a33;border-color:#4dff9a;color:#4dff9a}.dz-vd button.n.on{background:#ff7a9c33;border-color:#ff7a9c;color:#ff7a9c}
+.dz-debat{text-align:center;margin:4px 0 0;font-weight:700}
 .dz-dice{display:flex;gap:8px;justify-content:center}
 .dz-dice button{width:min(17vw,72px);aspect-ratio:1;border-radius:16px;border:0;padding:0;background:none;cursor:pointer;position:relative;transition:transform .15s}
 .dz-dice svg{width:100%;height:100%;display:block}
@@ -488,16 +493,16 @@ const Connais = {
     const use=S.hard?shuffle(pool).slice(0,6).concat(shuffle(hot).slice(0,4)):shuffle(pool).slice(0,this.ROUNDS); return shuffle(use).slice(0,this.ROUNDS); },
   setup(){
     render(`${hdr("Tu me connais ?")}
-      ${dzPanel(`À chaque question, réponds <b>pour toi</b>, puis devine <b>ce que l'autre a répondu</b>. Un point à chaque bonne réponse. ${this.ROUNDS} questions, puis votre score de complicité.${S.hard?" Mode Hard : quelques questions de couple en plus.":""}`)}
+      ${dzPanel(`À chaque question, réponds <b>pour toi</b>, puis devine <b>ce que l'autre a répondu</b>. Quand vous avez répondu tous les deux, vos réponses s'affichent côte à côte : débattez, puis validez vous-mêmes chaque devinette (vrai ou faux). Un point à chaque devinette validée. ${this.ROUNDS} questions, puis votre score de complicité.${S.hard?" Mode Hard : quelques questions de couple en plus.":""}`)}
       <div class="dz-mode">
         <button class="btn sun" id="online">📱📱 En ligne, chacun son téléphone</button>
         <button class="btn alt" id="local">👥 À deux sur ce téléphone (on se le passe)</button>
       </div>
       <p class="note">Sur un seul téléphone, ne regarde pas l'écran quand c'est le tour de l'autre !</p>`);
     onBack(home);
-    $("#local").onclick=()=>{ this.names=duoNames(); this.qs=this.pickQs(); this.k=0; this.ans=[[],[]]; this.step=0; this.localDraw(); };
+    $("#local").onclick=()=>{ this.names=duoNames(); this.qs=this.pickQs(); this.k=0; this.ans=[[],[]]; this.vd=[]; this.step=0; this.localDraw(); };
     $("#online").onclick=()=>Duel.lobby({ key:"connais", title:"Tu me connais ?", back:()=>this.setup(),
-      init:host=>({ q:host?this.pickQs():null, a:[] }), fresh:(c,g)=>({ g, a:[], q:c.host?this.pickQs():null }), view:c=>this.online(c) });
+      init:host=>({ q:host?this.pickQs():null, a:[], j:[] }), fresh:(c,g)=>({ g, a:[], j:[], q:c.host?this.pickQs():null }), view:c=>this.online(c) });
   },
   /* Écran de réponse : d'abord pour soi, puis on devine l'autre */
   ask(qi, k, other, back, done){
@@ -513,27 +518,38 @@ const Connais = {
       const ch=$("#chg"); if(ch) ch.onclick=()=>{ self=-1; draw(); }; };
     draw();
   },
-  revealHTML(qi, names, a0, a1){
+  /* vd = [verdict sur la devinette du joueur 0, verdict sur celle du joueur 1] : true/false choisi par les joueurs, sinon la correction automatique.
+     can = [peut-on modifier le verdict 0, le verdict 1] ; judge = qui décide (texte affiché quand on ne peut pas modifier). */
+  ok(mine,theirs,v){ return v===true||v===false ? v : mine[1]===theirs[0]; },
+  revealHTML(qi, names, a0, a1, vd=[], can=[true,true], judge=[]){
     const [q,opts]=CONNAIS_ALL[qi], same=a0[0]===a1[0];
-    const box=(n,mine,theirs)=>`<div><small>${esc(n)} a répondu</small><b>${esc(opts[mine[0]])}</b><small>et pensait que l'autre dirait « ${esc(opts[mine[1]])} »</small><p style="margin:6px 0 0" class="${mine[1]===theirs[0]?"ok":"ko"}">${mine[1]===theirs[0]?"✓ Bien vu, +1":"✗ Raté"}</p></div>`;
-    return `<div class="dz-q">${esc(q)}</div><div class="dz-rev pop">${box(names[0],a0,a1)}${box(names[1],a1,a0)}</div>${same?`<p class="note">💞 Même réponse tous les deux !</p>`:""}`;
+    const box=(i,n,mine,theirs)=>{ const ok=this.ok(mine,theirs,vd[i]);
+      const vdHTML=can[i]
+        ? `<div class="dz-vd"><button class="y ${ok?"on":""}" data-vd="${i}" data-v="1">✓ Vrai</button><button class="n ${ok?"":"on"}" data-vd="${i}" data-v="0">✗ Faux</button></div>`
+        : `<p style="margin:6px 0 0" class="${ok?"ok":"ko"}">${ok?"✓ Vrai, +1":"✗ Faux"}</p>${judge[i]?`<small class="who">${vd[i]===true||vd[i]===false?`validé par ${esc(judge[i])}`:`${esc(judge[i])} valide…`}</small>`:""}`;
+      return `<div><small>${esc(n)} a répondu</small><b>${esc(opts[mine[0]])}</b><small>et pensait que l'autre dirait « ${esc(opts[mine[1]])} »</small>${vdHTML}</div>`; };
+    return `<div class="dz-q">${esc(q)}</div><div class="dz-rev pop">${box(0,names[0],a0,a1)}${box(1,names[1],a1,a0)}</div>${same?`<p class="note">💞 Même réponse tous les deux !</p>`:""}
+      <p class="dz-debat">🗣️ Débattez ! Puis validez chaque devinette : vrai ou faux ?</p>`;
   },
-  pts(a0,a1){ let p0=0,p1=0,same=0; for(let i=0;i<Math.min(a0.length,a1.length);i++){ if(a0[i][1]===a1[i][0]) p0++; if(a1[i][1]===a0[i][0]) p1++; if(a0[i][0]===a1[i][0]) same++; } return [p0,p1,same]; },
-  finalHTML(names,a0,a1){ const [p0,p1,same]=this.pts(a0,a1), pc=Math.round((p0+p1)*100/(2*this.ROUNDS));
+  bindVerdict(set){ app.querySelectorAll("[data-vd]").forEach(b=>b.onclick=()=>{ SFX.tap(); set(+b.dataset.vd, b.dataset.v==="1"); }); },
+  pts(a0,a1,vd=[]){ let p0=0,p1=0,same=0; for(let i=0;i<Math.min(a0.length,a1.length);i++){ const v=vd[i]||[]; if(this.ok(a0[i],a1[i],v[0])) p0++; if(this.ok(a1[i],a0[i],v[1])) p1++; if(a0[i][0]===a1[i][0]) same++; } return [p0,p1,same]; },
+  finalHTML(names,a0,a1,vd){ const [p0,p1,same]=this.pts(a0,a1,vd), pc=Math.round((p0+p1)*100/(2*this.ROUNDS));
     const verdict=pc>=85?"Âmes sœurs ! Vous vous connaissez par cœur.":pc>=65?"Très belle complicité !":pc>=45?"Pas mal… mais il reste des choses à découvrir.":"Vous avez encore plein de choses à apprendre l'un sur l'autre !";
     return `<div class="secret shown pop" style="min-height:0"><p class="mute" style="margin:0">Complicité</p><div class="big code">${pc}%</div><p style="margin:0">${verdict}</p></div>
       <section class="panel"><p style="margin:0">🔮 ${esc(names[0])} a deviné <b>${p0}/${this.ROUNDS}</b><br>🔮 ${esc(names[1])} a deviné <b>${p1}/${this.ROUNDS}</b><br>💞 Même réponse sur <b>${same}</b> question${same>1?"s":""}</p></section>`; },
   localDraw(){
     const back=()=>this.setup(), n=this.names;
-    if(this.k>=this.ROUNDS){ SFX.win(); render(`${hdr("Tu me connais ?")}${this.finalHTML(n,this.ans[0],this.ans[1])}<button class="btn" id="again">Rejouer</button><button class="btn alt" id="m">Menu</button>`); onBack(back);
-      $("#again").onclick=()=>{ this.qs=this.pickQs(); this.k=0; this.ans=[[],[]]; this.step=0; this.localDraw(); }; $("#m").onclick=home; return; }
+    if(this.k>=this.ROUNDS){ SFX.win(); render(`${hdr("Tu me connais ?")}${this.finalHTML(n,this.ans[0],this.ans[1],this.vd)}<button class="btn" id="again">Rejouer</button><button class="btn alt" id="m">Menu</button>`); onBack(back);
+      $("#again").onclick=()=>{ this.qs=this.pickQs(); this.k=0; this.ans=[[],[]]; this.vd=[]; this.step=0; this.localDraw(); }; $("#m").onclick=home; return; }
     const p=this.step;
     if(p===0||p===2){ const who=p/2; render(`${hdr("Tu me connais ?")}<div class="secret pop"><p class="mute" style="margin:0">Question ${this.k+1}/${this.ROUNDS}</p><div class="big">Passe le téléphone à ${esc(n[who])}</div><p class="mute" style="margin:0">${esc(n[1-who])}, ne regarde pas !</p></div><button class="btn" id="go">C'est ${esc(n[who])}, on y va</button>`); onBack(back);
       $("#go").onclick=()=>{ this.step++; this.localDraw(); }; return; }
     if(p===1||p===3){ const who=(p-1)/2; this.ask(this.qs[this.k],this.k,n[1-who],back,a=>{ this.ans[who][this.k]=a; this.step++; this.localDraw(); }); return; }
-    SFX.reveal();
-    const [p0,p1]=this.pts(this.ans[0],this.ans[1]);
-    render(`${hdr("Tu me connais ?")}${this.revealHTML(this.qs[this.k],n,this.ans[0][this.k],this.ans[1][this.k])}<p class="note">${esc(n[0])} ${p0} · ${p1} ${esc(n[1])}</p><button class="btn" id="nx">${this.k+1<this.ROUNDS?"Question suivante":"Voir le résultat"}</button>`); onBack(back);
+    if(p===4){ SFX.reveal(); this.step=5; }
+    const k=this.k, vd=this.vd[k]||(this.vd[k]=[null,null]);
+    const [p0,p1]=this.pts(this.ans[0],this.ans[1],this.vd);
+    render(`${hdr("Tu me connais ?")}${this.revealHTML(this.qs[k],n,this.ans[0][k],this.ans[1][k],vd)}<p class="note">${esc(n[0])} ${p0} · ${p1} ${esc(n[1])}</p><button class="btn" id="nx">${this.k+1<this.ROUNDS?"Question suivante":"Voir le résultat"}</button>`); onBack(back);
+    this.bindVerdict((i,v)=>{ vd[i]=v; this.localDraw(); });
     $("#nx").onclick=()=>{ this.k++; this.step=0; this.localDraw(); };
   },
   online(c){
@@ -545,17 +561,21 @@ const Connais = {
     if(!qs){ render(`${hdr("Tu me connais ?")}<div class="secret pop"><div class="big">Un instant…</div></div>`); onBack(c.quit); return; }
     const v=this.view;
     if(v>=this.ROUNDS){ if(!this.fin){ this.fin=1; SFX.win(); }
-      render(`${hdr("Tu me connais ?")}${this.finalHTML(names,me.a,opp.a)}<button class="btn sun" id="rv">Rejouer</button><button class="btn alt" id="q">Quitter</button>`); onBack(c.quit);
-      $("#rv").onclick=()=>{ this.fin=0; c.set({ g:me.g+1, a:[], q:c.host?this.pickQs():null }); }; $("#q").onclick=c.quit; return; }
+      render(`${hdr("Tu me connais ?")}${this.finalHTML(names,me.a,opp.a,this.onlineVd(me,opp))}<button class="btn sun" id="rv">Rejouer</button><button class="btn alt" id="q">Quitter</button>`); onBack(c.quit);
+      $("#rv").onclick=()=>{ this.fin=0; c.set({ g:me.g+1, a:[], j:[], q:c.host?this.pickQs():null }); }; $("#q").onclick=c.quit; return; }
     if(me.a.length<=v){ if(this.asking===me.g+":"+v) return; this.asking=me.g+":"+v;
       this.ask(qs[v],v,opp.n,c.quit,a=>{ this.asking=""; c.set({ a:[...me.a,a] }); }); return; }
     this.asking="";
     if(opp.a.length<=v){ render(`${hdr("Tu me connais ?")}<p class="note">Question ${v+1}/${this.ROUNDS}</p><div class="dz-q">${esc(CONNAIS_ALL[qs[v]][0])}</div><div class="secret pop" style="min-height:0"><p class="mute" style="margin:0">En attente de la réponse de ${esc(opp.n)}…</p></div>`); onBack(c.quit); return; }
     if(this.revealed!==me.g+":"+v){ this.revealed=me.g+":"+v; SFX.reveal(); }
-    const [p0,p1]=this.pts(me.a.slice(0,v+1),opp.a.slice(0,v+1));
-    render(`${hdr("Tu me connais ?")}<p class="note">Question ${v+1}/${this.ROUNDS}</p>${this.revealHTML(qs[v],names,me.a[v],opp.a[v])}<p class="note">Toi ${p0} · ${p1} ${esc(opp.n)}</p><button class="btn" id="nx">${v+1<this.ROUNDS?"Question suivante":"Voir le résultat"}</button>`); onBack(c.quit);
+    /* En ligne, c'est la personne devinée qui valide : tu valides la devinette de l'autre sur toi, l'autre valide la tienne. */
+    const vds=this.onlineVd(me,opp), [p0,p1]=this.pts(me.a.slice(0,v+1),opp.a.slice(0,v+1),vds);
+    render(`${hdr("Tu me connais ?")}<p class="note">Question ${v+1}/${this.ROUNDS}</p>${this.revealHTML(qs[v],names,me.a[v],opp.a[v],vds[v],[false,true],[opp.n,""])}
+      <p class="note">C'est toi qui valides si ${esc(opp.n)} t'a bien deviné, et ${esc(opp.n)} valide ta devinette.</p><p class="note">Toi ${p0} · ${p1} ${esc(opp.n)}</p><button class="btn" id="nx">${v+1<this.ROUNDS?"Question suivante":"Voir le résultat"}</button>`); onBack(c.quit);
+    this.bindVerdict((i,val)=>{ const j=[...(me.j||[])]; while(j.length<v) j.push(null); j[v]=val; c.set({ j }); });
     $("#nx").onclick=()=>{ this.view++; Duel.update(true); };
-  }
+  },
+  onlineVd(me,opp){ const n=Math.max(me.a.length,opp.a.length), out=[]; for(let i=0;i<n;i++) out.push([(opp.j||[])[i], (me.j||[])[i]]); return out; }
 };
 
 /* ---------- Yams ---------- */
