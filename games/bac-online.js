@@ -64,7 +64,7 @@ const BacOnline = {
   },
   refresh_lobby(st){ const e=$("#pl"); if(e) e.innerHTML=this.plist(st); },
   startRound(){
-    const L="ABCDEFGHIJLMNOPRSTV"[rnd(19)];
+    const A=PetitBac.cfg.hardL?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"ABCDEFGHIJLMNOPRSTV", L=A[rnd(A.length)];
     this.end=Date.now()+this.st.sec*1000; this.setState({ phase:"play", round:this.st.round+1, letter:L, left:this.st.sec });
     clearInterval(this.loop);
     this.loop=setInterval(()=>{ if(!this.rm||this.st.phase!=="play"){ clearInterval(this.loop); return; }

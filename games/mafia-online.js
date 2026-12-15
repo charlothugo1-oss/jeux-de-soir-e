@@ -33,7 +33,7 @@ const MafiaOnline = {
     try{ this.rm=await R.join("mafia-"+code.toLowerCase()); }catch(e){ return this.lobby("Impossible de rejoindre la partie. Vérifie ta connexion internet, puis réessaie."); }
     Object.assign(this, { code, name, host, key:"", P:null, pGen:-1, decrypting:null, sent:null, seenInv:0, peek:false, pending:new Set(), q:Promise.resolve() });
     this.me=this.rm.peers().find(p=>p.isMe).peer;
-    if(host){ const c=Mafia.cfg; this.st={ phase:"lobby", cfg:{ mafia:c.mafia, doc:c.doc, det:c.det }, seats:[], deal:0, night:0, gen:0, seq:0, enc:{}, done:[], voted:[], res:null, log:"" }; this.priv=null; }
+    if(host){ const c=Mafia.cfg; this.st={ phase:"lobby", cfg:{ mafia:c.mafia, doc:c.doc, det:c.det, timer:c.timer||0 }, seats:[], deal:0, night:0, gen:0, seq:0, enc:{}, done:[], voted:[], res:null, log:"" }; this.priv=null; }
     this.pres({ n:name, h:host, pk:pub, st:host?this.st:null, act:null, vote:null, rdy:0 });
     this.unsub=this.rm.onPeers(()=>this.update());
     this.update();
@@ -86,7 +86,7 @@ const MafiaOnline = {
     st.seats=shuffle(ps).map(p=>{ let n=p.presence.n.trim()||"Joueur"; if(seen[n]){ seen[n]++; n=n+" "+seen[n]; } else seen[n]=1; return { id:p.peer, n, alive:true }; });
     const n=st.seats.length, c=st.cfg, maxM=Math.max(1,Math.floor((n-1)/3)), m=Math.min(c.mafia,maxM), roles={};
     shuffle(st.seats.map((_,i)=>i)).forEach((i,k)=>roles[i]= k<m?"mafia": (c.doc&&k===m)?"doc": (c.det&&k===m+(c.doc?1:0))?"det":"vil");
-    this.priv={ roles, mv:{}, save:null, inv:{} };
+    this.priv={ roles, mv:{}, save:null, inv:{}, hist:[] };
     Object.assign(st, { phase:"roles", deal:st.deal+1, night:0, done:[], voted:[], res:null, win:null, reveal:null, log:"" });
     this.seal();
   },
@@ -109,10 +109,12 @@ const MafiaOnline = {
     const e=Object.entries(tally); let victim=null;
     if(e.length){ const max=Math.max(...e.map(x=>x[1])), tops=e.filter(x=>x[1]===max).map(x=>+x[0]); victim=tops[rnd(tops.length)]; }
     const saved=victim!=null&&victim===pv.save; if(victim!=null&&!saved) st.seats[victim].alive=false;
+    const nm=k=>st.seats[k]?st.seats[k].n:"?", dets=Object.values(pv.inv).flat().filter(x=>x.night===st.night);
+    (pv.hist=pv.hist||[]).push(`Nuit ${st.night} : la Mafia a visé ${victim!=null?nm(victim):"personne"}${pv.save!=null?` · le docteur a protégé ${nm(pv.save)}`:""}${dets.map(d=>` · le détective a enquêté sur ${d.n} (${d.bad?"mafia":"pas mafia"})`).join("")} → ${victim!=null&&!saved?`${nm(victim)} est mort·e`:"personne n'est mort"}.`);
     st.res={ kind:"dawn", who:victim!=null?st.seats[victim].n:null, saved, role:victim!=null&&!saved?pv.roles[victim]:null };
     st.phase="dawn"; st.win=this.winner(); this.seal();
   },
-  startDay(){ const st=this.st; st.phase="day"; st.voted=[]; this.dayVotes={}; this.publish(); },
+  startDay(){ const st=this.st; st.phase="day"; st.voted=[]; st.dayEnd=st.cfg&&st.cfg.timer?Date.now()+st.cfg.timer*60000:0; this.dayVotes={}; this.publish(); },
   afterVote(){ const st=this.st; if(st.phase!=="day") return; const al=this.alive(st);
     st.voted=al.filter(i=>this.dayVotes[i]!==undefined);
     if(st.voted.length===al.length) return this.closeVote(); this.publish(); },
@@ -121,12 +123,13 @@ const MafiaOnline = {
     const e=Object.entries(tally).map(([t,c])=>[+t,c]).sort((a,b)=>b[1]-a[1]);
     const top=e.length&&e[0][1], tops=e.filter(x=>x[1]===top), out=tops.length===1&&tops[0][0]!==-1?tops[0][0]:null;
     if(out!=null) st.seats[out].alive=false;
+    (this.priv.hist=this.priv.hist||[]).push(`Jour ${st.night} : ${out!=null?`le village a éliminé ${st.seats[out].n} (${ROLE[this.priv.roles[out]][0].toLowerCase()})`:"personne n'a été éliminé"}.`);
     st.res={ kind:"verdict", who:out!=null?st.seats[out].n:null, role:out!=null?this.priv.roles[out]:null, tie:tops.length>1,
       tally:e.map(([t,c])=>[t===-1?"Personne":st.seats[t].n,c]) };
     st.phase="verdict"; st.win=this.winner(); this.publish(); },
   winner(){ const st=this.st, a=this.alive(st), m=a.filter(i=>this.priv.roles[i]==="mafia").length; return m===0?"village": m>=a.length-m?"mafia":null; },
-  over(){ const st=this.st; st.phase="over"; st.reveal=st.seats.map((s,i)=>this.priv.roles[i]); st.enc={}; this.publish(); },
-  again(){ const st=this.st; Object.assign(st, { phase:"lobby", seats:[], enc:{}, done:[], voted:[], res:null, win:null, reveal:null, night:0 }); this.priv=null; this.P=null; this.publish(); },
+  over(){ const st=this.st; st.phase="over"; st.reveal=st.seats.map((s,i)=>this.priv.roles[i]); st.recap=this.priv.hist||[]; st.enc={}; this.publish(); },
+  again(){ const st=this.st; Object.assign(st, { phase:"lobby", seats:[], enc:{}, done:[], voted:[], res:null, win:null, reveal:null, recap:null, night:0 }); this.priv=null; this.P=null; this.publish(); },
 
   /* ----- Côté joueur ----- */
   async decrypt(st){
@@ -231,12 +234,13 @@ const MafiaOnline = {
   show_day(st){
     const i=this.myIdx(st), k="d"+st.night, al=this.alive(st), me=i>=0&&st.seats[i].alive, voted=new Set(st.voted||[]);
     const mine=this.myVote&&this.myVote.k===k?this.myVote.t:undefined;
-    render(`${hdr("Le vote")}<section class="panel"><p style="margin:0">Discutez, accusez, défendez-vous. Puis chacun vote sur son téléphone. La personne qui a le plus de voix est éliminée (égalité : personne).</p></section>
+    render(`${hdr("Le vote")}<section class="panel"><p style="margin:0">Discutez, accusez, défendez-vous. Puis chacun vote sur son téléphone. La personne qui a le plus de voix est éliminée (égalité : personne).</p>${st.dayEnd?`<div class="clock" style="margin-top:10px"><div class="timer" id="mt"></div></div>`:""}</section>
       ${me?`<p class="label">Ton vote${mine!==undefined?" (tu peux changer tant que tout le monde n'a pas voté)":""}</p><div class="picks">${al.filter(x=>x!==i).map(o=>`<button class="btn ${mine===o?"":"alt"}" data-o="${o}">${esc(st.seats[o].n)}</button>`).join("")}<button class="btn ${mine===-1?"":"alt"}" data-o="-1">Personne</button></div>`
         :`<p class="note">${i>=0?"Tu es éliminé·e : tu ne votes plus.":"Tu regardes la partie."}</p>`}
       <section class="panel"><p class="label">A voté (${voted.size}/${al.length})</p><div class="players">${al.map(x=>`<span class="pl" style="padding-right:14px;${voted.has(x)?"":"opacity:.45"}">${voted.has(x)?"✓ ":""}${esc(st.seats[x].n)}</span>`).join("")}</div></section>
       ${this.host?`<button class="btn sun" id="close">Clore le vote maintenant</button>`:""}${this.peekBtn(st)}`);
     this.wire(); this.wirePeek();
+    const mt=$("#mt"); if(mt){ const left=Math.ceil((st.dayEnd-Date.now())/1000); if(left>0) countdown(mt,left,()=>{ mt.textContent="Votez !"; }); else mt.textContent="Votez !"; }
     const c=$("#close"); if(c) c.onclick=()=>{ c.disabled=true; this.closeVote(); };
     app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ const t=+b.dataset.o; this.myVote={ k, t }; SFX.tap();
       if(this.host){ this.dayVotes[i]=t; this.afterVote(); } else { this.pres({ vote:{ k, t } }); this.key=""; this.update(); } });
@@ -252,6 +256,7 @@ const MafiaOnline = {
     const w=st.win, i=this.myIdx(st), rv=st.reveal||[], mineBad=i>=0&&rv[i]==="mafia", iWon=i>=0&&(w==="mafia")===mineBad;
     render(`${hdr("Fin de partie")}<div class="secret pop ${w==="mafia"?"imp":"shown"}"><div class="big">${w==="mafia"?"La Mafia gagne":"Le village gagne"}</div>${i>=0?`<p style="margin:0;font-weight:700">${iWon?"Bravo, ton camp a gagné !":"Ton camp a perdu."}</p>`:""}</div>
       <ul class="list">${st.seats.map((s,k)=>`<li class="${rv[k]==="mafia"?"imp":""}"><span>${s.alive?"":"✝ "}${esc(s.n)}${s.id===this.me?" (toi)":""}</span><span>${rv[k]?ROLE[rv[k]][0]:""}</span></li>`).join("")}</ul>
+      ${st.recap&&st.recap.length?`<section class="panel"><p class="label">Le récap de la partie</p><ul class="rules">${st.recap.map(l=>`<li><span>${esc(l)}</span></li>`).join("")}</ul></section>`:""}
       ${this.host?`<div class="row"><button class="btn alt" id="q">Quitter</button><button class="btn" id="again">Rejouer</button></div>`:`<p class="note">Le meneur peut relancer une partie.</p><button class="btn alt" id="q">Quitter</button>`}`);
     onBack(()=>this.quit()); $("#q").onclick=()=>this.quit();
     const a=$("#again"); if(a) a.onclick=()=>this.again();

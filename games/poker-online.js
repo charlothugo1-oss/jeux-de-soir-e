@@ -225,7 +225,7 @@ const PokerOnline = {
       <section class="panel"><p class="mute small" style="margin:0">${st.start} jetons chacun · blindes ${st.bb/2} / ${st.bb}</p>${this.host?`<div class="chips" style="margin-top:10px">${[10,20,50,100].map(b=>`<button class="chip ${st.bb===b?"on":""}" data-bb="${b}">${b/2} / ${b}</button>`).join("")}</div>`:""}</section>
       ${this.host?`<button class="btn" id="go" ${n<2?"disabled":""}>${n<2?"En attente d'au moins un autre joueur…":`Distribuer (${Math.min(n,10)} joueurs)`}</button>`:`<p class="note">En attente du lancement par le croupier…</p><button class="btn alt" id="q">Quitter la table</button>`}`);
     onBack(()=>this.quit()); const q=$("#q"); if(q) q.onclick=()=>this.quit();
-    if(this.host){ $("#go").onclick=()=>{ $("#go").disabled=true; this.startHand(); }; app.querySelectorAll("[data-bb]").forEach(b=>b.onclick=()=>{ this.st.bb=+b.dataset.bb; store.set("pk-cfg",{bb:this.st.bb}); SFX.tap(); this.publish(); }); }
+    if(this.host){ $("#go").onclick=()=>{ $("#go").disabled=true; this.startHand(); }; app.querySelectorAll("[data-bb]").forEach(b=>b.onclick=()=>{ this.st.bb=+b.dataset.bb; store.set("pk-cfg",Object.assign(Poker.cfg,{bb:this.st.bb})); SFX.tap(); this.publish(); }); }
   },
   /* ----- La table : ovale rouge, arche d'ampoules, gros pot, joueurs autour ----- */
   pot(st){ return st.seats.reduce((t,x)=>t+x.tot,0); },

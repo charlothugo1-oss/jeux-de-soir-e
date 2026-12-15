@@ -49,7 +49,7 @@ Object.entries(PACK_DATA.tuPreferes).forEach(([k,v])=>TP_CATS[k]=v);
 Object.entries(PACK_DATA.quiPourrait).forEach(([k,v])=>QP_CATS[k]=v);
 
 /* Écran d'un pack : les jeux qui l'ont, lancés directement avec ce thème */
-const PACK_GAMES = [["quiDeNousDeux","qdnd-cfg",()=>QuiDeNousDeux],["jeNaiJamais","jnj-cfg",()=>JeNaiJamais],["actionVerite","av-cfg",()=>ActionVerite],["tuPreferes","tp-cfg",()=>TuPreferes],["quiPourrait","qp-cfg",()=>QuiPourrait]];
+const PACK_GAMES = [["quiDeNousDeux","qdnd-cfg",()=>QuiDeNousDeux],["jeNaiJamais","jnj-cfg",()=>JeNaiJamais],["actionVerite","av-cfg",()=>ActionVerite],["tuPreferes","tp-cfg",()=>TuPreferes]];
 const Packs = {
   open(id){
     const pk=PACKS.find(p=>p.id===id), n=S.players.length;
