@@ -347,6 +347,8 @@ body.auto-on .app{padding-bottom:84px}
 .search input::-webkit-search-cancel-button{filter:invert(1)}
 #hub{display:flex;flex-direction:column;gap:12px}
 #hub[hidden],#results[hidden]{display:none}
+#plbox .pl{animation:none}#plbox .pl.new{animation:pop .3s var(--ease)}
+#packbox{display:flex;flex-direction:column;gap:12px}
 .famhead{font-size:13px;font-family:Nunito,sans-serif;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--mute);margin:10px 2px 0}
 .famrow{margin:10px 0 0}.famrow .famhead{margin:0 2px}
 /* Tuiles de catégories */
@@ -404,6 +406,11 @@ body.auto-on .app{padding-bottom:84px}
 .glist.fresh .grow,.app.enter .grow{animation:rise .35s var(--ease) both;animation-delay:calc(min(var(--i,0),12) * 25ms)}
 @media(max-width:360px){.grow .gm span:first-child:not(.lk){display:none}}
 @media(prefers-reduced-motion:reduce){.ctile,.grow{animation:none!important;transition:none}}
+/* Fluidité : pas de délai au toucher, pas de flou recalculé à chaque image derrière les panneaux */
+button,a,input,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg)}
+.panel,.secret:not(.shown):not(.imp),.list li:not(.imp),.dlg,.btn.alt{-webkit-backdrop-filter:none;backdrop-filter:none}
+.panel,.dlg{background:linear-gradient(160deg,rgba(40,36,110,.72),rgba(22,19,66,.72))}
 </style>
 </head>
 <body>
@@ -557,6 +564,24 @@ const CAT_SUBS = {
 const catLabel = k => { const c=CATS.find(x=>x[0]===k)||[k,k,"🎲"], i=CAT_INFO[k]||{}; return { k, l:i.label||c[1], e:i.e||c[2], d:i.d||"", fam:i.fam||"autre" }; };
 const catGames = k => GAMES.filter(g=>inCat(g,k));
 const foldQ = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const packsHTML = () => typeof PACKS!=="undefined"?`<div class="phead famrow"><h3 class="famhead">Packs à thème</h3><div class="seg" role="group" aria-label="Ambiance des questions"><button data-hard="0" aria-pressed="${!S.hard}">🧸 Soft</button><button data-hard="1" aria-pressed="${S.hard}">🌶️ +18</button></div></div>
+      <div class="prow2">${PACKS.map(pk=>`<button class="pack ${pk.hard&&!S.hard?"locked":""}" data-pack="${esc(pk.id)}" style="--c:${pk.c}"><span aria-hidden="true">${pk.e}</span>${esc(pk.id)}${pk.hard&&!S.hard?" 🔒":""}</button>`).join("")}</div>`:"";
+/* Bloc des joueurs : redessiné seul, sans recharger l'accueil ni faire remonter l'écran */
+const plHTML = () => (!S.players.length||S.editPl)?`<section class="panel ppl">
+      <div class="phead"><p class="label">Qui joue ? · ${S.players.length}/20</p>${S.players.length?`<button class="link" id="plok">Terminé</button>`:""}</div>
+      <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${S.players.length>=20?"disabled":""}>Ajouter</button></form>
+      <div class="players">${S.players.map((p,i)=>`<span class="pl${i===S.newPl?" new":""}"><i style="--a:${AVA[i%AVA.length]}" aria-hidden="true">${esc([...p][0].toUpperCase())}</i>${esc(p)}<button data-del="${i}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("") || `<span class="mute small">Facultatif, mais certains jeux en ont besoin. Les prénoms restent enregistrés.</span>`}</div>
+      ${S.players.length?`<button class="link" id="clear">Tout effacer</button>`:""}
+    </section>`:`<button class="plbar" id="pledit"><span class="av" aria-hidden="true">${S.players.slice(0,4).map((p,i)=>`<i style="--a:${AVA[i%AVA.length]}">${esc([...p][0].toUpperCase())}</i>`).join("")}</span><span><b>${S.players.length} joueur${S.players.length>1?"s":""}</b><small>${esc(S.players.slice(0,3).join(", "))}${S.players.length>3?` et ${S.players.length-3} autre${S.players.length>4?"s":""}`:""}</small></span><em>Modifier</em></button>`;
+function drawPlayers(focus){ const box=$("#plbox"); if(!box) return home(); box.innerHTML=plHTML(); S.newPl=-1; bindPlayers(); if(focus){ const i=$("#name"); if(i) i.focus({preventScroll:true}); } }
+function bindPlayers(){
+  const e=$("#pledit"); if(e) e.onclick=()=>{ S.editPl=true; drawPlayers(true); };
+  const k=$("#plok"); if(k) k.onclick=()=>{ S.editPl=false; drawPlayers(); };
+  const f=$("#addForm"); if(f) f.onsubmit = ev => { ev.preventDefault(); const v=$("#name").value.trim(); if(!v||S.players.length>=20) return;
+    let name=v, k=2; while(S.players.includes(name)) name=`${v} ${k++}`; S.players.push(name); S.newPl=S.players.length-1; S.editPl=true; savePlayers(); SFX.tap(); drawPlayers(true); };
+  const cl=$("#clear"); if(cl) cl.onclick=()=>{ if(cl.dataset.sure){ S.players=[]; savePlayers(); drawPlayers(); } else { cl.dataset.sure=1; cl.textContent="Appuie encore pour confirmer"; } };
+  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.players.splice(+b.dataset.del,1); savePlayers(); drawPlayers(); });
+}
 function home(fresh){
   const n = S.players.length, cat = S.cat==="tous" ? null : S.cat;
   const ROW = (g,i) => { const ok=n>=g.min, c=NEON[g.id]||g.color, pl=g.max<=1?"1 joueur":g.min>1?`${g.min} à ${g.max}`:`1 à ${g.max}`;
@@ -582,7 +607,7 @@ function home(fresh){
       <p class="catintro mute">${esc(c.d)}${c.d?" · ":""}${all.length} jeu${all.length>1?"x":""}${n?` · ${n} joueur${n>1?"s":""}`:""}</p>
       ${cat==="duo"?`<p class="catintro mute">Avec 📱 En ligne, chacun joue sur son propre téléphone.</p>`:""}
       ${body}`);
-    onBack(()=>{ S.cat="tous"; home(true); });
+    onBack(()=>{ S.cat="tous"; home(); try{ window.scrollTo(0,S.hubY||0); }catch(e){} });
     bindGames(); return;
   }
 
@@ -591,16 +616,10 @@ function home(fresh){
   const cats = CATS.filter(([k])=>k!=="tous").map(([k])=>catLabel(k)).filter(c=>catGames(c.k).length);
   const TILE = c => { const l=catGames(c.k), col=NEON[l[0].id]||l[0].color;
     return `<button class="ctile" data-cat="${c.k}" style="--c:${col}"><span class="ce" aria-hidden="true">${c.e}</span><b>${esc(c.l)}</b><span class="cn">${l.length} jeux</span></button>`; };
-  const editing = !n || S.editPl;
   render(`
     <header class="hero2"><span class="lg">${LOGO}</span><div><h1>Jeux de <span class="g">soirée</span></h1><p>${GAMES.length} jeux · de 1 à 20 joueurs</p></div><button class="snd" id="sbtn" aria-label="Rechercher un jeu">🔍</button>${muteBtn()}</header>
     <label class="search" id="sbox" hidden><span aria-hidden="true">🔍</span><input type="search" id="q" placeholder="Nom du jeu" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un jeu"></label>
-    ${editing?`<section class="panel ppl">
-      <div class="phead"><p class="label">Qui joue ? · ${n}/20</p>${n?`<button class="link" id="plok">Terminé</button>`:""}</div>
-      <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${n>=20?"disabled":""}>Ajouter</button></form>
-      <div class="players">${S.players.map((p,i)=>`<span class="pl"><i style="--a:${AVA[i%AVA.length]}" aria-hidden="true">${esc([...p][0].toUpperCase())}</i>${esc(p)}<button data-del="${i}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("") || `<span class="mute small">Facultatif, mais certains jeux en ont besoin. Les prénoms restent enregistrés.</span>`}</div>
-      ${n?`<button class="link" id="clear">Tout effacer</button>`:""}
-    </section>`:`<button class="plbar" id="pledit"><span class="av" aria-hidden="true">${S.players.slice(0,4).map((p,i)=>`<i style="--a:${AVA[i%AVA.length]}">${esc([...p][0].toUpperCase())}</i>`).join("")}</span><span><b>${n} joueur${n>1?"s":""}</b><small>${esc(S.players.slice(0,3).join(", "))}${n>3?` et ${n-3} autre${n>4?"s":""}`:""}</small></span><em>Modifier</em></button>`}
+    <div id="plbox">${plHTML()}</div>
     <div id="results" hidden></div>
     <div id="hub">
     ${FAMS.map(([f,t])=>{ const l=cats.filter(c=>c.fam===f); return l.length?`<h3 class="famhead">${t}</h3><section class="ctiles${fresh?" fresh":""}">${l.map(TILE).join("")}</section>`:""; }).join("")}
@@ -610,25 +629,20 @@ function home(fresh){
       ${typeof Auto!=="undefined"?`<button class="qb" id="auto"><span aria-hidden="true">🎰</span>Soirée auto</button>`:""}
       ${typeof Score!=="undefined"?`<button class="qb" data-score-open><span aria-hidden="true">🏆</span>Classement</button>`:""}
     </div>
-    ${typeof PACKS!=="undefined"?`<div class="phead famrow"><h3 class="famhead">Packs à thème</h3><div class="seg" role="group" aria-label="Ambiance des questions"><button data-hard="0" aria-pressed="${!S.hard}">🧸 Soft</button><button data-hard="1" aria-pressed="${S.hard}">🌶️ +18</button></div></div>
-      <div class="prow2">${PACKS.map(pk=>`<button class="pack ${pk.hard&&!S.hard?"locked":""}" data-pack="${esc(pk.id)}" style="--c:${pk.c}"><span aria-hidden="true">${pk.e}</span>${esc(pk.id)}${pk.hard&&!S.hard?" 🔒":""}</button>`).join("")}</div>`:""}
+    <div id="packbox">${packsHTML()}</div>
     <p class="note foot">Une idée de jeu ? Demande-la, elle sera ajoutée ici.</p>
     <p class="note"><button class="tip" id="tip"><span aria-hidden="true">🍹</span> Le jeu te plaît ? Offre un verre au créateur</button></p>
     </div>
     <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt">Merci ! 🍹</h3><p style="margin:0">Si tu veux remercier le créateur de ce jeu, voici son IBAN :</p><p class="iban" id="iban">FR76 4061 8802 6400 0402 7735 363</p><button class="btn sun" id="cp">Copier l'IBAN</button><button class="btn alt" id="cl">Fermer</button></div></div>`);
   { const r=$("#rand"); if(r) r.onclick=()=>{ SFX.tap(); pool[rnd(pool.length)].start(); }; }
-  { const e=$("#pledit"); if(e) e.onclick=()=>{ S.editPl=true; home(); const i=$("#name"); i&&i.focus(); }; }
-  { const k=$("#plok"); if(k) k.onclick=()=>{ S.editPl=false; home(); }; }
   { const sb=$("#sbtn"), box=$("#sbox"); sb.onclick=()=>{ box.hidden=!box.hidden; if(!box.hidden) $("#q").focus(); else { $("#q").value=""; $("#q").oninput(); } }; }
   { const ov=$("#ov"), cp=$("#cp"), close=()=>{ ov.hidden=true; };
     $("#tip").onclick=()=>{ ov.hidden=false; cp.textContent="Copier l'IBAN"; cp.focus(); };
     $("#cl").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
     cp.onclick=()=>{ const v="FR7640618802640004027735363", ok=()=>{ cp.textContent="IBAN copié ✓"; }, fail=()=>{ const r=document.createRange(); r.selectNodeContents($("#iban")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); cp.textContent="Sélectionné : fais Copier"; };
       try{ navigator.clipboard.writeText(v).then(ok,fail); }catch(e){ fail(); } }; }
-  if($("#addForm")) $("#addForm").onsubmit = e => { e.preventDefault(); const v=$("#name").value.trim(); if(!v||S.players.length>=20) return;
-    let name=v, k=2; while(S.players.includes(name)) name=`${v} ${k++}`; S.players.push(name); S.editPl=true; savePlayers(); home(); $("#name").focus(); };
-  const cl=$("#clear"); if(cl) cl.onclick=()=>{ if(cl.dataset.sure){ S.players=[]; savePlayers(); home(); } else { cl.dataset.sure=1; cl.textContent="Appuie encore pour confirmer"; } };
-  app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.cat; SFX.tap(); home(true); });
+  bindPlayers();
+  app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.hubY=window.scrollY||0; S.cat=b.dataset.cat; SFX.tap(); home(true); });
   { const q=$("#q"), res=$("#results"), hub=$("#hub");
     q.oninput=()=>{ const t=foldQ(q.value.trim());
       if(!t){ res.hidden=true; hub.hidden=false; return; }
@@ -637,9 +651,8 @@ function home(fresh){
       res.innerHTML=hit.length?`<p class="catintro mute">${hit.length} résultat${hit.length>1?"s":""}</p>${LIST(sortOk(hit))}`:`<p class="catintro mute">Aucun jeu ne correspond à « ${esc(q.value.trim())} ».</p>`;
       bindGames(); }; }
   { const a=$("#auto"); if(a) a.onclick=()=>Auto.setup(); }
-  app.querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>{ setHard(b.dataset.hard==="1"); SFX.tap(); home(); });
-  app.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>Packs.open(b.dataset.pack));
-  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.players.splice(+b.dataset.del,1); savePlayers(); home(); });
+  const bindPacks=()=>{ app.querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>{ setHard(b.dataset.hard==="1"); SFX.tap(); const pb=$("#packbox"), x=pb.querySelector(".prow2").scrollLeft; pb.innerHTML=packsHTML(); pb.querySelector(".prow2").scrollLeft=x; bindPacks(); });
+    app.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>Packs.open(b.dataset.pack)); }; bindPacks();
   bindGames();
 }
 function bindGames(){
