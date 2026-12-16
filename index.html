@@ -333,6 +333,79 @@ body.auto-on .app{padding-bottom:84px}
 .pack.locked{opacity:.55}
 .pack:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){.app.enter .game,.games.fresh .game,body::before,.feat::after,.feat .ico,.app.enter,.pl,.ov,.ov .dlg{animation:none}}
+/* ---------- Accueil rangé par catégories ---------- */
+.hero2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 0 2px}
+.hero2 .lg svg{width:48px;height:48px;display:block;filter:drop-shadow(0 0 10px rgba(61,214,255,.35))}
+.hero2 h1{font-size:clamp(28px,8vw,36px);line-height:1;letter-spacing:-.5px}
+.hero2 h1 .g{background:linear-gradient(95deg,var(--cyan) 0%,#b9a4ff 50%,var(--red) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero2 p{margin:4px 0 0;color:var(--mute);font-size:13.5px;font-weight:700}
+.ppl{padding:14px}
+.ppl .players{margin-top:10px}
+.search{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--edge);transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(61,214,255,.15)}
+.search input{flex:1;min-height:48px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button{filter:invert(1)}
+#hub{display:flex;flex-direction:column;gap:12px}
+#hub[hidden],#results[hidden]{display:none}
+.famhead{font-size:13px;font-family:Nunito,sans-serif;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--mute);margin:10px 2px 0}
+.famrow{margin:10px 0 0}.famrow .famhead{margin:0 2px}
+/* Tuiles de catégories */
+.ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ctile{--c:#ffc53d;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:12px 12px 13px;border-radius:18px;cursor:pointer;color:var(--ink);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,rgba(255,255,255,.06)),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--c) 30%,rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.22);transition:transform .15s var(--ease),border-color .2s}
+.ctile:active{transform:scale(.97)}
+.ctile:last-child:nth-child(odd){grid-column:1/-1}
+@media(hover:hover){.ctile:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent)}}
+.ctile .ce{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 22%,rgba(0,0,0,.25))}
+.ctile .ct{display:grid;gap:3px}
+.ctile .ct b{font-family:Fredoka,sans-serif;font-weight:600;font-size:16.5px;line-height:1.15}
+.ctile .ct small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.ctile .cn{position:absolute;top:12px;right:12px;font-size:12px;font-weight:800;color:var(--c);background:rgba(0,0,0,.3);border-radius:999px;padding:2px 9px}
+.ctile .cn::after{content:" jeux"}
+.ctiles.fresh .ctile,.app.enter .ctile{animation:rise .4s var(--ease) both}
+.ctile:focus-visible,.grow:focus-visible,.feat2 .ic:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* Jeu à la une, compact */
+.feat2{--c:#ff3d7f;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i t s" "b b b";gap:10px 12px;align-items:center;padding:14px;border-radius:20px;background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),linear-gradient(155deg,#2b2580,#17134d);border:1px solid color-mix(in srgb,var(--c) 40%,rgba(255,255,255,.1));box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.feat2 .gi{grid-area:i;width:54px;height:54px;font-size:30px}
+.feat2 .ft{grid-area:t;display:grid;gap:1px}
+.feat2 .ft small{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--c)}
+.feat2 .ft b{font-family:Fredoka,sans-serif;font-weight:700;font-size:21px;line-height:1.1}
+.feat2 .ft span{font-size:12.5px;color:var(--mute);font-weight:700}
+.feat2 .ic{grid-area:s;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);font-size:20px;cursor:pointer}
+.feat2 .btn{grid-area:b;min-height:48px;font-size:17px}
+@media(min-width:440px){.feat2{grid-template-areas:"i t s b"}.feat2 .btn{width:auto;padding:0 26px}}
+/* Raccourcis : Soirée auto et classement côte à côte */
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick:empty{display:none}
+.quick .autobtn{margin:0;padding:10px 12px;gap:8px;min-height:64px;border-radius:16px;grid-template-columns:auto minmax(0,1fr)}
+.quick .autobtn>span:first-child{font-size:22px}
+.quick .autobtn b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick .autobtn small{font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.quick .autobtn>i{display:none}
+/* Packs : une seule ligne qui défile */
+.prow2{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+.prow2::-webkit-scrollbar{display:none}
+.prow2 .pack{flex:none;width:auto;min-width:84px;aspect-ratio:auto;padding:10px 12px}
+.foot{margin:6px 0 0;color:var(--mute);font-size:13.5px;text-align:center}
+/* Page d'une catégorie : liste de jeux */
+.catintro{margin:-6px 0 0;font-size:14px}
+.subhead{font-size:13px;font-family:Nunito,sans-serif;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);margin:8px 2px -4px}
+.glist{display:grid;gap:8px}
+
+.grow{--c:#ffc53d;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:16px;cursor:pointer;color:var(--ink);background:linear-gradient(160deg,var(--glass2),var(--glass));border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:transform .15s var(--ease),border-color .2s}
+.grow:active{transform:scale(.98)}
+@media(hover:hover){.grow:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent)}}
+.gi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;line-height:1;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,transparent),color-mix(in srgb,var(--c) 12%,rgba(0,0,0,.3)));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--c) 25%,transparent)}
+.grow .gt{display:grid;gap:2px}
+.grow .gt b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;line-height:1.15}
+.grow .gt small{color:var(--mute);font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grow .gm{display:grid;gap:4px;justify-items:end}
+.grow .gm span{font-size:11px;font-weight:800;white-space:nowrap;color:var(--mute);background:rgba(0,0,0,.28);border:1px solid var(--edge);border-radius:999px;padding:2px 8px}
+.grow .gm .on{color:var(--cyan)}
+.grow .gm .lk{color:#ffb35c}
+.grow.locked .gi{filter:saturate(.4);opacity:.7}
+.glist.fresh .grow,.app.enter .grow{animation:rise .35s var(--ease) both;animation-delay:calc(min(var(--i,0),12) * 25ms)}
+@media(max-width:360px){.grow .gm span:first-child:not(.lk){display:none}}
+@media(prefers-reduced-motion:reduce){.ctile,.grow{animation:none!important;transition:none}}
 </style>
 </head>
 <body>
@@ -374,7 +447,8 @@ const store = {
   get(k,d){ try{ const v=localStorage.getItem("jds-"+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem("jds-"+k, JSON.stringify(v)); }catch(e){} }
 };
-const S = { players: store.get("players", []), cat: store.get("cat","tous") };
+const S = { players: store.get("players", []), cat: "tous" };
+store.set("cat","tous"); /* l'appli s'ouvre toujours sur l'accueil */
 const CATS = [["tous","Tous","🎲"],["ambiance","Ambiance","🎉"],["boire","À boire","🍻"],["devinettes","Devinettes et quiz","🧠"],["bluff","Rôles cachés","🕵️"],["casino","Casino","🎰"],["duo","À deux","💞"],["petit","En solo","👤"]];
 /* « À deux » : les jeux faits pour deux (cat "duo") et les autres jeux qui marchent très bien à deux (DUO_OK, games/duo.js). */
 const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=1&&!g.online : k==="duo" ? g.cat==="duo" || (typeof DUO_OK!=="undefined" && DUO_OK.has(g.id)) : g.cat===k || (g.also||[]).includes(k));
@@ -462,62 +536,114 @@ const NEON = { imposteur:"#ff3d7f", quiDeNousDeux:"#ffc53d", jeNaiJamais:"#ff9f1
 /* ---------- Accueil ---------- */
 const LOGO = `<svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M42 78 A62 62 0 0 1 150 52" stroke="#3dd6ff"/><path d="M140 34 L156 54 L132 62" stroke="#3dd6ff"/><path d="M158 122 A62 62 0 0 1 50 148" stroke="#ff3d7f"/><path d="M60 166 L44 146 L68 138" stroke="#ff3d7f"/></g><g transform="rotate(-12 100 100)"><rect x="72" y="52" width="56" height="96" rx="12" fill="#1a1640" stroke="#ffc53d" stroke-width="7"/><rect x="80" y="64" width="40" height="66" rx="5" fill="#2a1670"/><text x="100" y="110" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="38" fill="#ffc53d">?</text></g></svg>`;
 const AVA = ["#ff3d7f","#3dd6ff","#ffb31f","#b57bff","#4dff9a","#ff8a3d","#ff7ae0","#5cc8ff"];
+/* Rangement de l'accueil : les catégories sont regroupées en trois familles, chacune avec une phrase.
+   Une catégorie ajoutée ailleurs (CATS.push) sans entrée ici apparaît dans « Autres ». */
+const CAT_INFO = {
+  ambiance:  { fam:"groupe", d:"Questions, défis et confidences" },
+  boire:     { fam:"groupe", d:"Les classiques de l'apéro" },
+  devinettes:{ fam:"groupe", d:"Faire deviner, mimer, dessiner" },
+  bluff:     { fam:"groupe", d:"Imposteurs, mafieux et menteurs" },
+  youtube:   { fam:"groupe", d:"Les concepts des vidéos, à vous de jouer" },
+  solo:      { fam:"jeux", label:"Cartes et plateau", e:"♟️", d:"Contre l'IA, à deux ou en ligne" },
+  casino:    { fam:"jeux", d:"Jetons pour de faux, frissons pour de vrai" },
+  duo:       { fam:"petit", d:"Les meilleurs jeux pour jouer à deux" },
+  petit:     { fam:"petit", label:"Jouable seul", d:"Tous les jeux qui marchent à un joueur" }
+};
+const FAMS = [["groupe","En groupe"],["jeux","Cartes, plateau et casino"],["petit","À deux ou seul"],["autre","Autres"]];
+/* Sous-parties d'une catégorie : [titre, liste d'ids]. Les jeux non listés vont dans « Autres jeux ». */
+const CAT_SUBS = {
+  solo: [["Jeux de cartes",["dcarte","huit","belote","tarot","president","rami","bataille"]],
+         ["Jeux de plateau",["echecs","dames","reversi","magnat","manoir","petitsChevaux","chevaux","quatre","morpion","navale","awale","pipo","cinq"]],
+         ["Casse-tête",["demineur","sudoku"]]]
+};
+const catLabel = k => { const c=CATS.find(x=>x[0]===k)||[k,k,"🎲"], i=CAT_INFO[k]||{}; return { k, l:i.label||c[1], e:i.e||c[2], d:i.d||"", fam:i.fam||"autre" }; };
+const catGames = k => GAMES.filter(g=>inCat(g,k));
+const foldQ = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 function home(fresh){
-  const n = S.players.length;
+  const n = S.players.length, cat = S.cat==="tous" ? null : S.cat;
+  const ROW = (g,i) => { const ok=n>=g.min, c=NEON[g.id]||g.color, pl=g.max<=1?"1 joueur":g.min>1?`${g.min} à ${g.max}`:`1 à ${g.max}`;
+    return `<button class="grow ${ok?"":"locked"}" data-game="${g.id}" style="--c:${c};--i:${i}" aria-label="${esc(g.name)}${ok?"":`, il faut ${g.min} joueur${g.min>1?"s":""}`}">
+      <span class="gi" aria-hidden="true">${ICONS[g.id]||"🎲"}</span>
+      <span class="gt"><b>${esc(g.name)}</b><small>${esc(g.desc||"")}</small></span>
+      <span class="gm">${ok?`<span>👥 ${pl}</span>`:`<span class="lk">🔒 ${g.min} joueur${g.min>1?"s":""}</span>`}${g.net||g.online?`<span class="on">📱 En ligne</span>`:""}</span></button>`; };
+  const LIST = list => `<section class="glist${fresh?" fresh":""}">${list.map(ROW).join("")}</section>`;
+  const sortOk = list => list.slice().sort((a,b)=>(n<a.min)-(n<b.min));
+
+  /* ----- Page d'une catégorie ----- */
+  if(cat){
+    const c=catLabel(cat); let all=catGames(cat), body="";
+    if(cat==="duo"){ const two=all.filter(g=>g.cat==="duo"), also=all.filter(g=>g.cat!=="duo");
+      body=`<h3 class="subhead">Faits pour jouer à deux</h3>${LIST(sortOk(two))}${also.length?`<h3 class="subhead">Marchent aussi très bien à deux</h3>${LIST(sortOk(also))}`:""}`; }
+    else if(cat==="petit"){ body=CATS.filter(([k])=>k!=="tous"&&k!=="petit").map(([k])=>{ const l=all.filter(g=>g.cat===k), c=catLabel(k); return l.length?`<h3 class="subhead">${c.e} ${esc(c.l)}</h3>${LIST(l)}`:""; }).join(""); }
+    else if(CAT_SUBS[cat]){ const seen=new Set();
+      body=CAT_SUBS[cat].map(([t,ids])=>{ const l=all.filter(g=>ids.includes(g.id)); l.forEach(g=>seen.add(g.id)); return l.length?`<h3 class="subhead">${t}</h3>${LIST(sortOk(l))}`:""; }).join("");
+      const rest=all.filter(g=>!seen.has(g.id)); if(rest.length) body+=`${body?`<h3 class="subhead">Autres jeux</h3>`:""}${LIST(sortOk(rest))}`; }
+    else body=LIST(sortOk(all));
+    render(`<div class="top"><button class="back" id="back" aria-label="Retour aux catégories">‹</button><h2><span aria-hidden="true">${c.e}</span> ${esc(c.l)}</h2>${muteBtn()}</div>
+      <p class="catintro mute">${esc(c.d)}${c.d?" · ":""}${all.length} jeu${all.length>1?"x":""}${n?` · ${n} joueur${n>1?"s":""}`:""}</p>
+      ${cat==="duo"?`<p class="catintro mute">Avec 📱 En ligne, chacun joue sur son propre téléphone.</p>`:""}
+      ${body}`);
+    onBack(()=>{ S.cat="tous"; home(true); });
+    bindGames(); return;
+  }
+
+  /* ----- Accueil ----- */
   const pool = GAMES.filter(g=>n>=g.min).length ? GAMES.filter(g=>n>=g.min) : GAMES;
   if(!S.feat || !pool.some(g=>g.id===S.feat)) S.feat = pool[Math.floor(Date.now()/864e5) % pool.length].id;
   const feat = GAMES.find(g=>g.id===S.feat);
-  const CARD = g=>{ const ok = n>=g.min, [t1,t2]=TITLES[g.id]||["",g.name]; return `<button class="game ${ok?"":"locked"}" data-game="${g.id}" style="--c:${NEON[g.id]||g.color};--i:${CARD.i=(CARD.i||0)+1}" aria-label="${esc(g.name)}">${ok?"":`<span class="need">🔒 ${g.min} joueur${g.min>1?"s":""}</span>`}${S.cat==="duo"&&g.net?`<span class="tag2">📱📱 en ligne</span>`:""}<span class="ico" aria-hidden="true">${ICONS[g.id]||"🎲"}</span><span class="t1">${t1}</span><span class="t2">${t2}</span></button>`; };
+  const cats = CATS.filter(([k])=>k!=="tous").map(([k])=>catLabel(k)).filter(c=>catGames(c.k).length);
+  const TILE = c => { const l=catGames(c.k), col=NEON[l[0].id]||l[0].color;
+    return `<button class="ctile" data-cat="${c.k}" style="--c:${col}"><span class="ce" aria-hidden="true">${c.e}</span><span class="ct"><b>${esc(c.l)}</b><small>${esc(c.d)}</small></span><span class="cn">${l.length}</span></button>`; };
   render(`
-    <header class="hero"><div class="brand">${LOGO}<span>${GAMES.length} jeux · 1 à 20 joueurs</span>${muteBtn()}</div><h1>Jeux de <span class="g">soirée</span></h1><p class="mute">Un seul téléphone qu'on se passe. Choisis un jeu, la soirée démarre.</p></header>
-    ${feat?`<section class="feat" style="--c:${NEON[feat.id]||feat.color}" aria-label="Jeu à la une">
-      <div class="kick"><span>★ À la une ce soir</span><button id="shuffle" aria-label="Proposer un autre jeu">🎲 Un autre</button></div>
-      <div class="body"><h2>${(TITLES[feat.id]||[""])[0]?`<small>${(TITLES[feat.id])[0]}</small>`:""}<span>${(TITLES[feat.id]||["",feat.name])[1]}</span></h2><div class="ico" aria-hidden="true">${ICONS[feat.id]||"🎲"}</div></div>
-      <p>${esc(feat.desc||"")}</p>
-      <div class="meta"><span>👥 ${Math.max(1,feat.min)}${feat.max>feat.min?` à ${feat.max}`:""} joueurs</span><span>${(CATS.find(c=>c[0]===feat.cat)||["","","🎲"])[2]} ${(CATS.find(c=>c[0]===feat.cat)||["","Jeu"])[1]}</span></div>
-      <button class="btn" data-game="${feat.id}">${n>=feat.min?"Jouer":`Ajoute ${feat.min-n} joueur${feat.min-n>1?"s":""} pour jouer`}</button>
-    </section>`:""}
-    ${typeof Auto!=="undefined"?Auto.homeBtn():""}
-    ${typeof Score!=="undefined"?Score.homeBtn():""}
-    ${typeof DUO_OK!=="undefined"?`<button class="autobtn" id="duoBtn" style="border-color:rgba(255,122,224,.4);background:linear-gradient(120deg,rgba(255,122,224,.16),rgba(255,61,127,.14))"><span aria-hidden="true">💞</span><span><b>Mode à deux</b><small>Les meilleurs jeux pour jouer à deux</small></span><i aria-hidden="true" style="color:#ff7ae0">›</i></button>`:""}
-    ${typeof YtBoites!=="undefined"?`<button class="autobtn" id="ytBtn" style="border-color:rgba(255,61,61,.45);background:linear-gradient(120deg,rgba(255,61,61,.18),rgba(255,197,61,.12))"><span aria-hidden="true">▶️</span><span><b>Concepts YouTube</b><small>Boîtes mystère, L'Intrus, Trouve la règle, Cent pour cent, Vrai ou fake</small></span><i aria-hidden="true" style="color:#ff5c5c">›</i></button>`:""}
-    <section class="panel">
+    <header class="hero2"><span class="lg">${LOGO}</span><div><h1>Jeux de <span class="g">soirée</span></h1><p>${GAMES.length} jeux · de 1 à 20 joueurs · un seul téléphone</p></div>${muteBtn()}</header>
+    <section class="panel ppl">
       <div class="phead"><p class="label">Joueurs · ${n}/20</p>${n?`<button class="link" id="clear">Tout effacer</button>`:""}</div>
       <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${n>=20?"disabled":""}>Ajouter</button></form>
-      <div class="players">${S.players.map((p,i)=>`<span class="pl"><i style="--a:${AVA[i%AVA.length]}" aria-hidden="true">${esc([...p][0].toUpperCase())}</i>${esc(p)}<button data-del="${i}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("") || `<span class="mute small">Ajoutez les prénoms un par un, ils restent enregistrés pour la prochaine fois.</span>`}</div>
+      <div class="players">${S.players.map((p,i)=>`<span class="pl"><i style="--a:${AVA[i%AVA.length]}" aria-hidden="true">${esc([...p][0].toUpperCase())}</i>${esc(p)}<button data-del="${i}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("") || `<span class="mute small">Les prénoms restent enregistrés pour la prochaine fois.</span>`}</div>
     </section>
-    ${typeof PACKS!=="undefined"?`<section class="packs" aria-label="Packs à thème">
-      <div class="phead"><p class="label">Packs à thème</p><div class="seg" role="group" aria-label="Ambiance des questions"><button data-hard="0" aria-pressed="${!S.hard}">🧸 Soft</button><button data-hard="1" aria-pressed="${S.hard}">🌶️ Hard +18</button></div></div>
-      <div class="prow">${PACKS.map(pk=>`<button class="pack ${pk.hard&&!S.hard?"locked":""}" data-pack="${esc(pk.id)}" style="--c:${pk.c}"><span aria-hidden="true">${pk.e}</span>${esc(pk.id)}${pk.hard&&!S.hard?" 🔒":""}</button>`).join("")}</div>
+    <label class="search"><span aria-hidden="true">🔍</span><input type="search" id="q" placeholder="Rechercher un jeu" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un jeu"></label>
+    <div id="results" hidden></div>
+    <div id="hub">
+    ${feat?`<section class="feat2" style="--c:${NEON[feat.id]||feat.color}" aria-label="Jeu à la une">
+      <span class="gi" aria-hidden="true">${ICONS[feat.id]||"🎲"}</span>
+      <div class="ft"><small>★ À la une ce soir</small><b>${esc(feat.name)}</b><span>👥 ${Math.max(1,feat.min)}${feat.max>feat.min?` à ${feat.max}`:""} · ${esc(catLabel(feat.cat).l)}</span></div>
+      <button class="ic" id="shuffle" aria-label="Proposer un autre jeu">🎲</button>
+      <button class="btn" data-game="${feat.id}">${n>=feat.min?"Jouer":`🔒 ${feat.min}`}</button>
     </section>`:""}
-    <nav class="catbar" aria-label="Catégories de jeux">${CATS.map(([k,l,e])=>`<button class="chip ${S.cat===k?"on":""}" data-cat="${k}" aria-pressed="${S.cat===k}"><span aria-hidden="true">${e}</span> ${l} <span class="cnt">${GAMES.filter(g=>inCat(g,k)).length}</span></button>`).join("")}</nav>
-    ${S.cat==="duo"?`<section class="panel"><p style="margin:0">💞 <b>Mode à deux.</b> D'abord les jeux faits pour deux, puis ceux de l'appli qui marchent très bien à deux. Avec 📱📱, chacun joue sur son propre téléphone.</p></section>`:""}
-    ${(S.cat==="tous" ? CATS.filter(([k])=>k!=="tous"&&k!=="petit") : CATS.filter(([k])=>k===S.cat)).map(([k,l,e])=>{
-      const list=(k==="duo"&&S.cat==="tous" ? GAMES.filter(g=>g.cat==="duo") : GAMES.filter(g=>inCat(g,k))).sort((a,b)=>(n<a.min)-(n<b.min)||(k==="duo"?(b.cat==="duo")-(a.cat==="duo"):0));
-      return list.length?`<h3 class="cathead"><span aria-hidden="true">${e}</span> ${l} <span class="cnt">${list.length} jeu${list.length>1?"x":""}</span></h3>
-    <section class="games${fresh?" fresh":""}">${list.map(CARD).join("")}</section>`:""; }).join("")}
-    <div class="game soon"><h3>Une idée de jeu ?</h3><p>Demande-la, elle sera ajoutée ici.</p></div>
-    <p class="note" style="margin-top:8px"><button class="tip" id="tip"><span aria-hidden="true">🍹</span> Le jeu te plaît ? Offre un verre au créateur</button></p>
+    <div class="quick">${typeof Auto!=="undefined"?Auto.homeBtn():""}${typeof Score!=="undefined"?Score.homeBtn():""}</div>
+    ${FAMS.map(([f,t])=>{ const l=cats.filter(c=>c.fam===f); return l.length?`<h3 class="famhead">${t}</h3><section class="ctiles${fresh?" fresh":""}">${l.map(TILE).join("")}</section>`:""; }).join("")}
+    ${typeof PACKS!=="undefined"?`<div class="phead famrow"><h3 class="famhead">Packs à thème</h3><div class="seg" role="group" aria-label="Ambiance des questions"><button data-hard="0" aria-pressed="${!S.hard}">🧸 Soft</button><button data-hard="1" aria-pressed="${S.hard}">🌶️ Hard +18</button></div></div>
+      <div class="prow2">${PACKS.map(pk=>`<button class="pack ${pk.hard&&!S.hard?"locked":""}" data-pack="${esc(pk.id)}" style="--c:${pk.c}"><span aria-hidden="true">${pk.e}</span>${esc(pk.id)}${pk.hard&&!S.hard?" 🔒":""}</button>`).join("")}</div>`:""}
+    <p class="note foot">Une idée de jeu ? Demande-la, elle sera ajoutée ici.</p>
+    <p class="note"><button class="tip" id="tip"><span aria-hidden="true">🍹</span> Le jeu te plaît ? Offre un verre au créateur</button></p>
+    </div>
     <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt">Merci ! 🍹</h3><p style="margin:0">Si tu veux remercier le créateur de ce jeu, voici son IBAN :</p><p class="iban" id="iban">FR76 4061 8802 6400 0402 7735 363</p><button class="btn sun" id="cp">Copier l'IBAN</button><button class="btn alt" id="cl">Fermer</button></div></div>`);
   { const ov=$("#ov"), cp=$("#cp"), close=()=>{ ov.hidden=true; };
     $("#tip").onclick=()=>{ ov.hidden=false; cp.textContent="Copier l'IBAN"; cp.focus(); };
     $("#cl").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
     cp.onclick=()=>{ const v="FR7640618802640004027735363", ok=()=>{ cp.textContent="IBAN copié ✓"; }, fail=()=>{ const r=document.createRange(); r.selectNodeContents($("#iban")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); cp.textContent="Sélectionné : fais Copier"; };
       try{ navigator.clipboard.writeText(v).then(ok,fail); }catch(e){ fail(); } }; }
-  { const sh=$("#shuffle"); if(sh) sh.onclick=()=>{ const o=pool.filter(g=>g.id!==S.feat); if(o.length) S.feat=o[rnd(o.length)].id; home(); const f=$(".feat"); if(f){ f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop"); } }; }
+  { const sh=$("#shuffle"); if(sh) sh.onclick=()=>{ const o=pool.filter(g=>g.id!==S.feat); if(o.length) S.feat=o[rnd(o.length)].id; home(); const f=$(".feat2"); if(f){ f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop"); } }; }
   $("#addForm").onsubmit = e => { e.preventDefault(); const v=$("#name").value.trim(); if(!v||S.players.length>=20) return;
     let name=v, k=2; while(S.players.includes(name)) name=`${v} ${k++}`; S.players.push(name); savePlayers(); home(); $("#name").focus(); };
   const cl=$("#clear"); if(cl) cl.onclick=()=>{ if(cl.dataset.sure){ S.players=[]; savePlayers(); home(); } else { cl.dataset.sure=1; cl.textContent="Appuie encore pour confirmer"; } };
-  app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.cat; store.set("cat",S.cat); home(true); const t=$(".catbar"); if(t&&t.getBoundingClientRect().top<0) t.scrollIntoView({block:"start"}); });
-  const on=$(".catbar .on"); if(on&&on.scrollIntoView) on.scrollIntoView({block:"nearest",inline:"center"});
+  app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.cat; SFX.tap(); home(true); });
+  { const q=$("#q"), res=$("#results"), hub=$("#hub");
+    q.oninput=()=>{ const t=foldQ(q.value.trim());
+      if(!t){ res.hidden=true; hub.hidden=false; return; }
+      const words=t.split(/\s+/), hit=GAMES.filter(g=>{ const s=foldQ([g.name,g.desc,catLabel(g.cat).l,...(TITLES[g.id]||[])].join(" ")); return words.every(w=>s.includes(w)); });
+      hub.hidden=true; res.hidden=false;
+      res.innerHTML=hit.length?`<p class="catintro mute">${hit.length} résultat${hit.length>1?"s":""}</p>${LIST(sortOk(hit))}`:`<p class="catintro mute">Aucun jeu ne correspond à « ${esc(q.value.trim())} ».</p>`;
+      bindGames(); }; }
   { const a=$("#auto"); if(a) a.onclick=()=>Auto.setup(); }
-  { const y=$("#ytBtn"); if(y) y.onclick=()=>{ S.cat="youtube"; store.set("cat",S.cat); home(true); const t=$(".catbar"); if(t) t.scrollIntoView({block:"start",behavior:"smooth"}); }; }
-  { const d=$("#duoBtn"); if(d) d.onclick=()=>{ S.cat="duo"; store.set("cat",S.cat); home(true); const t=$(".catbar"); if(t) t.scrollIntoView({block:"start",behavior:"smooth"}); }; }
   app.querySelectorAll("[data-hard]").forEach(b=>b.onclick=()=>{ setHard(b.dataset.hard==="1"); SFX.tap(); home(); });
   app.querySelectorAll("[data-pack]").forEach(b=>b.onclick=()=>Packs.open(b.dataset.pack));
   app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.players.splice(+b.dataset.del,1); savePlayers(); home(); });
+  bindGames();
+}
+function bindGames(){
   app.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{ const g=GAMES.find(x=>x.id===b.dataset.game);
-    if(S.players.length<g.min){ const i=$("#name"); i.placeholder=`Ajoute au moins ${g.min} joueurs`; i.focus(); i.scrollIntoView&&i.scrollIntoView({block:"center"}); return; } g.start(); });
+    if(S.players.length<g.min){ S.cat="tous"; home(); const i=$("#name"); i.placeholder=`Ajoute au moins ${g.min} joueurs`; i.focus(); i.scrollIntoView&&i.scrollIntoView({block:"center"}); return; } g.start(); });
 }
 
 /* ---------- Jeu : L'Imposteur ---------- */
