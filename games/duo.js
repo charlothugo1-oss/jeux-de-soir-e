@@ -171,6 +171,8 @@ const Duel = {
   }
 };
 
+const DZ_LVLS = [["facile","😊 Facile"],["moyen","🙂 Moyen"],["difficile","😈 Difficile"],["extreme","🔥 Extrême"]];
+const dzLvl = () => store.get("dz-ailvl","difficile");
 /* ---------- Jeux au tour par tour (4 à la suite, morpion) : à deux, contre le téléphone, ou en ligne ---------- */
 function turnGame(def){
   const G = {
@@ -179,7 +181,7 @@ function turnGame(def){
       render(`${hdr(def.name)}
         ${dzPanel(def.rules)}
         ${def.options?def.options(G.opt):""}
-        <section class="panel"><p class="label">Niveau du téléphone</p><div class="chips">${[["facile","😊 Facile"],["moyen","🙂 Moyen"],["difficile","😈 Difficile"]].map(([k,l])=>`<button class="chip ${G.lvl()===k?"on":""}" data-lvl="${k}">${l}</button>`).join("")}</div></section>
+        <section class="panel"><p class="label">Niveau du téléphone</p><div class="chips">${DZ_LVLS.map(([k,l])=>`<button class="chip ${G.lvl()===k?"on":""}" data-lvl="${k}">${l}</button>`).join("")}</div></section>
         <div class="dz-mode">
           <button class="btn" id="local">👥 À deux sur ce téléphone</button>
           <button class="btn alt" id="ai">🤖 Contre le téléphone</button>
@@ -194,11 +196,11 @@ function turnGame(def){
         options:def.options?()=>def.options(G.opt):null, bindOptions:G.bindOpt,
         init:host=>({ m:[], o:host?G.opt:null }), fresh:(c,g)=>({ g, m:[], o:c.host?G.opt:null }), view:c=>G.online(c) });
     },
-    lvl(){ return store.get("dz-ailvl","difficile"); },
+    lvl(){ return dzLvl(); },
     /* Coup du téléphone selon le niveau : facile = souvent au hasard, moyen = parfois, difficile = toujours le meilleur coup */
-    aiMove(s,seat){ const r={ facile:.6, moyen:.25, difficile:0 }[G.lvl()]||0;
+    aiMove(s,seat){ const r={ facile:.6, moyen:.25, difficile:0, extreme:0 }[G.lvl()]||0;
       if(Math.random()<r){ const n=s.b.length, legal=[...Array(n).keys()].filter(m=>def.legal(s,m)); if(legal.length) return legal[rnd(legal.length)]; }
-      return def.ai(s,seat); },
+      return def.ai(s,seat,G.lvl()); },
     bindOpt(again){ app.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ G.opt=b.dataset.opt; store.set(def.key+"-opt",G.opt); SFX.tap(); again(); }); },
     replay(moves, opt){ let s=def.init(opt); moves.forEach((m,i)=>{ s=def.apply(s,m,i%2); }); return s; },
     scoreBar(names, wins, turnSeat, seatOf){ return `<div class="dz-score">${[0,1].map(k=>{ const seat=seatOf(k); return `<div class="${turnSeat===seat?"on":""}" style="--c:${def.color[seat]}">${def.sym(seat)}<span>${esc(names[k])}</span><b>${wins[k]}</b></div>`; }).join("")}</div>`; },
@@ -264,12 +266,12 @@ const Quatre = turnGame({
   result:s=>{ for(const l of C4LINES){ const v=s.b[l[0]]; if(v>=0&&l.every(i=>s.b[i]===v)) return { win:v, line:l }; } return s.b.slice(0,7).every(x=>x!==-1)?{ draw:true }:null; },
   board:(s,can,res)=>{ const win=new Set(res&&res.line||[]);
     return `<div class="dz-c4">${[0,1,2,3,4,5,6].map(c=>`<button data-mv="${c}" ${can&&s.b[c]===-1?"":"disabled"} aria-label="Colonne ${c+1}">${[0,1,2,3,4,5].map(r=>{ const i=r*7+c, v=s.b[i]; return `<i class="${v>=0?"p"+v:""} ${i===s.last?"last":""} ${win.has(i)?"win":""}"></i>`; }).join("")}</button>`).join("")}</div>`; },
-  ai:(s,seat)=>{
-    const order=[3,2,4,1,5,0,6], winAt=(b,w)=>C4LINES.some(l=>l.every(i=>b[i]===w));
+  ai:(s,seat,lvl)=>{
+    const D=lvl==="extreme"?6:4, order=[3,2,4,1,5,0,6], winAt=(b,w)=>C4LINES.some(l=>l.every(i=>b[i]===w));
     const evalB=(b,w)=>{ let sc=0; for(const l of C4LINES){ let m=0,o=0; for(const i of l){ if(b[i]===w) m++; else if(b[i]===1-w) o++; } if(!o){ if(m===3) sc+=5; else if(m===2) sc+=2; } else if(!m&&o===3) sc-=4; } for(let r=0;r<6;r++) if(b[r*7+3]===w) sc+=3; return sc; };
     const nm=(b,d,a,be,w)=>{ let best=-Infinity; for(const c of order){ const n=c4drop(b,c,w); if(!n) continue; const v=winAt(n,w)?1000+d:d===0?evalB(n,w):-nm(n,d-1,-be,-a,1-w); if(v>best) best=v; if(best>a) a=best; if(a>=be) break; } return best===-Infinity?0:best; };
     let best=-Infinity, pick=[];
-    for(const c of order){ const n=c4drop(s.b,c,seat); if(!n) continue; const v=winAt(n,seat)?1e5:-nm(n,4,-Infinity,Infinity,1-seat); if(v>best){ best=v; pick=[c]; } else if(v===best) pick.push(c); }
+    for(const c of order){ const n=c4drop(s.b,c,seat); if(!n) continue; const v=winAt(n,seat)?1e5:-nm(n,D,-Infinity,Infinity,1-seat); if(v>best){ best=v; pick=[c]; } else if(v===best) pick.push(c); }
     return pick[rnd(pick.length)];
   }
 });
@@ -295,13 +297,13 @@ const Morpion = turnGame({
     if(s.k===1) return `<div class="dz-ttt">${s.b.map((v,i)=>`<button data-mv="${i}" class="${win.has(i)?"win":""} ${i===s.last?"last":""}" ${can&&v===-1?"":"disabled"} aria-label="Case ${i+1}">${v>=0?XO(v):""}</button>`).join("")}</div>`;
     return `<div class="dz-ult">${[...Array(9).keys()].map(g=>{ const open=can&&s.w[g]===-1;
       return `<div class="dz-mini ${open?"on":""} ${win.has(g)?"wl":""}">${[...Array(9).keys()].map(c=>{ const i=g*9+c, v=s.b[i]; return `<button data-mv="${i}" class="${i===s.last?"last":""}" ${open&&v===-1?"":"disabled"} aria-label="Grille ${g+1}, case ${c+1}">${v>=0?XO(v):""}</button>`; }).join("")}${s.w[g]>=0&&s.w[g]<2?`<div class="big">${XO(s.w[g])}</div>`:s.w[g]===2?`<div class="big" style="font-size:28px;color:var(--mute)">nul</div>`:""}</div>`; }).join("")}</div>`; },
-  ai:(s,seat)=>{
+  ai:(s,seat,lvl)=>{
     const legal=[...Array(s.b.length).keys()].filter(m=>Morpion.def.legal(s,m));
     if(s.k===1){ const mm=(b,w)=>{ if(line3(b,1-w)) return -1; if(b.every(x=>x!==-1)) return 0; let best=-2; for(let i=0;i<9;i++) if(b[i]===-1){ b[i]=w; best=Math.max(best,-mm(b,1-w)); b[i]=-1; if(best===1) break; } return best; };
       let best=-2, pick=[]; for(const m of legal){ const b=s.b.slice(); b[m]=seat; const v=-mm(b,1-seat); if(v>best){ best=v; pick=[m]; } else if(v===best) pick.push(m); } return pick[rnd(pick.length)]; }
     const canWinSmall=(st,g,w)=>{ if(st.w[g]!==-1) return false; for(let c=0;c<9;c++){ const i=g*9+c; if(st.b[i]!==-1) continue; const sub=st.b.slice(g*9,g*9+9); sub[c]=w; if(line3(sub,w)) return true; } return false; };
     let best=-1e9, pick=[];
-    for(const m of legal){ const n=Morpion.def.apply(s,m,seat), r=Morpion.def.result(n), g=m/9|0, c=m%9; let v=Math.random()*2;
+    for(const m of legal){ const n=Morpion.def.apply(s,m,seat), r=Morpion.def.result(n), g=m/9|0, c=m%9; let v=lvl==="extreme"?Math.random()*.1:Math.random()*2;
       if(r&&r.win===seat) v+=1000;
       if(n.w[g]===seat) v+=40+(g===4?6:0);
       { const sub=s.b.slice(g*9,g*9+9); sub[c]=1-seat; if(line3(sub,1-seat)) v+=25; }
@@ -329,12 +331,14 @@ const Navale = {
   setup(){
     render(`${hdr("Bataille navale")}
       ${dzPanel(`Chacun a <b>5 bateaux</b> cachés sur une grille de 10×10 (les bateaux ne se touchent pas). À tour de rôle, on tire sur une case de l'autre : <b>à l'eau</b>, <b>touché</b> ou <b>coulé</b>. Le premier ou la première qui coule toute la flotte adverse gagne.`)}
+      <section class="panel"><p class="label">Niveau du téléphone</p><div class="chips">${DZ_LVLS.map(([k,l])=>`<button class="chip ${dzLvl()===k?"on":""}" data-lvl="${k}">${l}</button>`).join("")}</div></section>
       <div class="dz-mode">
         <button class="btn sun" id="online">📱📱 En ligne, chacun son téléphone</button>
         <button class="btn alt" id="ai">🤖 Contre le téléphone</button>
       </div>
       <p class="note">À deux, il faut deux téléphones : chacun garde sa flotte secrète sur le sien.</p>`);
     onBack(home);
+    app.querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{ store.set("dz-ailvl",b.dataset.lvl); SFX.tap(); this.setup(); });
     $("#ai").onclick=()=>{ this.aiWins=[0,0]; this.aiG=0; this.aiNew(); };
     $("#online").onclick=()=>Duel.lobby({ key:"navale", title:"Bataille navale", back:()=>this.setup(),
       init:()=>({ rd:0, s:[], r:[] }), fresh:(c,g)=>({ g, rd:0, s:[], r:[] }), view:c=>this.online(c) });
@@ -389,14 +393,24 @@ const Navale = {
     if(end){ $("#again").onclick=()=>{ this.counted=false; this.aiNew(); }; return; }
     if(!myTurn){ const t=++this.tok; setTimeout(()=>{ if(t!==this.tok) return; this.bot.shots.push(this.aiShot(this.bot.shots,botRes)); this.aiDraw(); }, 800); }
   },
+  /* Tir du téléphone selon le niveau : facile = souvent au hasard, moyen = chasse autour des touches,
+     difficile = chasse + damier, extrême = carte des probabilités de toutes les positions de bateaux encore possibles */
   aiShot(shots, res){
     const shot=new Set(shots), sunk=new Set(res.filter(Array.isArray).flat()), hits=shots.filter((s,k)=>res[k]!==0&&!sunk.has(s));
-    const ok=i=>i>=0&&i<100&&!shot.has(i), row=i=>i/10|0;
+    const ok=i=>i>=0&&i<100&&!shot.has(i), row=i=>i/10|0, L=dzLvl();
+    if(L==="facile"&&Math.random()<.6){ const f=[...Array(100).keys()].filter(ok); return f[rnd(f.length)]; }
+    if(L==="extreme"){ const banned=new Set([...sunk].flatMap(i=>this.near(i))), miss=new Set(shots.filter((s,k)=>res[k]===0)), hit=new Set(hits), w=Array(100).fill(0);
+      const left=[...this.SIZES]; res.filter(Array.isArray).forEach(sh=>{ const j=left.indexOf(sh.length); if(j>=0) left.splice(j,1); });
+      for(const Ln of left) for(let r=0;r<10;r++) for(let c=0;c<10;c++) for(const h of [0,1]){ if(h?c+Ln>10:r+Ln>10) continue;
+        const cells=[...Array(Ln)].map((_,k)=>h?r*10+c+k:(r+k)*10+c); if(cells.some(i=>miss.has(i)||banned.has(i)||sunk.has(i))) continue;
+        const nh=cells.filter(i=>hit.has(i)).length, wt=nh?1+nh*30:1; cells.forEach(i=>{ if(!shot.has(i)) w[i]+=wt; }); }
+      let best=-1, pick=[]; for(let i=0;i<100;i++){ if(!ok(i)) continue; if(w[i]>best){ best=w[i]; pick=[i]; } else if(w[i]===best) pick.push(i); }
+      if(pick.length) return pick[rnd(pick.length)]; }
     if(hits.length>=2){ const hr=hits.every(h=>row(h)===row(hits[0])), vc=hits.every(h=>h%10===hits[0]%10);
       if(hr||vc){ const so=[...hits].sort((a,b)=>a-b), st=hr?1:10, cand=[so[0]-st,so[so.length-1]+st].filter(i=>ok(i)&&(!hr||row(i)===row(hits[0]))); if(cand.length) return cand[rnd(cand.length)]; } }
     if(hits.length){ const cand=[...new Set(hits.flatMap(i=>[row(i)>0?i-10:-1,row(i)<9?i+10:-1,i%10>0?i-1:-1,i%10<9?i+1:-1]))].filter(ok); if(cand.length) return cand[rnd(cand.length)]; }
     const banned=new Set([...sunk].flatMap(i=>this.near(i)));
-    let free=[...Array(100).keys()].filter(i=>ok(i)&&!banned.has(i)&&(row(i)+i%10)%2===0);
+    let free=[...Array(100).keys()].filter(i=>ok(i)&&!banned.has(i)&&(L==="moyen"||(row(i)+i%10)%2===0));
     if(!free.length) free=[...Array(100).keys()].filter(i=>ok(i)&&!banned.has(i));
     if(!free.length) free=[...Array(100).keys()].filter(ok);
     return free[rnd(free.length)];

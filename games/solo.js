@@ -1,14 +1,15 @@
 /* Solo contre l'IA : Échecs, Dames, Reversi, Magnat (immobilier) et Le Manoir mystère (enquête).
-   Chaque jeu a 4 niveaux : facile, moyen, difficile, extrême. Tout se joue sur ce téléphone, sans internet.
+   Chaque jeu a 4 niveaux : facile, moyen, difficile, extrême. Contre l'IA, tout se joue sur ce téléphone, sans internet.
+   En ligne : Échecs, Dames et Reversi passent par l'arène (arene.js) ; Magnat et Le Manoir par HostNet (en bas de ce fichier).
    Magnat et Le Manoir mystère reprennent des mécaniques connues (acheter des terrains, mener une enquête),
    avec un plateau, des noms et des règles à nous. */
 CATS.push(["solo","Solo contre l'IA","🤖"]);
 GAMES.push(
-  { id:"echecs", cat:"solo", name:"Échecs", color:"#e7d3a3", min:0, max:1, desc:"Les échecs contre l'IA, du débutant au niveau extrême. Tu peux annuler un coup.", start:()=>Echecs.setup() },
-  { id:"dames", cat:"solo", name:"Dames", color:"#ff5c5c", min:0, max:1, desc:"Le jeu de dames sur 100 cases : prise obligatoire, rafles et dames volantes.", start:()=>Dames.setup() },
-  { id:"reversi", cat:"solo", name:"Reversi", color:"#4dff9a", min:0, max:1, desc:"Encadre les pions de l'IA pour les retourner. À la fin, la couleur la plus présente gagne.", start:()=>Reversi.setup() },
-  { id:"magnat", cat:"solo", name:"Magnat", color:"#ffc53d", min:0, max:1, desc:"Achète les quartiers de Villeneuve, construis des étages et ruine 1 à 3 IA. Un jeu d'immobilier avec nos propres règles.", start:()=>Magnat.setup() },
-  { id:"manoir", cat:"solo", name:"Le Manoir mystère", color:"#b57bff", min:0, max:1, desc:"Qui a fait le coup, avec quoi, et dans quelle pièce ? Mène l'enquête plus vite que les IA.", start:()=>Manoir.setup() }
+  { id:"echecs", cat:"solo", name:"Échecs", color:"#e7d3a3", min:0, max:2, net:true, desc:"Les échecs contre l'IA (du débutant au niveau extrême), à deux ou en ligne.", start:()=>Echecs.setup() },
+  { id:"dames", cat:"solo", name:"Dames", color:"#ff5c5c", min:0, max:2, net:true, desc:"Le jeu de dames sur 100 cases : prise obligatoire, rafles et dames volantes. Contre l'IA, à deux ou en ligne.", start:()=>Dames.setup() },
+  { id:"reversi", cat:"solo", name:"Reversi", color:"#4dff9a", min:0, max:2, net:true, desc:"Encadre les pions adverses pour les retourner. À la fin, la couleur la plus présente gagne. Contre l'IA, à deux ou en ligne.", start:()=>Reversi.setup() },
+  { id:"magnat", cat:"solo", name:"Magnat", color:"#ffc53d", min:0, max:2, net:true, desc:"Achète les quartiers de Villeneuve, construis des étages et ruine 1 à 3 IA. Un jeu d'immobilier avec nos propres règles. Aussi en ligne à deux.", start:()=>Magnat.setup() },
+  { id:"manoir", cat:"solo", name:"Le Manoir mystère", color:"#b57bff", min:0, max:2, net:true, desc:"Qui a fait le coup, avec quoi, et dans quelle pièce ? Mène l'enquête plus vite que les IA. Aussi en ligne à deux.", start:()=>Manoir.setup() }
 );
 Object.assign(TITLES, { echecs:["Les","Échecs"], dames:["Les","Dames"], reversi:["","Reversi"], magnat:["","Magnat"], manoir:["Le Manoir","mystère"] });
 Object.assign(ICONS, { echecs:"♟️", dames:"⚫", reversi:"⚪", magnat:"🏙️", manoir:"🔎" });
@@ -118,46 +119,6 @@ const Chess = {
       if(this.stop()&&d>1) break; if(bestM){ pick=bestM; order=[bestM,...order.filter(m=>m!==bestM)]; } }
     this.deadline=0; return pick; }
 };
-const Echecs = {
-  setup(){ const side=store.get("ch-side","w");
-    render(`${hdr("Échecs")}<section class="panel"><p style="margin:0">Touche une de tes pièces, puis la case où tu veux aller. Les coups possibles sont marqués d'un point. Roque, prise en passant et promotion sont gérés (le pion devient une dame, ou un cavalier si tu le choisis).</p></section>
-      ${lvlPanel("ch")}
-      <section class="panel"><p class="label">Tu joues</p><div class="chips">${[["w","♔ Les blancs"],["b","♚ Les noirs"],["r","🎲 Au hasard"]].map(([k,l])=>`<button class="chip ${side===k?"on":""}" data-side="${k}">${l}</button>`).join("")}</div></section>
-      <button class="btn" id="go">Commencer la partie</button>`);
-    onBack(home); bindLvl("ch",()=>this.setup());
-    app.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{ store.set("ch-side",b.dataset.side); this.setup(); });
-    $("#go").onclick=()=>{ this.me = side==="r"?Math.random()<.5:side==="w"; this.lvl=lvlOf("ch"); this.s=Chess.start(); this.hist=[]; this.sel=-1; this.last=null; this.draw(); };
-  },
-  status(){ const s=this.s, ms=Chess.legal(s), chk=Chess.inCheck(s,s.w);
-    if(!ms.length) return chk?(s.w===this.me?"lose":"win"):"pat";
-    if(s.h>=100) return "nul";
-    const left=s.b.filter(p=>p!==".").map(p=>p.toUpperCase()).sort().join(""); if(left==="KK"||left==="BKK"||left==="KKN") return "nul";
-    return null; },
-  draw(thinking){ const s=this.s, flip=!this.me, st=this.status(), chkSq=Chess.inCheck(s,s.w)?Chess.king(s,s.w):-1;
-    const tg=this.sel>=0?Chess.legal(s).filter(m=>m[0]===this.sel).map(m=>m[1]):[];
-    const idx=[...Array(64).keys()]; if(flip) idx.reverse();
-    const lvlName=(LVLS.find(l=>l[0]===this.lvl)||[])[1];
-    render(`${hdr("Échecs")}
-      <div class="sbar"><span class="${s.w!==this.me&&!st?"on":""}">🤖 IA ${lvlName}</span><span>${thinking?"L'IA réfléchit…":st?"":s.w===this.me?(chkSq>=0?"Échec ! À toi":"À toi de jouer"):""}</span></div>
-      <div class="sb" style="grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)">${idx.map(i=>{ const p=s.b[i], dark=((i>>3)+(i&7))%2===1;
-        return `<button data-sq="${i}" class="${dark?"d":"l"} ${i===this.sel?"sel":""} ${tg.includes(i)?"tgt":""} ${this.last&&(this.last[0]===i||this.last[1]===i)?"last":""} ${i===chkSq?"chk":""}" aria-label="Case ${"abcdefgh"[i&7]}${8-(i>>3)}">${p==="."?"":`<span class="${Chess.white(p)?"w":"b"}">${CH_GLYPH[p.toUpperCase()]}</span>`}</button>`; }).join("")}</div>
-      <div class="sbar"><span class="${s.w===this.me&&!st?"on":""}">👤 ${esc(S.players[0]||"Toi")} (${this.me?"blancs":"noirs"})</span></div>
-      ${st?`<div class="secret ${st==="win"?"shown":"imp"} pop"><div class="big">${{win:"Échec et mat, tu gagnes !",lose:"Échec et mat, l'IA gagne",pat:"Pat : match nul",nul:"Match nul"}[st]}</div></div>`:""}
-      ${this.promo?`<section class="panel"><p class="label">Promotion</p><div class="row"><button class="btn sun" data-pr="Q">♛ Dame</button><button class="btn alt" data-pr="N">♞ Cavalier</button></div></section>`:""}
-      <div class="row"><button class="btn alt" id="undo" ${this.hist.length&&!thinking?"":"disabled"}>↩︎ Annuler mon coup</button><button class="btn" id="new">${st?"Rejouer":"Nouvelle partie"}</button></div>`);
-    onBack(()=>this.setup()); $("#new").onclick=()=>this.setup();
-    $("#undo").onclick=()=>{ const h=this.hist.pop(); if(h){ this.s=h; this.sel=-1; this.last=null; this.promo=null; this.draw(); } };
-    app.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{ const m=this.promo; this.promo=null; this.move([m[0],m[1],b.dataset.pr]); });
-    if(st){ if(st==="win") SFX.win(); else SFX.end(); return; }
-    if(s.w!==this.me){ if(!thinking){ this.draw(true); return; } later(()=>{ const m=Chess.best(this.s,this.lvl); if(m){ this.s=Chess.play(this.s,m); this.last=m; SFX.flip(); } this.draw(); }); return; }
-    if(thinking) return;
-    app.querySelectorAll("[data-sq]").forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.sq, p=s.b[i];
-      if(this.sel>=0&&tg.includes(i)){ const opts=Chess.legal(s).filter(m=>m[0]===this.sel&&m[1]===i); if(opts.some(m=>m[2])){ this.promo=[this.sel,i]; this.sel=-1; this.draw(); return; } this.move(opts[0]); return; }
-      this.sel = p!=="."&&Chess.white(p)===this.me&&i!==this.sel ? i : -1; SFX.tap(); this.draw(); });
-  },
-  move(m){ this.hist.push(this.s); this.s=Chess.play(this.s,m); this.last=m; this.sel=-1; SFX.flip(); this.draw(); }
-};
-
 /* =====================================================================
    Dames (100 cases, règles internationales simplifiées : prise obligatoire et majoritaire, dames volantes)
    ===================================================================== */
@@ -198,31 +159,6 @@ const DM = {
       if(Chess.stop.call(this)&&d>1) break; if(bestM){ pick=bestM; order=[bestM,...order.filter(m=>m!==bestM)]; } }
     this.deadline=0; return pick; }
 };
-const Dames = {
-  setup(){ render(`${hdr("Dames")}<section class="panel"><p style="margin:0">Tu as les pions blancs et tu commences. Les pions avancent en diagonale et prennent dans tous les sens en sautant par-dessus un pion adverse. <b>La prise est obligatoire</b>, et il faut prendre le plus de pions possible. Un pion qui finit sur la dernière ligne devient une <b>dame</b>, qui se déplace aussi loin qu'elle veut.</p></section>
-      ${lvlPanel("dm")}<button class="btn" id="go">Commencer la partie</button>`);
-    onBack(home); bindLvl("dm",()=>this.setup());
-    $("#go").onclick=()=>{ this.lvl=lvlOf("dm"); this.s=DM.start(); this.hist=[]; this.sel=-1; this.last=null; this.draw(); }; },
-  status(){ const s=this.s; if(!DM.moves(s).length) return s.w?"lose":"win"; if(s.n>=50) return "nul"; return null; },
-  draw(thinking){ const s=this.s, st=this.status(), ms=s.w&&!st?DM.moves(s):[], from=new Set(ms.map(m=>m.path[0])), tg=ms.filter(m=>m.path[0]===this.sel).map(m=>m.path[m.path.length-1]);
-    const cnt=k=>s.b.filter(p=>p.toLowerCase()===k).length, lvlName=(LVLS.find(l=>l[0]===this.lvl)||[])[1];
-    render(`${hdr("Dames")}
-      <div class="sbar"><span class="${!s.w&&!st?"on":""}">🤖 IA ${lvlName} · ${cnt("b")}</span><span>${thinking?"L'IA réfléchit…":st?"":ms[0]&&ms[0].caps.length?`Prise obligatoire (${ms[0].caps.length})`:"À toi de jouer"}</span></div>
-      <div class="sb" style="grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr)">${s.b.map((p,i)=>{ const dark=((i/10|0)+i%10)%2===1, lm=this.last&&(this.last.path.includes(i)||this.last.caps.includes(i));
-        return `<button data-sq="${i}" class="${dark?"d":"l"} ${i===this.sel?"sel":""} ${tg.includes(i)?"tgt":""} ${lm?"last":""}" ${dark?"":"disabled"} aria-label="Case ${i}">${p==="."?"":`<span class="dm ${p.toLowerCase()==="w"?"w":"b"}">${p===p.toUpperCase()?"♛":""}</span>`}</button>`; }).join("")}</div>
-      <div class="sbar"><span class="${s.w&&!st?"on":""}">👤 ${esc(S.players[0]||"Toi")} · ${cnt("w")}</span></div>
-      ${st?`<div class="secret ${st==="win"?"shown":"imp"} pop"><div class="big">${{win:"Tu gagnes !",lose:"L'IA gagne",nul:"Match nul"}[st]}</div></div>`:""}
-      <div class="row"><button class="btn alt" id="undo" ${this.hist.length&&!thinking?"":"disabled"}>↩︎ Annuler mon coup</button><button class="btn" id="new">${st?"Rejouer":"Nouvelle partie"}</button></div>`);
-    onBack(()=>this.setup()); $("#new").onclick=()=>this.setup();
-    $("#undo").onclick=()=>{ const h=this.hist.pop(); if(h){ this.s=h; this.sel=-1; this.last=null; this.draw(); } };
-    if(st){ st==="win"?SFX.win():SFX.end(); return; }
-    if(!s.w){ if(!thinking) return this.draw(true); later(()=>{ const m=DM.best(this.s,this.lvl); if(m){ this.s=DM.play(this.s,m); this.last=m; SFX.flip(); } this.draw(); }); return; }
-    app.querySelectorAll("[data-sq]").forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.sq;
-      if(this.sel>=0&&tg.includes(i)){ const m=ms.find(m=>m.path[0]===this.sel&&m.path[m.path.length-1]===i); this.hist.push(this.s); this.s=DM.play(this.s,m); this.last=m; this.sel=-1; SFX.flip(); this.draw(); return; }
-      this.sel=from.has(i)&&i!==this.sel?i:-1; SFX.tap(); this.draw(); });
-  }
-};
-
 /* =====================================================================
    Reversi
    ===================================================================== */
@@ -251,30 +187,6 @@ const RV = {
       if(Chess.stop.call(this)&&d>1) break; if(bestM){ pick=bestM; order=[bestM,...order.filter(m=>m!==bestM)]; } }
     this.deadline=0; return pick; }
 };
-const Reversi = {
-  setup(){ render(`${hdr("Reversi")}<section class="panel"><p style="margin:0">Tu as les pions blancs. Pose un pion pour <b>encadrer</b> une ligne de pions noirs (en ligne, en colonne ou en diagonale) : ils deviennent blancs. Si tu ne peux pas jouer, tu passes ton tour. Quand plus personne ne peut jouer, la couleur la plus présente gagne. Astuce : les coins ne se retournent jamais !</p></section>
-      ${lvlPanel("rv")}<button class="btn" id="go">Commencer la partie</button>`);
-    onBack(home); bindLvl("rv",()=>this.setup());
-    $("#go").onclick=()=>{ this.lvl=lvlOf("rv"); this.s=RV.start(); this.hist=[]; this.last=-1; this.msg=""; this.draw(); }; },
-  draw(thinking){ let s=this.s; const me=1, cnt=p=>s.b.filter(x=>x===p).length;
-    let ms=RV.moves(s); const over=!ms.length&&!RV.moves(s,3-s.p).length;
-    if(!over&&!ms.length){ this.msg=s.p===me?"Tu ne peux pas jouer : tu passes ton tour.":"L'IA ne peut pas jouer : elle passe son tour."; this.s=s=RV.play(s,null); ms=RV.moves(s); }
-    const tg=s.p===me&&!thinking?new Set(ms.map(m=>m[0])):new Set(), lvlName=(LVLS.find(l=>l[0]===this.lvl)||[])[1], a=cnt(1), z=cnt(2);
-    render(`${hdr("Reversi")}
-      <div class="sbar"><span class="${s.p===2&&!over?"on":""}">🤖 IA ${lvlName} · ⚫ ${z}</span><span>${thinking?"L'IA réfléchit…":""}</span></div>
-      <div class="sb" style="grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)">${s.b.map((p,i)=>`<button data-sq="${i}" class="rv ${tg.has(i)?"tgt":""} ${i===this.last?"last":""}" aria-label="Case ${i}">${p?`<span class="dm ${p===1?"w":"b"}"></span>`:""}</button>`).join("")}</div>
-      <div class="sbar"><span class="${s.p===1&&!over?"on":""}">👤 ${esc(S.players[0]||"Toi")} · ⚪ ${a}</span></div>
-      ${this.msg?`<p class="note">${this.msg}</p>`:""}
-      ${over?`<div class="secret ${a>z?"shown":"imp"} pop"><div class="big">${a>z?"Tu gagnes !":a<z?"L'IA gagne":"Égalité"}</div><p style="margin:0;font-weight:700">${a} à ${z}</p></div>`:""}
-      <div class="row"><button class="btn alt" id="undo" ${this.hist.length&&!thinking?"":"disabled"}>↩︎ Annuler mon coup</button><button class="btn" id="new">${over?"Rejouer":"Nouvelle partie"}</button></div>`);
-    onBack(()=>this.setup()); $("#new").onclick=()=>this.setup();
-    $("#undo").onclick=()=>{ const h=this.hist.pop(); if(h){ this.s=h; this.last=-1; this.msg=""; this.draw(); } };
-    if(over){ a>z?SFX.win():SFX.end(); return; }
-    if(s.p===2){ if(!thinking) return this.draw(true); later(()=>{ const m=RV.best(this.s,this.lvl); this.msg=""; this.s=RV.play(this.s,m); this.last=m?m[0]:-1; SFX.flip(); this.draw(); }); return; }
-    app.querySelectorAll("[data-sq]").forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.sq, m=ms.find(x=>x[0]===i); if(!m) return; this.hist.push(this.s); this.msg=""; this.s=RV.play(this.s,m); this.last=i; SFX.flip(); this.draw(); });
-  }
-};
-
 /* =====================================================================
    Magnat : un jeu d'immobilier, avec notre propre plateau (Villeneuve) et nos propres règles
    ===================================================================== */
@@ -306,20 +218,30 @@ const MG_CARDS = [
   ["Le vent emporte ton chapeau, tu cours après : recule jusqu'aux Vacances", (p,G)=>{ p.pos=12; G.land(p,true); }]
 ];
 const Magnat = {
-  cfg: Object.assign({ ais:2, short:true }, store.get("mg-cfg",{})),
+  cfg: Object.assign({ ais:2, oais:1, short:true }, store.get("mg-cfg",{})),
+  title:"Magnat", me:0, net:null,
   setup(){ const c=this.cfg;
     render(`${hdr("Magnat")}<section class="panel"><p style="margin:0">Lance les dés, fais le tour de Villeneuve et <b>achète</b> les rues où tu t'arrêtes. Quand quelqu'un s'arrête chez toi, il paie un loyer. Avec toutes les rues d'une couleur, le loyer double et tu peux <b>construire des étages</b> (jusqu'à 3). Chaque passage au Départ rapporte 200 €. Les impôts remplissent la cagnotte des Vacances. Si tu ne peux plus payer, tes biens sont revendus à moitié prix ; s'il ne reste rien, tu es ruiné·e.</p></section>
       ${lvlPanel("mg")}
       <section class="panel"><p class="label">Adversaires</p><div class="chips">${[1,2,3].map(n=>`<button class="chip ${c.ais===n?"on":""}" data-ai="${n}">${n} IA</button>`).join("")}</div>
         <p class="label" style="margin-top:14px">Durée</p><div class="chips"><button class="chip ${c.short?"on":""}" data-sh="1">⏱️ Partie courte : 25 tours, le plus riche gagne</button><button class="chip ${c.short?"":"on"}" data-sh="0">♾️ Jusqu'à la ruine</button></div></section>
-      <button class="btn" id="go">Commencer la partie</button>`);
+      <div class="dz-mode"><button class="btn" id="go">🤖 Jouer contre l'IA</button><button class="btn sun" id="online">📱📱 En ligne à deux (avec ou sans IA)</button></div>`);
     onBack(home); bindLvl("mg",()=>this.setup()); const save=()=>{ store.set("mg-cfg",c); this.setup(); };
     app.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>{ c.ais=+b.dataset.ai; save(); });
     app.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{ c.short=b.dataset.sh==="1"; save(); });
-    $("#go").onclick=()=>this.start(); },
-  start(){ const toks=["🦊","🐼","🐸"], names=["Renard","Panda","Grenouille"], col=["#ff8a3d","#f6f3ff","#4dff9a"];
-    this.lvl=lvlOf("mg"); this.P=[{ n:S.players[0]||"Toi", e:"⭐", c:"#ffc53d", ai:false, m:1500, pos:0, out:false, skip:0 }];
-    for(let k=0;k<this.cfg.ais;k++) this.P.push({ n:"IA "+names[k], e:toks[k], c:col[k], ai:true, m:1500, pos:0, out:false, skip:0 });
+    $("#go").onclick=()=>this.start();
+    $("#online").onclick=()=>HostNet.open(this,"magnat",
+      ()=>`<section class="panel"><p class="label">IA en plus de vous deux (niveau choisi avant)</p><div class="chips">${[0,1,2].map(n=>`<button class="chip ${c.oais===n?"on":""}" data-oai="${n}">${n?n+" IA":"Aucune"}</button>`).join("")}</div>
+        <p class="label" style="margin-top:14px">Durée</p><div class="chips"><button class="chip ${c.short?"on":""}" data-osh="1">⏱️ 25 tours</button><button class="chip ${c.short?"":"on"}" data-osh="0">♾️ Jusqu'à la ruine</button></div></section>`,
+      again=>{ app.querySelectorAll("[data-oai]").forEach(b=>b.onclick=()=>{ c.oais=+b.dataset.oai; store.set("mg-cfg",c); again(); });
+        app.querySelectorAll("[data-osh]").forEach(b=>b.onclick=()=>{ c.short=b.dataset.osh==="1"; store.set("mg-cfg",c); again(); }); }); },
+  /* humans : les prénoms des joueurs humains (en ligne : l'hôte puis l'invité) */
+  start(humans){ const toks=["🦊","🐼","🐸"], names=["Renard","Panda","Grenouille"], col=["#ff8a3d","#f6f3ff","#4dff9a"], hs=[["⭐","#ffc53d"],["💎","#5cc8ff"]];
+    if(!humans){ this.net=null; this.me=0; }
+    const H=humans||[S.players[0]||"Toi"], nai=humans?this.cfg.oais:this.cfg.ais;
+    this.lvl=lvlOf("mg"); this.short=this.cfg.short; this.rank=null;
+    this.P=H.map((n,k)=>({ n, e:hs[k][0], c:hs[k][1], ai:false, m:1500, pos:0, out:false, skip:0 }));
+    for(let k=0;k<nai;k++) this.P.push({ n:"IA "+names[k], e:toks[k], c:col[k], ai:true, m:1500, pos:0, out:false, skip:0 });
     this.own=Array(24).fill(-1); this.lv=Array(24).fill(0); this.pot=0; this.turn=0; this.round=1; this.log=[]; this.cards=shuffle(MG_CARDS.map((_,i)=>i)); this.phase="roll"; this.dice=null; this.draw(); },
   alive(){ return this.P.filter(p=>!p.out); },
   idx(p){ return this.P.indexOf(p); },
@@ -369,40 +291,55 @@ const Magnat = {
     this.say(`${p.e} ${esc(p.n)} fait ${d[0]} + ${d[1]} et arrive sur ${MG_BOARD[p.pos].n}.`); SFX.tap();
     const r=this.land(p); if(r==="buy"){ this.phase="buy"; return this.draw(); }
     this.settle(p); this.next(); },
-  next(){ const al=this.alive(); if(al.length<=1||this.P[0].out) return this.end();
+  next(){ const al=this.alive(); if(al.length<=1||this.P.every(p=>p.ai||p.out)) return this.end();
     do{ this.turn=(this.turn+1)%this.P.length; if(this.turn===0) this.round++; } while(this.P[this.turn].out);
-    if(this.cfg.short&&this.round>25) return this.end();
+    if(this.short&&this.round>25) return this.end();
     this.phase="roll"; const p=this.cur();
     if(p.ai){ this.draw(true); later(()=>{ this.aiBuild(p); this.roll(); }, ".mg"); }
     else this.draw(); },
-  end(){ this.phase="end"; const rank=[...this.P].sort((a,b)=>(a.out-b.out)||this.worth(b)-this.worth(a)); this.rank=rank; this.draw(); rank[0]===this.P[0]?SFX.win():SFX.end(); },
+  end(){ this.phase="end"; const rank=[...this.P].sort((a,b)=>(a.out-b.out)||this.worth(b)-this.worth(a)); this.rank=rank; this.draw(); rank[0]===this.P[this.me]?SFX.win():SFX.end(); },
+  /* Actions d'un joueur humain : en ligne, l'invité les envoie à l'hôte, qui fait tourner la partie */
+  act(t, i){ if(this.net&&!this.net.host) return HostNet.send(this,{ t, i }); this.doAct(this.me,t,i); },
+  remote(who, a){ this.doAct(who,a.t,a.i); },
+  doAct(who, t, i){ const p=this.cur(); if(this.phase==="end"||this.idx(p)!==who) return this.draw();
+    if(t==="roll"&&this.phase==="roll") return this.roll();
+    if(t==="yes"&&this.phase==="buy"&&p.m>=MG_BOARD[p.pos].p){ this.buy(p,p.pos); SFX.good(); this.phase="roll"; this.settle(p); return this.next(); }
+    if(t==="no"&&this.phase==="buy"){ this.say(`${p.e} ${esc(p.n)} ne prend pas ${MG_BOARD[p.pos].n}.`); this.phase="roll"; return this.next(); }
+    if(t==="b"&&this.phase==="roll"&&this.own[i]===who&&this.full(i)&&this.lv[i]<3&&p.m>=this.bcost(i)){ p.m-=this.bcost(i); this.lv[i]++; this.say(`${p.e} ${esc(p.n)} construit un étage sur ${MG_BOARD[i].n}.`); SFX.good(); }
+    this.draw(); },
+  snap(){ return { P:this.P, own:this.own, lv:this.lv, pot:this.pot, turn:this.turn, round:this.round, log:this.log, phase:this.phase, dice:this.dice, short:this.short, lvl:this.lvl, rank:this.rank?this.rank.map(q=>this.P.indexOf(q)):null }; },
+  load(st){ if(this.log&&st.log[0]!==this.log[0]) SFX.tap(); Object.assign(this,{ P:st.P, own:st.own, lv:st.lv, pot:st.pot, turn:st.turn, round:st.round, log:st.log, phase:st.phase, dice:st.dice, short:st.short, lvl:st.lvl });
+    if(st.phase==="end"&&!this.rank) this.P[st.rank[0]]===this.P[1]?SFX.win():SFX.end();
+    this.rank=st.rank?st.rank.map(k=>this.P[k]):null; },
   cell(i){ const c=MG_BOARD[i], [r,col]=MG_POS[i], o=this.own[i], here=this.P.filter(p=>!p.out&&p.pos===i).map(p=>p.e).join("");
     return `<div class="c ${o>=0?"own":""}" style="grid-row:${r};grid-column:${col};${o>=0?`--o:${this.P[o].c}`:""}">${c.t==="prop"?`<i style="background:${MG_GROUPS[c.g]}"></i>`:""}<b>${c.e?c.e+" ":""}${c.n}</b>${c.t==="prop"?`<span>${o>=0?`${this.P[o].e}${"🏠".repeat(this.lv[i])}`:c.p+" €"}</span>`:""}<div class="pw">${here}</div></div>`; },
-  draw(aiTurn){ const me=this.P[0], p=this.cur(), ph=this.phase;
-    const buildable=ph==="roll"&&!p.ai?this.props(me).filter(i=>this.full(i)&&this.lv[i]<3):[];
+  draw(aiTurn){ const me=this.P[this.me], p=this.cur(), ph=this.phase, mine=p===me;
+    const buildable=ph==="roll"&&mine?this.props(me).filter(i=>this.full(i)&&this.lv[i]<3):[];
     render(`${hdr("Magnat")}
       <div class="sbar" style="flex-wrap:wrap">${this.P.map((q,k)=>`<span class="${k===this.turn&&ph!=="end"?"on":""}" style="${q.out?"opacity:.4;text-decoration:line-through":""}">${q.e} ${esc(q.n)} · ${q.m} €</span>`).join("")}</div>
       <div class="mg">${MG_BOARD.map((_,i)=>this.cell(i)).join("")}
-        <div class="mid">${this.cfg.short?`<p class="mute small" style="margin:0">Tour ${Math.min(this.round,25)} / 25 · Cagnotte ${this.pot} €</p>`:`<p class="mute small" style="margin:0">Tour ${this.round} · Cagnotte ${this.pot} €</p>`}
+        <div class="mid">${this.short?`<p class="mute small" style="margin:0">Tour ${Math.min(this.round,25)} / 25 · Cagnotte ${this.pot} €</p>`:`<p class="mute small" style="margin:0">Tour ${this.round} · Cagnotte ${this.pot} €</p>`}
           ${this.dice?`<div style="font-size:30px">${["⚀","⚁","⚂","⚃","⚄","⚅"][this.dice[0]-1]} ${["⚀","⚁","⚂","⚃","⚄","⚅"][this.dice[1]-1]}</div>`:""}
           <p class="small" style="margin:0">${this.log.slice(0,3).map((l,k)=>`<span style="opacity:${1-k*.3}">${l}</span>`).join("<br>")}</p></div></div>
       ${ph==="end"?`<div class="secret ${this.rank[0]===me?"shown":"imp"} pop"><div class="big">${this.rank[0]===me?"Tu es le magnat de Villeneuve !":`${esc(this.rank[0].n)} gagne`}</div></div>
         <ul class="list">${this.rank.map((q,k)=>`<li><span>${k+1}. ${q.e} ${esc(q.n)}</span><span>${q.out?"ruiné·e":this.worth(q)+" € de fortune"}</span></li>`).join("")}</ul>`
-      : ph==="buy"?`<section class="panel"><p style="margin:0">Tu es sur <b>${MG_BOARD[me.pos].n}</b>. L'acheter pour ${MG_BOARD[me.pos].p} € ? (loyer de base : ${this.rent(me.pos)} €)</p></section>
+      : ph==="buy"&&mine?`<section class="panel"><p style="margin:0">Tu es sur <b>${MG_BOARD[me.pos].n}</b>. L'acheter pour ${MG_BOARD[me.pos].p} € ? (loyer de base : ${this.rent(me.pos)} €)</p></section>
         <div class="row"><button class="btn alt" id="no">Ne pas acheter</button><button class="btn sun" id="yes">Acheter</button></div>`
-      : aiTurn||p.ai?`<p class="note">${p.e} ${esc(p.n)} joue…</p>`
+      : aiTurn||!mine?`<p class="note">${p.e} ${esc(p.n)} ${ph==="buy"?"réfléchit à un achat…":"joue…"}</p>`
       : `${buildable.length?`<details class="panel"><summary>🏗️ Construire un étage (${buildable.length})</summary><div class="picks" style="margin-top:10px">${buildable.map(i=>`<button class="btn alt" data-b="${i}" ${me.m>=this.bcost(i)?"":"disabled"}>${MG_BOARD[i].n} · ${this.bcost(i)} € (${this.lv[i]}/3)</button>`).join("")}</div></details>`:""}
         <button class="btn sun" id="roll">${me.skip?"Passer mon tour (embouteillage)":"🎲 Lancer les dés"}</button>`}
       <details class="panel"><summary>Mes rues et le journal</summary><ul class="rules" style="margin-top:8px">${this.props(me).map(i=>`<li><b style="color:${MG_GROUPS[MG_BOARD[i].g]}">●</b><span>${MG_BOARD[i].n} · loyer ${this.rent(i)} €${this.lv[i]?` · ${this.lv[i]} étage${this.lv[i]>1?"s":""}`:""}</span></li>`).join("")||"<li><span>Aucune rue pour l'instant.</span></li>"}</ul>
         <p class="small" style="margin:8px 0 0">${this.log.join("<br>")}</p></details>
-      ${ph==="end"?`<div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Rejouer</button></div>`:""}`);
-    onBack(()=>this.setup());
+      ${ph==="end"?(this.net?`<div class="row"><button class="btn alt" id="q">Quitter</button><button class="btn sun" id="rv">Revanche !</button></div>`:`<div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Rejouer</button></div>`):""}`);
+    const net=this.net; onBack(net?net.quit:()=>this.setup());
     const g=id=>$(id);
-    if(g("#roll")) g("#roll").onclick=()=>this.roll();
-    if(g("#yes")) g("#yes").onclick=()=>{ this.buy(me,me.pos); SFX.good(); this.phase="roll"; this.settle(me); this.next(); };
-    if(g("#no")) g("#no").onclick=()=>{ this.say(`${me.e} ${esc(me.n)} ne prend pas ${MG_BOARD[me.pos].n}.`); this.phase="roll"; this.next(); };
-    app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.b; if(me.m<this.bcost(i)) return; me.m-=this.bcost(i); this.lv[i]++; this.say(`${me.e} ${esc(me.n)} construit un étage sur ${MG_BOARD[i].n}.`); SFX.good(); this.draw(); });
+    if(g("#roll")) g("#roll").onclick=()=>this.act("roll");
+    if(g("#yes")) g("#yes").onclick=()=>this.act("yes");
+    if(g("#no")) g("#no").onclick=()=>this.act("no");
+    app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.b; if(me.m<this.bcost(i)) return; this.act("b",i); });
     if(g("#menu")){ g("#menu").onclick=home; g("#again").onclick=()=>this.setup(); }
+    if(g("#rv")){ g("#rv").onclick=()=>net.set({ g:net.me.g+1, st:null, a:null }); g("#q").onclick=net.quit; }
+    HostNet.publish(this);
   }
 };
 
@@ -418,26 +355,33 @@ const MN = {
 MN.all = [...MN.sus, ...MN.obj, ...MN.room];
 MN.kind = c => MN.sus.includes(c)?"sus":MN.obj.includes(c)?"obj":"room";
 const Manoir = {
-  cfg: Object.assign({ ais:3 }, store.get("mn-cfg",{})),
+  cfg: Object.assign({ ais:3, oais:2 }, store.get("mn-cfg",{})),
+  title:"Le Manoir mystère", me:0, net:null,
   setup(){ const c=this.cfg;
-    render(`${hdr("Le Manoir mystère")}<section class="panel"><p style="margin:0">Un crime a eu lieu au manoir. Trois cartes sont cachées : <b>le coupable, l'objet et la pièce</b>. Les autres cartes sont distribuées. À ton tour, fais une hypothèse : le premier joueur qui a une des trois cartes t'en montre une en secret. Coche ton carnet, et quand tu es sûr·e de toi, <b>accuse</b>. Attention : une seule accusation, et si elle est fausse, tu as perdu !</p></section>
+    render(`${hdr("Le Manoir mystère")}<section class="panel"><p style="margin:0">Un crime a eu lieu au manoir. Trois cartes sont cachées : <b>le coupable, l'objet et la pièce</b>. Les autres cartes sont distribuées. À ton tour, fais une hypothèse : le premier joueur qui a une des trois cartes t'en montre une en secret. Coche ton carnet, et quand tu es sûr·e de toi, <b>accuse</b>. Attention : une seule accusation, et si elle est fausse, tu es éliminé·e (tu continues juste à montrer tes cartes) !</p></section>
       ${lvlPanel("mn")}
       <section class="panel"><p class="label">Enquêteurs IA</p><div class="chips">${[2,3,4].map(n=>`<button class="chip ${c.ais===n?"on":""}" data-ai="${n}">${n} IA</button>`).join("")}</div></section>
-      <button class="btn" id="go">Ouvrir l'enquête</button>`);
+      <div class="dz-mode"><button class="btn" id="go">🤖 Enquêter contre les IA</button><button class="btn sun" id="online">📱📱 En ligne à deux (avec ou sans IA)</button></div>`);
     onBack(home); bindLvl("mn",()=>this.setup());
     app.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>{ c.ais=+b.dataset.ai; store.set("mn-cfg",c); this.setup(); });
-    $("#go").onclick=()=>this.start(); },
-  start(){ this.lvl=lvlOf("mn"); const names=["Inspectrice Hulotte","Agent Castor","Détective Moka","Commissaire Pruneau"];
+    $("#go").onclick=()=>this.start();
+    $("#online").onclick=()=>HostNet.open(this,"manoir",
+      ()=>`<section class="panel"><p class="label">Enquêteurs IA en plus de vous deux</p><div class="chips">${[0,1,2,3].map(n=>`<button class="chip ${c.oais===n?"on":""}" data-oai="${n}">${n?n+" IA":"Aucune"}</button>`).join("")}</div></section>`,
+      again=>app.querySelectorAll("[data-oai]").forEach(b=>b.onclick=()=>{ c.oais=+b.dataset.oai; store.set("mn-cfg",c); again(); })); },
+  /* humans : les prénoms des joueurs humains (en ligne : l'hôte puis l'invité) */
+  start(humans){ if(!humans){ this.net=null; this.me=0; }
+    this.lvl=lvlOf("mn"); const names=["Inspectrice Hulotte","Agent Castor","Détective Moka","Commissaire Pruneau"];
+    const H=humans||[S.players[0]||"Toi"], nai=humans?this.cfg.oais:this.cfg.ais;
     this.sol=[MN.sus[rnd(6)], MN.obj[rnd(6)], MN.room[rnd(9)]];
     const deck=shuffle(MN.all.filter(c=>!this.sol.includes(c)));
-    this.P=[{ n:S.players[0]||"Toi", ai:false }, ...names.slice(0,this.cfg.ais).map(n=>({ n, ai:true }))];
+    this.P=[...H.map(n=>({ n, ai:false })), ...names.slice(0,nai).map(n=>({ n, ai:true }))];
     this.P.forEach(p=>{ p.hand=[]; p.out=false; });
     deck.forEach((c,k)=>this.P[k%this.P.length].hand.push(c));
     /* Connaissances de chaque IA : has[j][carte] = 1 (a la carte), 0 (ne l'a pas), undefined (on ne sait pas) ; et les « il a l'une de ces cartes » */
     this.P.forEach((p,i)=>{ if(!p.ai) return; p.has=this.P.map(()=>({})); p.ors=[];
       MN.all.forEach(c=>{ p.has[i][c]=p.hand.includes(c)?1:0; }); p.hand.forEach(c=>this.P.forEach((_,j)=>{ if(j!==i) p.has[j][c]=0; })); });
-    this.note={}; this.P[0].hand.forEach(c=>this.note[c]="✋");
-    this.pick={ sus:null, obj:null, room:null }; this.log=[]; this.turn=0; this.over=null; this.draw(); },
+    this.gid=rnd(1e9); this.log=[]; this.turn=0; this.phase="pick"; this.over=null; this.fresh(); this.draw(); },
+  fresh(){ this.note={}; this.P[this.me].hand.forEach(c=>this.note[c]="✋"); this.pick={ sus:null, obj:null, room:null }; this.seen=0; },
   /* Une hypothèse : renvoie { j, card } (qui a montré quoi) ; met à jour les connaissances des IA */
   suggest(i, trio){ const n=this.P.length, passed=[];
     for(let k=1;k<n;k++){ const j=(i+k)%n, have=this.P[j].hand.filter(c=>trio.includes(c));
@@ -464,45 +408,95 @@ const Manoir = {
   cands(p){ const free=c=>this.P.every((_,j)=>p.has[j][c]===0); const out={};
     for(const k of ["sus","obj","room"]){ const L=MN[k]; const sure=L.filter(free); const owned=c=>this.P.some((_,j)=>p.has[j][c]===1); out[k]=sure.length===1?sure:L.filter(c=>!owned(c)); }
     return out; },
+  /* Journal : chaque ligne a un texte public, et parfois un texte privé pour un joueur (to) */
+  say(t, to=-1, priv="", card=""){ this.log.push({ t, to, priv, card }); if(this.log.length>40) this.log.shift(); },
+  said(i, trio, r){ const p=this.P[i], q=`${p.n} : « ${trio[0]}, avec ${trio[1]}, dans ${trio[2]} ».`;
+    if(r.j<0) return this.say(`${q} Personne ne peut répondre !`);
+    const shower=this.P[r.j];
+    const pass=r.passed.length?` (Rien chez : ${r.passed.map(x=>this.P[x].n).join(", ")}.)`:"";
+    if(!p.ai) this.say(`${q} ${shower.n} montre une carte.`, i, `${q} ${shower.n} te montre : « ${r.card} ».${pass}`, r.card);
+    if(!shower.ai) this.say(`${q} ${shower.n} montre une carte.`, r.j, `${q} Tu montres « ${r.card} ».`);
+    if(p.ai&&shower.ai) this.say(`${q} ${shower.n} montre une carte.`); },
   aiTurn(i){ const p=this.P[i], c=this.cands(p), L=this.lvl;
     if(["sus","obj","room"].every(k=>c[k].length===1)){ const trio=[c.sus[0],c.obj[0],c.room[0]]; const ok=trio.every((x,k)=>x===this.sol[k]);
       if(L==="facile"&&Math.random()<.5){ /* l'IA facile hésite */ } else {
-        this.log.push(`⚖️ ${p.n} accuse : ${trio.join(", ")}… ${ok?"et c'est la bonne réponse !":"et se trompe ! Éliminé·e."}`);
-        if(ok){ this.over={ win:false, who:p.n }; return; } p.out=true; return; } }
+        this.say(`⚖️ ${p.n} accuse : ${trio.join(", ")}… ${ok?"et c'est la bonne réponse !":"et se trompe ! Éliminé·e."}`);
+        if(ok){ this.over={ w:i }; return; } p.out=true; return; } }
     const pickK=k=>{ const L2=c[k]; if(L==="facile") return MN[k][rnd(MN[k].length)];
       if(L==="extreme"&&L2.length===1&&Math.random()<.7){ const own=p.hand.filter(x=>MN.kind(x)===k); if(own.length) return own[rnd(own.length)]; }
       return L2[rnd(L2.length)]; };
-    const trio=[pickK("sus"),pickK("obj"),pickK("room")], r=this.suggest(i,trio);
-    this.log.push(`${p.n} : « ${trio[0]}, avec ${trio[1]}, dans ${trio[2]} ».${r.j<0?" Personne ne peut répondre !":r.j===0?` Tu montres « ${r.card} ».`:` ${this.P[r.j].n} montre une carte.`}`); },
-  myGuess(){ const t=[this.pick.sus,this.pick.obj,this.pick.room], r=this.suggest(0,t);
-    if(r.j>0){ this.note[r.card]="👁"; this.res=`${this.P[r.j].n} te montre : <b>${r.card}</b>.`; }
-    else this.res=`Personne n'a ces cartes${t.some(c=>this.P[0].hand.includes(c))?" (à part toi)":""} !`;
-    this.res+=r.passed.length?` <span class="mute">Pas de carte chez : ${r.passed.filter(x=>x!==0).map(x=>this.P[x].n).join(", ")||"personne"}.</span>`:"";
-    this.log=[]; this.phase="result"; SFX.reveal(); this.draw(); },
-  runAIs(){ this.log=[]; for(let i=1;i<this.P.length&&!this.over;i++) if(!this.P[i].out) this.aiTurn(i);
-    if(!this.over&&this.P.slice(1).every(p=>p.out)) this.over={ win:true, who:this.P[0].n, by:"elim" };
-    this.phase="ais"; this.draw(); },
-  accuse(){ const t=[this.pick.sus,this.pick.obj,this.pick.room], ok=t.every((x,k)=>x===this.sol[k]); this.over={ win:ok, who:ok?this.P[0].n:null, mine:true }; this.draw(); },
-  draw(){ const ph=this.phase||"pick", pk=this.pick, ready=pk.sus&&pk.obj&&pk.room;
+    const trio=[pickK("sus"),pickK("obj"),pickK("room")]; this.said(i,trio,this.suggest(i,trio)); },
+  /* Passe au prochain enquêteur humain encore en lice ; les IA jouent leur tour au passage */
+  nextTurn(){ const n=this.P.length;
+    for(let guard=0; guard<n*2&&!this.over; guard++){
+      if(!this.P.some(p=>!p.ai&&!p.out)){ this.over={ w:-1 }; break; }
+      const alive=this.P.filter(p=>!p.out); if(alive.length===1){ this.over={ w:this.P.indexOf(alive[0]), elim:true }; break; }
+      this.turn=(this.turn+1)%n; const p=this.P[this.turn]; if(p.out) continue;
+      if(p.ai){ this.aiTurn(this.turn); continue; }
+      break; }
+    this.phase="pick"; this.draw(); },
+  act(t, trio){ if(this.net&&!this.net.host) return HostNet.send(this,{ t, trio }); this.doAct(this.me,t,trio); },
+  remote(who, a){ this.doAct(who,a.t,a.trio); },
+  doAct(who, t, trio){ if(this.over||who!==this.turn) return this.draw();
+    const ok3=trio&&trio.length===3&&MN.sus.includes(trio[0])&&MN.obj.includes(trio[1])&&MN.room.includes(trio[2]);
+    if(t==="ask"&&this.phase==="pick"&&ok3){ this.said(who,trio,this.suggest(who,trio)); this.phase="result"; SFX.reveal(); return this.draw(); }
+    if(t==="cont"&&this.phase==="result") return this.nextTurn();
+    if(t==="acc"&&this.phase==="pick"&&ok3){ const p=this.P[who], good=trio.every((x,k)=>x===this.sol[k]);
+      this.say(`⚖️ ${p.n} accuse : ${trio.join(", ")}… ${good?"et c'est la bonne réponse !":"et se trompe ! Éliminé·e."}`);
+      if(good){ this.over={ w:who }; return this.draw(); } p.out=true; return this.nextTurn(); }
+    this.draw(); },
+  snap(){ return { gid:this.gid, P:this.P.map(({ n, ai, out, hand })=>({ n, ai, out, hand })), turn:this.turn, phase:this.phase, log:this.log, over:this.over, sol:this.over?this.sol:null, lvl:this.lvl }; },
+  load(st){ const fresh=st.gid!==this.gid; Object.assign(this,{ gid:st.gid, P:st.P, turn:st.turn, phase:st.phase, log:st.log, over:st.over, sol:st.sol, lvl:st.lvl });
+    if(fresh) this.fresh(); },
+  draw(){ const me=this.me, my=this.P[me], ph=this.phase, mine=this.turn===me&&!this.over&&!my.out, pk=this.pick, ready=pk.sus&&pk.obj&&pk.room;
+    this.log.forEach(e=>{ if(e.to===me&&e.card&&!this.note[e.card]) this.note[e.card]="👁"; });
+    const uniq=[]; this.log.forEach((e,k)=>{ const l=e.to===me?e.priv:e.t; if(e.to>=0&&e.to!==me&&this.log.some((f,x)=>x!==k&&f.t===e.t&&f.to===me)) return; if(uniq[uniq.length-1]!==l) uniq.push(l); });
+    const recent=uniq.slice(-6);
     const chips=k=>`<div class="chips">${MN[k].map(c=>`<button class="chip ${pk[k]===c?"on":""}" data-k="${k}" data-c="${esc(c)}">${c}${this.note[c]?" "+this.note[c]:""}</button>`).join("")}</div>`;
-    const nb=`<details class="panel" ${ph==="pick"?"":"open"}><summary>📒 Mon carnet</summary><table class="nb">${["sus","obj","room"].map(k=>`<tr class="h"><td colspan="2">${MN.E[k]} ${{sus:"Suspects",obj:"Objets",room:"Pièces"}[k]}</td></tr>${MN[k].map(c=>`<tr><td>${c}</td><td class="m" data-n="${esc(c)}">${this.note[c]||"·"}</td></tr>`).join("")}`).join("")}</table><p class="mute small" style="margin:8px 0 0">✋ dans ta main · 👁 vue · touche une case pour noter ❌ ou ❓</p></details>`;
+    const nb=`<details class="panel" ${ph==="pick"&&mine?"":"open"}><summary>📒 Mon carnet</summary><table class="nb">${["sus","obj","room"].map(k=>`<tr class="h"><td colspan="2">${MN.E[k]} ${{sus:"Suspects",obj:"Objets",room:"Pièces"}[k]}</td></tr>${MN[k].map(c=>`<tr><td>${c}</td><td class="m" data-n="${esc(c)}">${this.note[c]||"·"}</td></tr>`).join("")}`).join("")}</table><p class="mute small" style="margin:8px 0 0">✋ dans ta main · 👁 vue · touche une case pour noter ❌ ou ❓</p></details>`;
+    const journal=t=>recent.length?`<section class="panel"><p class="label">${t}</p>${recent.map(l=>`<p class="small" style="margin:0 0 6px">${esc(l)}</p>`).join("")}</section>`:"";
     let body;
-    if(this.over){ const s=this.sol; body=`<div class="secret ${this.over.win?"shown":"imp"} pop"><div class="big">${this.over.win?"Affaire résolue, bravo !":this.over.mine?"Mauvaise accusation…":`${esc(this.over.who)} a résolu l'affaire`}</div><p style="margin:0;font-weight:700">C'était ${s[0]}, avec ${s[1]}, dans ${s[2]}.</p></div>
-      ${this.log.length?`<section class="panel small">${this.log.map(l=>`<p style="margin:0 0 6px">${esc(l)}</p>`).join("")}</section>`:""}
-      <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Nouvelle enquête</button></div>`; }
-    else if(ph==="result") body=`<section class="panel"><p style="margin:0">${this.res}</p></section><button class="btn" id="cont">Au tour des IA</button>`;
-    else if(ph==="ais") body=`<section class="panel"><p class="label">Pendant ce temps…</p>${this.log.map(l=>`<p class="small" style="margin:0 0 6px">${esc(l)}</p>`).join("")||"<p style='margin:0'>Rien de neuf.</p>"}</section><button class="btn sun" id="mine">À toi d'enquêter</button>`;
-    else body=`<section class="panel"><p class="label">${MN.E.sus} Qui ?</p>${chips("sus")}<p class="label" style="margin-top:14px">${MN.E.obj} Avec quoi ?</p>${chips("obj")}<p class="label" style="margin-top:14px">${MN.E.room} Où ?</p>${chips("room")}</section>
+    if(this.over){ const s=this.sol||[], w=this.over.w, win=w===me;
+      body=`<div class="secret ${win?"shown":"imp"} pop"><div class="big">${win?"Affaire résolue, bravo !":w>=0?`${esc(this.P[w].n)} a résolu l'affaire`:my.out?"Mauvaise accusation…":"Personne n'a trouvé…"}</div>${s.length?`<p style="margin:0;font-weight:700">C'était ${s[0]}, avec ${s[1]}, dans ${s[2]}.</p>`:""}</div>
+      ${journal("Derniers tours")}
+      ${this.net?`<div class="row"><button class="btn alt" id="q">Quitter</button><button class="btn sun" id="rv">Revanche !</button></div>`:`<div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Nouvelle enquête</button></div>`}`; }
+    else if(!mine) body=`${my.out?`<section class="panel"><p style="margin:0">Tu es éliminé·e : tu continues seulement à montrer tes cartes.</p></section>`:""}<div class="dz-turn">${esc(this.P[this.turn].n)} enquête…</div>${journal("Pendant ce temps…")}`;
+    else if(ph==="result") body=`<section class="panel"><p style="margin:0">${esc(recent[recent.length-1]||"")}</p></section><button class="btn" id="cont">Continuer</button>`;
+    else body=`${journal("Pendant ce temps…")}<section class="panel"><p class="label">${MN.E.sus} Qui ?</p>${chips("sus")}<p class="label" style="margin-top:14px">${MN.E.obj} Avec quoi ?</p>${chips("obj")}<p class="label" style="margin-top:14px">${MN.E.room} Où ?</p>${chips("room")}</section>
       <div class="row"><button class="btn alt" id="acc" ${ready?"":"disabled"}>⚖️ Accuser</button><button class="btn sun" id="ask" ${ready?"":"disabled"}>🔎 Enquêter</button></div>`;
-    render(`${hdr("Le Manoir mystère")}<div class="sbar" style="flex-wrap:wrap"><span>🤖 Niveau ${(LVLS.find(l=>l[0]===this.lvl)||[])[1]}</span>${this.P.slice(1).map(p=>`<span style="${p.out?"opacity:.4;text-decoration:line-through":""}">${esc(p.n)}</span>`).join("")}</div>
-      <section class="panel small"><p style="margin:0">Tes cartes : <b>${this.P[0].hand.join(", ")}</b></p></section>${body}${nb}`);
-    onBack(()=>this.setup());
+    render(`${hdr("Le Manoir mystère")}<div class="sbar" style="flex-wrap:wrap"><span>🤖 Niveau ${(LVLS.find(l=>l[0]===this.lvl)||[])[1]}</span>${this.P.map((p,k)=>k===me?"":`<span class="${k===this.turn&&!this.over?"on":""}" style="${p.out?"opacity:.4;text-decoration:line-through":""}">${p.ai?"":"👤 "}${esc(p.n)}</span>`).join("")}</div>
+      <section class="panel small"><p style="margin:0">Tes cartes : <b>${my.hand.join(", ")}</b></p></section>${body}${nb}`);
+    const net=this.net; onBack(net?net.quit:()=>this.setup());
     app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ pk[b.dataset.k]=b.dataset.c; SFX.tap(); this.draw(); });
     app.querySelectorAll("[data-n]").forEach(td=>td.onclick=()=>{ const c=td.dataset.n, v=this.note[c]; if(v==="✋") return; this.note[c]=v==="❌"?"❓":v==="❓"?"":"❌"; if(!this.note[c]) delete this.note[c]; this.draw(); });
-    const on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
-    on("#ask",()=>this.myGuess()); on("#cont",()=>this.runAIs()); on("#mine",()=>{ this.phase="pick"; this.draw(); });
-    on("#acc",()=>{ const b=$("#acc"); if(b.dataset.sure) return this.accuse(); b.dataset.sure=1; b.textContent="Sûr·e ? Touche encore"; });
+    const on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; }, trio=()=>[pk.sus,pk.obj,pk.room];
+    on("#ask",()=>this.act("ask",trio())); on("#cont",()=>this.act("cont"));
+    on("#acc",()=>{ const b=$("#acc"); if(b.dataset.sure) return this.act("acc",trio()); b.dataset.sure=1; b.textContent="Sûr·e ? Touche encore"; });
     on("#menu",home); on("#again",()=>this.setup());
-    if(this.over) this.over.win?SFX.win():SFX.end();
+    if(net) on("#rv",()=>net.set({ g:net.me.g+1, st:null, a:null })), on("#q",net.quit);
+    if(this.over&&!this.overSnd){ this.overSnd=this.gid; this.over.w===me?SFX.win():SFX.end(); }
+    if(!this.over) this.overSnd=0;
+    HostNet.publish(this);
   }
+};
+
+/* =====================================================================
+   En ligne pour Magnat et Le Manoir mystère : l'hôte fait tourner la partie (et les IA) et publie l'état ;
+   l'invité affiche cet état et envoie ses actions.
+   ===================================================================== */
+const HostNet = {
+  open(G, key, options, bindOptions){ G.ng=-1; Duel.lobby({ key, title:G.title, back:()=>G.setup(), options, bindOptions,
+      init:()=>({ st:null, a:null }), fresh:(c,g)=>({ g, st:null, a:null }), view:c=>HostNet.view(G,c) }); },
+  view(G, c){ G.net=c; const { me, opp }=c;
+    const r=Duel.rematch(c,null); if(r){ render(`${hdr(G.title)}${r.html}`); onBack(c.quit); r.bind(); return; }
+    if(c.host){ G.me=0;
+      if(G.ng!==me.g||!G.P){ G.ng=me.g; G.lastK=0; G.start([me.n, opp.n]); return; }
+      const a=opp.a; if(a&&a.g===me.g&&a.k>G.lastK){ G.lastK=a.k; return G.remote(1,a); }
+      return G.draw(); }
+    G.me=1; const st=opp.st;
+    if(!st||st.g!==me.g){ render(`${hdr(G.title)}<div class="secret pop"><div class="big">Presque prêt…</div><p class="mute" style="margin:0">${esc(opp.n)} prépare la partie.</p></div><button class="btn alt" id="q">Quitter</button>`); onBack(c.quit); $("#q").onclick=c.quit; return; }
+    G.load(st); G.draw(); },
+  publish(G){ const c=G.net; if(!c||!c.host||!Duel.rm||Duel.o.key!==(G===Magnat?"magnat":"manoir")) return;
+    Duel.me={ ...Duel.me, st:{ ...G.snap(), g:Duel.me.g } }; Duel.rm.presence(Duel.me).catch(()=>{}); },
+  send(G, a){ const c=G.net, prev=c.me.a, k=(prev&&prev.g===c.me.g?prev.k:0)+1; c.set({ a:{ ...a, k, g:c.me.g } }); }
 };
