@@ -1,37 +1,17 @@
 /* Arène : les jeux de plateau à deux du coin Solo.
-   Échecs, Dames, Reversi, Awalé, Pipopipette, Cinq en ligne et Huit américain se jouent :
+   Échecs, Dames, Reversi et Dernière carte se jouent :
    contre l'IA (facile, moyen, difficile, extrême), à deux sur le même téléphone, ou en ligne (chacun son téléphone).
    Un coup = son numéro dans la liste des coups possibles : en ligne, on partage seulement la liste de ces numéros. */
 GAMES.push(
-  { id:"awale", cat:"solo", name:"Awalé", color:"#d9a05b", min:0, max:2, net:true, desc:"Le grand jeu de graines africain : sème, encercle et récolte plus de 24 graines. Contre l'IA, à deux ou en ligne.", start:()=>Awale.setup() },
-  { id:"pipo", cat:"solo", name:"Pipopipette", color:"#5cc8ff", min:0, max:2, net:true, desc:"Relie les points : qui ferme un carré le gagne et rejoue. Le piège : ne pas offrir de chaîne à l'autre !", start:()=>Pipo.setup() },
-  { id:"cinq", cat:"solo", name:"Cinq en ligne", color:"#ff7ae0", min:0, max:2, net:true, desc:"Sur une grande grille de 15×15, le premier ou la première qui aligne 5 pierres gagne.", start:()=>Cinq.setup() },
-  { id:"huit", cat:"solo", name:"Huit américain", color:"#ff5c5c", min:0, max:1, net:true, desc:"Le jeu de cartes où l'on pose même couleur ou même valeur. Le 8 change la couleur. Vide ta main en premier !", start:()=>Huit.setup() }
+  { id:"dcarte", cat:"solo", name:"Dernière carte", color:"#ff3d5e", min:0, max:1, net:true, desc:"Le jeu de cartes de couleurs : +2, +4, passe ton tour, inversion et joker. N'oublie pas de crier « Dernière carte ! ». Contre l'IA ou en ligne.", start:()=>DCarte.setup() }
 );
 /* Les jeux à deux qui ont déjà une IA apparaissent aussi dans la catégorie Solo */
 GAMES.forEach(g=>{ if(["quatre","morpion","navale"].includes(g.id)) g.also=["solo"]; });
-Object.assign(TITLES, { awale:["","Awalé"], pipo:["","Pipopipette"], cinq:["Cinq","en ligne"], huit:["Huit","américain"] });
-Object.assign(ICONS, { awale:"🌰", pipo:"🔲", cinq:"⚫", huit:"🃏" });
-Object.assign(NEON, { awale:"#d9a05b", pipo:"#5cc8ff", cinq:"#ff7ae0", huit:"#ff5c5c" });
+Object.assign(TITLES, { dcarte:["Dernière","carte"] });
+Object.assign(ICONS, { dcarte:"🟥" });
+Object.assign(NEON, { dcarte:"#ff3d5e" });
 
 (()=>{ const st=document.createElement("style"); st.textContent=`
-.aw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px;border-radius:22px;background:linear-gradient(#8a5a2b,#6b421c);box-shadow:inset 0 2px 8px rgba(0,0,0,.5);width:min(100%,460px);margin:0 auto}
-.aw button{aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 40%,#4a2c10,#5e3a18);box-shadow:inset 0 3px 6px rgba(0,0,0,.6);color:#ffe9c2;font-weight:800;font-size:clamp(14px,4.6vw,20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:2px;position:relative}
-.aw button i{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;max-width:80%;font-style:normal;font-size:7px;line-height:1;color:#f3c77f}
-.aw .tgt{box-shadow:inset 0 3px 6px rgba(0,0,0,.6),0 0 0 3px var(--gold)}.aw .last{outline:3px solid rgba(255,197,61,.7)}
-.aw .sep{grid-column:1/-1;height:2px;background:rgba(0,0,0,.35);border-radius:2px}
-.pp{display:grid;width:min(100%,420px);aspect-ratio:1;margin:0 auto;touch-action:manipulation}
-.pp .ppd{background:var(--ink);border-radius:50%;margin:2px}
-.pp .h,.pp .v{border:0;padding:0;background:transparent;position:relative;cursor:pointer}
-.pp .h::after,.pp .v::after{content:"";position:absolute;border-radius:4px;background:rgba(255,255,255,.1)}
-.pp .h::after{left:0;right:0;top:calc(50% - 3px);height:6px}.pp .v::after{top:0;bottom:0;left:calc(50% - 3px);width:6px}
-.pp .on::after{background:var(--ink)}.pp .lst::after{background:var(--gold)}
-.pp .h:not(.on):hover::after,.pp .v:not(.on):hover::after{background:rgba(255,197,61,.45)}
-.pp .bx{display:flex;align-items:center;justify-content:center;font-size:clamp(16px,6vw,28px);border-radius:6px;margin:3px}
-.c5{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);width:min(100%,460px);aspect-ratio:1;margin:0 auto;background:#e3b96f;border-radius:10px;padding:4px;touch-action:manipulation}
-.c5 button{border:0;padding:0;background:linear-gradient(#7a5426,#7a5426) center/100% 1px no-repeat,linear-gradient(#7a5426,#7a5426) center/1px 100% no-repeat;display:flex;align-items:center;justify-content:center;cursor:pointer;min-width:0}
-.c5 .st{width:86%;height:86%;border-radius:50%}.c5 .s0{background:radial-gradient(circle at 35% 35%,#666,#111)}.c5 .s1{background:radial-gradient(circle at 35% 35%,#fff,#cfc8b8)}
-.c5 .last .st{box-shadow:0 0 0 2px var(--red)}.c5 .win .st{box-shadow:0 0 0 3px var(--gold)}
 .h8{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto;width:min(100%,470px)}
 .h8c{width:52px;height:74px;border-radius:9px;background:var(--ivory);color:#1a1a1a;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:800;font-size:20px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.35);padding:0}
 .h8c i{font-style:normal;font-size:22px}.h8c.r{color:#d62839}.h8c.off{opacity:.45}.h8c.ok{outline:3px solid var(--gold);transform:translateY(-4px)}
@@ -199,145 +179,7 @@ const Reversi = Arena({
 });
 
 /* =====================================================================
-   Awalé (règles de l'abapa) : 6 trous chacun, 4 graines par trou
-   ===================================================================== */
-const AW = {
-  init:()=>({ b:Array(12).fill(4), sc:[0,0], p:0, n:0 }),
-  side:(p,i)=>p===0?i<6:i>=6,
-  sow(s, i){ const b=s.b.slice(), sc=s.sc.slice(), p=s.p; let n=b[i], j=i; b[i]=0;
-    while(n>0){ j=(j+1)%12; if(j===i) continue; b[j]++; n--; }
-    const caps=[]; let k=j; while(!AW.side(p,k)&&(b[k]===2||b[k]===3)){ caps.push(k); k=(k+11)%12; }
-    const oppLeft=b.reduce((a,v,x)=>a+(AW.side(p,x)?0:v),0), got=caps.reduce((a,x)=>a+b[x],0);
-    if(caps.length&&got<oppLeft){ caps.forEach(x=>b[x]=0); sc[p]+=got; }   /* on ne peut pas affamer l'autre d'un coup */
-    return { b, sc, p:1-p, n:s.n+1, last:i }; },
-  moves(s){ const p=s.p, mine=[...Array(6).keys()].map(x=>x+(p?6:0)).filter(i=>s.b[i]>0);
-    const oppEmpty=s.b.every((v,x)=>AW.side(p,x)||v===0);
-    return oppEmpty?mine.filter(i=>{ const n=AW.sow(s,i); return n.b.some((v,x)=>!AW.side(p,x)&&v>0); }):mine; },
-  /* Fin : 25 graines, ou plus de coup possible (chacun garde les graines de son côté), ou partie trop longue */
-  final(s){ const sc=s.sc.slice(); s.b.forEach((v,x)=>sc[x<6?0:1]+=v); return sc; },
-  result(s){ if(s.sc[0]>=25) return { win:0, why:`${s.sc[0]} graines` }; if(s.sc[1]>=25) return { win:1, why:`${s.sc[1]} graines` };
-    if(AW.moves(s).length&&s.n<300) return null;
-    const sc=AW.final(s); return sc[0]===sc[1]?{ draw:true, why:"24 à 24" }:{ win:sc[0]>sc[1]?0:1, why:`${Math.max(...sc)} à ${Math.min(...sc)}` }; }
-};
-const Awale = Arena({
-  key:"aw", name:"Awalé", sides:["🟤 Le bas (commence)","🟠 Le haut"], sym:k=>k?"🟠":"🟤",
-  rules:"Chacun a 6 trous de son côté. À ton tour, prends toutes les graines d'un de tes trous et sème-les une par une dans les trous suivants, dans le sens inverse des aiguilles d'une montre. Si ta dernière graine tombe chez l'autre et y fait <b>2 ou 3 graines</b>, tu les récoltes, ainsi que celles des trous précédents qui ont aussi 2 ou 3 graines. Interdit d'affamer l'autre : s'il n'a plus rien, tu dois lui donner des graines. Le premier ou la première à <b>25 graines</b> gagne.",
-  init:()=>AW.init(), moves:s=>AW.moves(s), apply:(s,i)=>AW.sow(s,i), turn:s=>s.p, result:s=>AW.result(s),
-  count:(s,k)=>`${s.sc[k]} 🌰`,
-  best:(s,lvl,ms)=>{ const ev=(x,me)=>(x.sc[me]-x.sc[1-me])*10+(x.b.reduce((a,v,i)=>a+(AW.side(me,i)?v:-v),0))*.5;
-    if(lvl==="facile") return Math.random()<.5?rnd(ms.length):AIS.pick(AwaleDef,s,ms,1,0,ev,6);
-    const c={ moyen:[3,0,8], difficile:[6,1500,0], extreme:[16,2800,0] }[lvl]; return AIS.pick(AwaleDef,s,ms,c[0],c[1],ev,c[2]); },
-  view:(s,o)=>{ const v=o.seat, top=v?[5,4,3,2,1,0]:[11,10,9,8,7,6], bot=v?[6,7,8,9,10,11]:[0,1,2,3,4,5], tg={}; o.ms.forEach((i,k)=>tg[i]=k);
-    const pit=i=>`<button ${tg[i]!==undefined?`data-mv="${tg[i]}"`:""} class="${tg[i]!==undefined?"tgt":""} ${o.last===i?"last":""}" aria-label="Trou ${i+1}, ${s.b[i]} graines">${s.b[i]}<i>${"●".repeat(Math.min(s.b[i],12))}</i></button>`;
-    return `<div class="aw">${top.map(pit).join("")}<div class="sep"></div>${bot.map(pit).join("")}</div>`; }
-});
-const AwaleDef = Awale.def;
-
-/* =====================================================================
-   Pipopipette : 4×4 carrés à fermer
-   ===================================================================== */
-const PP = { N:4 };
-(()=>{ const N=PP.N; PP.NE=2*N*(N+1); PP.BE=[]; PP.EB=Array.from({length:PP.NE},()=>[]);
-  for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const b=r*N+c, e=[r*N+c,(r+1)*N+c,N*(N+1)+r*(N+1)+c,N*(N+1)+r*(N+1)+c+1]; PP.BE.push(e); e.forEach(x=>PP.EB[x].push(b)); }
-  PP.P2=[...Array(PP.NE).keys()].map(i=>2**i); })();
-Object.assign(PP, {
-  init:()=>({ e:Array(PP.NE).fill(0), own:Array(PP.N*PP.N).fill(-1), sc:[0,0], p:0 }),
-  moves:s=>{ const out=[]; s.e.forEach((v,i)=>{ if(!v) out.push(i); }); return out; },
-  apply(s, i){ const e=s.e.slice(), own=s.own.slice(), sc=s.sc.slice(); e[i]=1; let got=0;
-    for(const b of PP.EB[i]) if(PP.BE[b].every(x=>e[x])){ own[b]=s.p; sc[s.p]++; got++; }
-    return { e, own, sc, p:got?s.p:1-s.p, last:i }; },
-  result(s){ if(s.e.some(v=>!v)) return null; return s.sc[0]===s.sc[1]?{ draw:true }:{ win:s.sc[0]>s.sc[1]?0:1, why:`${Math.max(...s.sc)} carrés à ${Math.min(...s.sc)}` }; },
-  sides:(e,b)=>PP.BE[b].reduce((a,x)=>a+e[x],0),
-  /* Nombre de carrés que l'autre pourrait ramasser d'affilée si je joue i */
-  gift(s, i){ const e=s.e.slice(); e[i]=1; let n=0, go=true;
-    if(PP.EB[i].some(b=>PP.sides(e,b)===4)) return -1;
-    while(go){ go=false; for(let x=0;x<PP.NE;x++){ if(e[x]) continue; if(PP.EB[x].some(b=>PP.sides(e,b)===3)){ e[x]=1; n+=PP.EB[x].filter(b=>PP.sides(e,b)===4).length; go=true; } } }
-    return n; },
-  /* Résolution exacte de la fin de partie (valeur = carrés gagnés en plus par celui qui joue) */
-  solve(s, limit){ const e=s.e.slice(), cnt=PP.BE.map(b=>b.reduce((a,x)=>a+e[x],0)), memo=new Map(); let key=0, steps=0, dead=Date.now()+limit;
-    e.forEach((v,i)=>{ if(v) key+=PP.P2[i]; });
-    const step=i=>{ e[i]=1; key+=PP.P2[i]; let got=0; for(const b of PP.EB[i]) if(++cnt[b]===4) got++; return got; };
-    const undo=i=>{ e[i]=0; key-=PP.P2[i]; for(const b of PP.EB[i]) cnt[b]--; };
-    const rec=()=>{ const m=memo.get(key); if(m!==undefined) return m; if((++steps&4095)===0&&Date.now()>dead) throw 0;
-      let best=-Infinity; for(let i=0;i<PP.NE;i++){ if(e[i]) continue; const g=step(i), v=g?g+rec():-rec(); undo(i); if(v>best) best=v; }
-      if(best===-Infinity) best=0; memo.set(key,best); return best; };
-    try{ let bestV=-Infinity, pick=[]; for(let i=0;i<PP.NE;i++){ if(e[i]) continue; const g=step(i), v=g?g+rec():-rec(); undo(i); if(v>bestV){ bestV=v; pick=[i]; } else if(v===bestV) pick.push(i); }
-      return pick[rnd(pick.length)]; }catch(x){ return null; } }
-});
-const Pipo = Arena({
-  key:"pp", name:"Pipopipette", sides:["🔵 Les bleus (commencent)","🔴 Les rouges"], sym:k=>k?"🔴":"🔵",
-  rules:"À ton tour, trace un trait entre deux points voisins. Si ton trait <b>ferme un carré</b>, il est à toi et tu <b>rejoues</b>. Quand tous les traits sont tracés, celui ou celle qui a le plus de carrés gagne. Le piège : éviter de tracer le 3<sup>e</sup> côté d'un carré, sinon l'autre le ferme… et souvent toute une chaîne avec !",
-  init:()=>PP.init(), moves:s=>PP.moves(s), apply:(s,i)=>PP.apply(s,i), turn:s=>s.p, result:s=>PP.result(s),
-  count:(s,k)=>`${s.sc[k]} ◼︎`,
-  hint:s=>s.last!=null&&PP.EB[s.last].some(b=>s.own[b]>=0)?"Carré fermé : on rejoue !":"",
-  best:(s,lvl,ms)=>{ const free=ms, sides=b=>PP.sides(s.e,b), K=i=>ms.indexOf(i);
-    const capt=free.filter(i=>PP.EB[i].some(b=>sides(b)===3)), safe=free.filter(i=>PP.EB[i].every(b=>sides(b)<2));
-    const minGift=()=>{ let best=Infinity, pick=[]; for(const i of free){ const g=PP.gift(s,i); if(g<best){ best=g; pick=[i]; } else if(g===best) pick.push(i); } return pick[rnd(pick.length)]; };
-    if(lvl==="facile"){ if(capt.length&&Math.random()<.6) return K(capt[rnd(capt.length)]); if(safe.length&&Math.random()<.6) return K(safe[rnd(safe.length)]); return rnd(ms.length); }
-    if(lvl==="moyen"){ if(capt.length) return K(capt[0]); if(safe.length) return K(safe[rnd(safe.length)]); return rnd(ms.length); }
-    const lim=lvl==="extreme"?18:11; if(free.length<=lim){ const x=PP.solve(s, lvl==="extreme"?2500:1200); if(x!=null) return K(x); }
-    if(capt.length) return K(capt[0]); if(safe.length) return K(safe[rnd(safe.length)]); return K(minGift()); },
-  view:(s,o)=>{ const N=PP.N, tg={}; o.ms.forEach((i,k)=>tg[i]=k); const cells=[];
-    for(let R=0;R<=2*N;R++) for(let C=0;C<=2*N;C++){ const r=R>>1, c=C>>1;
-      if(R%2===0&&C%2===0) cells.push(`<i class="ppd"></i>`);
-      else if(R%2===0){ const i=r*N+c; cells.push(`<button ${tg[i]!==undefined?`data-mv="${tg[i]}"`:""} class="h ${s.e[i]?"on":""} ${s.last===i?"lst":""}" aria-label="Trait horizontal ${i}"></button>`); }
-      else if(C%2===0){ const i=N*(N+1)+r*(N+1)+c; cells.push(`<button ${tg[i]!==undefined?`data-mv="${tg[i]}"`:""} class="v ${s.e[i]?"on":""} ${s.last===i?"lst":""}" aria-label="Trait vertical ${i}"></button>`); }
-      else { const b=r*N+c, w=s.own[b]; cells.push(`<div class="bx" style="${w>=0?`background:${w?"rgba(255,92,92,.35)":"rgba(92,200,255,.35)"}`:""}">${w>=0?(w?"🔴":"🔵"):""}</div>`); } }
-    const tpl=`repeat(${N},14px 1fr) 14px`;
-    return `<div class="pp" style="grid-template-columns:${tpl};grid-template-rows:${tpl}">${cells.join("")}</div>`; }
-});
-
-/* =====================================================================
-   Cinq en ligne : 15×15, les noirs commencent, 5 pierres (ou plus) alignées gagnent
-   ===================================================================== */
-const C5 = { N:15, D:[[0,1],[1,0],[1,1],[1,-1]],
-  init:()=>({ b:Array(225).fill(-1), p:0, n:0, last:-1 }),
-  moves:s=>{ const out=[]; for(let i=0;i<225;i++) if(s.b[i]<0) out.push(i); return out; },
-  apply:(s,i)=>{ const b=s.b.slice(); b[i]=s.p; return { b, p:1-s.p, n:s.n+1, last:i }; },
-  in:(r,c)=>r>=0&&r<15&&c>=0&&c<15,
-  five(b, i, q){ const r=i/15|0, c=i%15;
-    for(const [dr,dc] of C5.D){ const cells=[i]; for(const sg of [1,-1]){ let rr=r+dr*sg, cc=c+dc*sg; while(C5.in(rr,cc)&&b[rr*15+cc]===q){ cells.push(rr*15+cc); rr+=dr*sg; cc+=dc*sg; } } if(cells.length>=5) return cells; }
-    return null; },
-  result(s){ if(s.last<0) return null; const w=C5.five(s.b,s.last,s.b[s.last]); if(w) return { win:s.b[s.last], line:w }; return s.n>=225?{ draw:true }:null; },
-  pat(n, open){ if(n>=5) return 1e6; if(!open) return 0; if(n===4) return open===2?1e5:1.2e4; if(n===3) return open===2?6e3:400; if(n===2) return open===2?300:40; return open===2?10:3; },
-  /* Valeur d'une case vide pour le joueur q (ce que ça lui rapporte d'y jouer) */
-  score(b, i, q){ const r=i/15|0, c=i%15; let t=0;
-    for(const [dr,dc] of C5.D){ let n=1, open=0;
-      for(const sg of [1,-1]){ let rr=r+dr*sg, cc=c+dc*sg; while(C5.in(rr,cc)&&b[rr*15+cc]===q){ n++; rr+=dr*sg; cc+=dc*sg; }
-        if(C5.in(rr,cc)&&b[rr*15+cc]<0){ open++; const r2=rr+dr*sg, c2=cc+dc*sg; if(C5.in(r2,c2)&&b[r2*15+c2]===q) n+=.5; } }
-      t+=C5.pat(Math.floor(n), open)+(n%1?C5.pat(Math.floor(n),open)*.4:0); }
-    return t; },
-  cands(b){ const out=[]; let any=false;
-    for(let i=0;i<225;i++){ if(b[i]>=0){ any=true; continue; } const r=i/15|0, c=i%15; let near=false;
-      for(let dr=-2;dr<=2&&!near;dr++) for(let dc=-2;dc<=2;dc++){ const rr=r+dr, cc=c+dc; if(C5.in(rr,cc)&&b[rr*15+cc]>=0){ near=true; break; } }
-      if(near) out.push(i); }
-    return any?out:[112]; },
-  ranked(b, q, k){ return C5.cands(b).map(i=>[C5.score(b,i,q)+C5.score(b,i,1-q)*k, i]).sort((x,y)=>y[0]-x[0]); },
-  evalPos(b, q){ let a=0, d=0; for(const i of C5.cands(b)){ a=Math.max(a,C5.score(b,i,q)); d=Math.max(d,C5.score(b,i,1-q)); } return a-d*.7; },
-  nm(b, q, d, al, be){ const top=C5.ranked(b,q,.9).slice(0,d>1?7:6); let best=-Infinity;
-    for(const [,i] of top){ if(C5.score(b,i,q)>=1e6) return 1e7; b[i]=q; const v=d<=1?-C5.evalPos(b,1-q):-C5.nm(b,1-q,d-1,-be,-al); b[i]=-1;
-      if(v>best) best=v; if(best>al) al=best; if(al>=be) break; }
-    return best; },
-  best(s, lvl){ const b=s.b.slice(), q=s.p;
-    if(lvl==="facile"){ const r=C5.ranked(b,q,.6); if(Math.random()<.3) return r[rnd(Math.min(r.length,12))][1]; return r[rnd(Math.min(r.length,4))][1]; }
-    if(lvl==="moyen"){ const r=C5.ranked(b,q,.85); return r[rnd(Math.min(r.length,2))][1]; }
-    const r=C5.ranked(b,q,1);
-    if(lvl==="difficile"||r[0][0]>=1e5) return r[0][1];
-    let best=-Infinity, pick=r[0][1];
-    for(const [,i] of r.slice(0,9)){ if(C5.score(b,i,q)>=1e6) return i; b[i]=q; const v=-C5.nm(b,1-q,2,-Infinity,Infinity); b[i]=-1; if(v>best){ best=v; pick=i; } }
-    return pick; }
-};
-const Cinq = Arena({
-  key:"c5", name:"Cinq en ligne", sides:["⚫ Les noirs (commencent)","⚪ Les blancs"], sym:k=>k?"⚪":"⚫",
-  rules:"Chacun son tour, pose une pierre sur un croisement libre. Le premier ou la première qui aligne <b>5 pierres</b> (ou plus) en ligne, en colonne ou en diagonale gagne. Pense à bloquer les lignes de 3 ouvertes de l'autre !",
-  init:()=>C5.init(), moves:s=>C5.moves(s), apply:(s,i)=>C5.apply(s,i), turn:s=>s.p, result:s=>C5.result(s),
-  best:(s,lvl,ms)=>ms.indexOf(C5.best(s,lvl)),
-  view:(s,o)=>{ const tg={}; o.ms.forEach((i,k)=>tg[i]=k); const win=new Set(o.res&&o.res.line||[]);
-    return `<div class="c5">${s.b.map((v,i)=>`<button ${tg[i]!==undefined?`data-mv="${tg[i]}"`:""} class="${s.last===i?"last":""} ${win.has(i)?"win":""}" aria-label="Croisement ${i}">${v>=0?`<span class="st s${v}"></span>`:""}</button>`).join("")}</div>`; }
-});
-
-/* =====================================================================
-   Huit américain : 52 cartes, 7 chacun. Même couleur ou même valeur ; le 8 change la couleur.
+   Outils de cartes (jeu de 52, mélange avec une graine pour le mode en ligne), utilisés aussi par cartes.js
    ===================================================================== */
 const H8 = {
   SU:["♠","♥","♦","♣"], RK:["A","2","3","4","5","6","7","8","9","10","V","D","R"],
@@ -377,23 +219,87 @@ const H8 = {
     plays.sort((a,b)=>val(b)-val(a)); return plays[0][1]; },
   card:(c, cls="", attr="")=>`<button class="h8c ${(c/13|0)===1||(c/13|0)===2?"r":""} ${cls}" ${attr}>${H8.RK[c%13]}<i>${H8.SU[c/13|0]}</i></button>`
 };
-const Huit = Arena({
-  key:"h8", name:"Huit américain", secret:true, sides:["🂠 Je commence","🂠 L'IA commence"], sym:k=>k?"🔹":"🔸",
-  rules:"Chacun reçoit 7 cartes. À ton tour, pose une carte de <b>la même couleur</b> ou de <b>la même valeur</b> que celle du dessus. Le <b>8</b> se pose sur tout et te fait choisir la nouvelle couleur. Si tu ne peux pas jouer, tu pioches une carte : tu peux la poser si elle va, sinon tu passes. Le premier ou la première qui vide sa main gagne.",
-  init:seed=>H8.init(seed), moves:s=>H8.moves(s), apply:(s,m)=>H8.apply(s,m), turn:s=>s.p, result:s=>H8.result(s),
-  best:(s,lvl,ms)=>H8.best(s,lvl,ms),
+
+/* =====================================================================
+   Dernière carte : 108 cartes de 4 couleurs (0 à 9, +2, Passe, Inversion), jokers et +4.
+   À deux, l'inversion fait rejouer comme la Passe. On annonce « Dernière carte ! » en posant son avant-dernière carte,
+   sinon on pioche 2 cartes de pénalité.
+   ===================================================================== */
+const DC = {
+  CO:["#ff3d5e","#ffc53d","#3ddc84","#3d8bff"], CN:["rouge","jaune","vert","bleu"],
+  DECK:(()=>{ const d=[]; for(let co=0;co<4;co++){ d.push({ co, v:"0" }); for(let k=0;k<2;k++){ for(let n=1;n<=9;n++) d.push({ co, v:""+n }); d.push({ co, v:"+2" },{ co, v:"⊘" },{ co, v:"⇄" }); } }
+    for(let k=0;k<4;k++) d.push({ co:4, v:"★" },{ co:4, v:"+4" }); return d; })(),
+  init(seed){ const d=[...Array(DC.DECK.length).keys()]; let r=H8.shuf(d, seed>>>0||9); const h=[d.splice(0,7), d.splice(0,7)];
+    const k=d.findIndex(c=>DC.DECK[c].co<4&&/^\d$/.test(DC.DECK[c].v)); const top=d.splice(k,1)[0];
+    return { draw:d, disc:[top], h, p:0, co:DC.DECK[top].co, drew:-1, pass:0, r, lack:[-1,-1], msg:"" }; },
+  ok(s, c){ const x=DC.DECK[c], t=DC.DECK[s.disc[s.disc.length-1]]; return x.co===4||x.co===s.co||x.v===t.v; },
+  canDraw:s=>s.draw.length+s.disc.length>1,
+  moves(s){ const h=s.h[s.p], out=[], two=h.length===2;
+    const add=m=>{ if(two){ out.push({ ...m, a:1 }, { ...m, a:0 }); } else out.push(m); };
+    for(const c of (s.drew>=0?[s.drew]:h)){ if(!DC.ok(s,c)) continue; if(DC.DECK[c].co===4) for(let co=0;co<4;co++) add({ c, co }); else add({ c }); }
+    if(s.drew>=0) return [...out,{ pass:1 }];
+    out.push(DC.canDraw(s)?{ d:1 }:{ pass:1 });
+    return out; },
+  take(n, k, cnt){ for(let i=0;i<cnt;i++){ if(!n.draw.length){ if(n.disc.length<2) return; const top=n.disc.pop(); n.draw=n.disc; n.disc=[top]; n.r=H8.shuf(n.draw,n.r); } n.h[k].push(n.draw.pop()); } },
+  apply(s, m){ const n={ ...s, h:[s.h[0].slice(),s.h[1].slice()], draw:s.draw.slice(), disc:s.disc.slice(), lack:s.lack.slice(), msg:"" }, p=s.p, o=1-p;
+    if(m.d){ DC.take(n,p,1); const c=n.h[p][n.h[p].length-1]; n.drew=c; n.lack[p]=s.co; n.pass=0;
+      if(c===undefined||!DC.ok(n,c)){ n.drew=-1; n.p=o; n.pass=s.pass+1; } return n; }
+    if(m.pass){ n.p=o; n.drew=-1; n.pass=s.pass+1; return n; }
+    n.h[p].splice(n.h[p].indexOf(m.c),1); n.disc.push(m.c); const x=DC.DECK[m.c]; n.co=x.co===4?m.co:x.co; n.drew=-1; n.pass=0; n.last=m.c;
+    if(n.lack[p]===n.co) n.lack[p]=-1;
+    if(n.h[p].length===1&&m.a===0){ DC.take(n,p,2); n.msg=`oubli:${p}`; } else if(n.h[p].length===1) n.msg=`dc:${p}`;
+    if(x.v==="+2"){ DC.take(n,o,2); n.p=p; } else if(x.v==="+4"){ DC.take(n,o,4); n.p=p; } else if(x.v==="⊘"||x.v==="⇄") n.p=p; else n.p=o;
+    if(!n.h[p].length) n.p=o;
+    return n; },
+  result(s){ for(const k of [0,1]) if(!s.h[k].length) return { win:k };
+    if(s.pass>=4&&!DC.canDraw(s)){ const a=s.h[0].length, z=s.h[1].length; return a===z?{ draw:true, why:"plus de cartes à piocher" }:{ win:a<z?0:1, why:"moins de cartes en main" }; }
+    return null; },
+  best(s, lvl, ms){ const me=s.p, h=s.h[me], opp=s.h[1-me].length, forget=lvl==="facile"?.4:lvl==="moyen"?.1:0;
+    const byCo=[0,1,2,3].map(co=>h.filter(c=>DC.DECK[c].co===co).length), fav=byCo.indexOf(Math.max(...byCo));
+    const pick=k=>{ const m=ms[k]; if(m&&m.a!==undefined){ const want=Math.random()<forget?0:1; const j=ms.findIndex(x=>x.c===m.c&&x.co===m.co&&x.a===want); if(j>=0) return j; } return k; };
+    const plays=ms.map((m,k)=>[m,k]).filter(([m])=>m.c!=null&&m.a!==0);
+    if(!plays.length) return ms.findIndex(m=>m.d||m.pass);
+    if(lvl==="facile") return pick(plays[rnd(plays.length)][1]);
+    const val=([m])=>{ const x=DC.DECK[m.c], wild=x.co===4, co=wild?m.co:x.co, atk=x.v==="+2"||x.v==="+4"||x.v==="⊘"||x.v==="⇄"; let v=0;
+      if(wild&&co!==fav) v-=6;
+      if(lvl==="moyen") return (wild?-4:0)+(atk?1:0)+Math.random();
+      v+=byCo[co]*2;
+      if(wild) v+=(opp<=2||h.length<=2)?8:-10;
+      if(atk) v+=opp<=3?9:2;
+      if(x.v==="+4") v+=opp<=2?6:-3;
+      if(lvl==="extreme"){ if(s.lack[1-me]===co) v+=6; if(/^\d$/.test(x.v)) v+=+x.v*.2; }
+      return v+Math.random()*.5; };
+    plays.sort((a,b)=>val(b)-val(a)); return pick(plays[0][1]); },
+  card:(c, cls="", attr="")=>{ const x=DC.DECK[c]; return `<button class="dcc ${cls}" style="--k:${x.co<4?DC.CO[x.co]:"#222"}" ${attr}><b>${x.v}</b></button>`; }
+};
+(()=>{ const st=document.createElement("style"); st.textContent=`
+.dcc{width:50px;height:74px;border-radius:10px;border:3px solid #fff;background:var(--k);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:800;font-size:22px;box-shadow:0 4px 10px rgba(0,0,0,.35);padding:0;position:relative;overflow:hidden}
+.dcc::before{content:"";position:absolute;inset:10px 6px;border-radius:50%;background:rgba(255,255,255,.22);transform:rotate(-25deg)}
+.dcc b{position:relative;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.dcc[style*="#222"]{background:conic-gradient(#ff3d5e 0 25%,#ffc53d 0 50%,#3ddc84 0 75%,#3d8bff 0)}
+.dcc.big{width:72px;height:104px;font-size:30px}.dcc.off{opacity:.45}.dcc.ok{outline:3px solid var(--gold);transform:translateY(-4px)}
+.dcc.bk{background:#1b1340;width:34px;height:50px;border-width:2px}.dcc.bk::before{background:var(--red);inset:12px 4px}
+`; document.head.appendChild(st); })();
+const DCarte = Arena({
+  key:"dc", name:"Dernière carte", secret:true, sides:["🙂 Je commence","🤖 L'IA commence"], sym:k=>k?"🔹":"🔸",
+  rules:"Chacun reçoit 7 cartes. Pose une carte de <b>la même couleur</b> ou du <b>même symbole</b> que celle du dessus. <b>+2</b> et <b>+4</b> font piocher l'autre (et tu rejoues), <b>⊘</b> le fait passer, <b>⇄</b> aussi à deux. Le <b>joker ★</b> et le +4 choisissent la couleur. Tu peux toujours piocher une carte ; si elle va, tu peux la poser. Quand tu poses ton avant-dernière carte, coche « Dernière carte ! », sinon tu pioches 2 cartes. Le premier ou la première qui vide sa main gagne.",
+  init:seed=>DC.init(seed), moves:s=>DC.moves(s), apply:(s,m)=>DC.apply(s,m), turn:s=>s.p, result:s=>DC.result(s),
+  best:(s,lvl,ms)=>DC.best(s,lvl,ms),
   count:(s,k)=>`${s.h[k].length} 🂠`,
-  onUi:(ui,v)=>{ ui.eight=v==="x"?null:+v.slice(1); },
-  final:(s,names)=>s.h.some(h=>h.length)?`Cartes restantes : ${[0,1].map(k=>`${esc(names[k])} ${s.h[k].map(c=>H8.RK[c%13]+H8.SU[c/13|0]).join(" ")||"—"}`).join(" · ")}`:"",
-  view:(s,o)=>{ const me=o.seat, top=s.disc[s.disc.length-1], idx={}; o.ms.forEach((m,k)=>{ if(m.c!=null&&m.su==null) idx[m.c]=k; });
-    const drawK=o.ms.findIndex(m=>m.d), passK=o.ms.findIndex(m=>m.pass), eights=new Set(o.ms.filter(m=>m.su!=null).map(m=>m.c));
-    const hand=[...s.h[me]].sort((a,b)=>(a/13|0)-(b/13|0)||a%13-b%13);
-    const chooser=o.ui.eight!=null&&eights.has(o.ui.eight)?`<section class="panel"><p class="label">Le 8 : choisis la nouvelle couleur</p><div class="row">${[0,1,2,3].map(su=>{ const k=o.ms.findIndex(m=>m.c===o.ui.eight&&m.su===su); return `<button class="btn ${su===1||su===2?"sun":"alt"}" data-mv="${k}" style="font-size:24px">${H8.SU[su]}</button>`; }).join("")}</div></section>`:"";
-    return `<div class="h8">${s.h[1-me].map(()=>`<span class="h8c bk"></span>`).join("")}</div>
-      <div class="h8t"><button class="h8c big bk" ${drawK>=0?`data-mv="${drawK}"`:"disabled"} aria-label="Pioche" style="${drawK>=0?"outline:3px solid var(--gold)":""}"></button>
-        ${H8.card(top,"big","disabled")}<span class="h8s" title="Couleur demandée" style="color:${s.suit===1||s.suit===2?"var(--red)":"var(--ink)"}">${H8.SU[s.suit]}</span></div>
-      <p class="mute small" style="text-align:center;margin:0 0 6px">Pioche : ${s.draw.length} carte${s.draw.length>1?"s":""} · couleur demandée : ${H8.SU[s.suit]}</p>
-      <div class="h8">${hand.map(c=>{ const k=idx[c], e=eights.has(c); return H8.card(c, (k!==undefined||e)?"ok":o.can?"off":"", k!==undefined?`data-mv="${k}"`:e?`data-ui="e${c}"`:"disabled"); }).join("")}</div>
-      ${chooser}${passK>=0?`<button class="btn alt" data-mv="${passK}" style="margin-top:10px">${s.drew?"Garder la carte et passer":"Passer mon tour"}</button>`:""}`; },
-  hint:(s,ms,o)=>o.can?(ms.some(m=>m.d)?"Aucune carte ne va : touche la pioche.":s.drew?"Tu as pioché : pose une carte si elle va, sinon passe.":""):""
+  onUi:(ui,v)=>{ if(v==="ann") ui.ann=!ui.ann; else ui.wild=v==="x"?null:+v.slice(1); },
+  view:(s,o)=>{ const me=o.seat, top=s.disc[s.disc.length-1], two=s.h[me].length===2, want=o.ui.ann?1:0, idx={};
+    o.ms.forEach((m,k)=>{ if(m.c!=null&&m.co==null&&(m.a===undefined||m.a===want)) idx[m.c]=k; });
+    const wilds=new Set(o.ms.filter(m=>m.co!=null).map(m=>m.c)), drawK=o.ms.findIndex(m=>m.d), passK=o.ms.findIndex(m=>m.pass);
+    const hand=[...s.h[me]].sort((a,b)=>DC.DECK[a].co-DC.DECK[b].co||(DC.DECK[a].v>DC.DECK[b].v?1:-1));
+    const chooser=o.ui.wild!=null&&wilds.has(o.ui.wild)?`<section class="panel"><p class="label">Choisis la couleur</p><div class="row">${[0,1,2,3].map(co=>{ const k=o.ms.findIndex(m=>m.c===o.ui.wild&&m.co===co&&(m.a===undefined||m.a===want)); return `<button class="btn" data-mv="${k}" style="background:${DC.CO[co]};color:#14102e">${DC.CN[co]}</button>`; }).join("")}</div></section>`:"";
+    const msg=s.msg&&s.msg.split(":"), who=msg?(+msg[1]===me?"Tu":"L'autre"):"";
+    return `<div class="h8">${s.h[1-me].map(()=>`<span class="dcc bk"></span>`).join("")}</div>
+      <div class="h8t"><button class="dcc big bk" ${drawK>=0?`data-mv="${drawK}"`:"disabled"} aria-label="Pioche" style="${drawK>=0?"outline:3px solid var(--gold)":""}"></button>
+        ${DC.card(top,"big","disabled")}<span class="h8s" title="Couleur demandée" style="background:${DC.CO[s.co]};color:#14102e;font-weight:800;font-size:16px">${DC.CN[s.co]}</span></div>
+      ${msg?`<p class="note" style="margin:0 0 6px">${msg[0]==="oubli"?`${who} as oublié de dire « Dernière carte ! » : +2 cartes.`.replace("L'autre as","L'autre a"):`📣 ${who==="Tu"?"Tu cries":"L'autre crie"} « Dernière carte ! »`}</p>`:""}
+      <div class="h8">${hand.map(c=>{ const k=idx[c], w=wilds.has(c); return DC.card(c, (k!==undefined||w)?"ok":o.can?"off":"", k!==undefined?`data-mv="${k}"`:w?`data-ui="w${c}"`:"disabled"); }).join("")}</div>
+      ${chooser}
+      ${o.can&&two?`<button class="btn ${o.ui.ann?"sun":"alt"}" data-ui="ann" style="margin-top:10px">${o.ui.ann?"✅":"⬜"} Dernière carte !</button>`:""}
+      ${passK>=0?`<button class="btn alt" data-mv="${passK}" style="margin-top:10px">${s.drew>=0?"Garder la carte et passer":"Passer mon tour"}</button>`:""}`; },
+  hint:(s,ms,o)=>o.can&&s.drew>=0?"Tu as pioché une carte qui va : pose-la ou garde-la.":""
 });

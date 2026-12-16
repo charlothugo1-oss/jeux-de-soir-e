@@ -9,7 +9,9 @@ Appli de jeux de soirée à jouer sur un seul téléphone qu'on se passe, de 1 �
 - Catégorie « Concepts YouTube » : `games/youtube.js` (Boîtes mystère, L'Intrus, Trouve la règle, Cent pour cent, Vrai ou fake). Des adaptations libres de concepts de vidéos, avec nos propres noms et contenus. Boîtes mystère se joue aussi en ligne (même salon que la Mafia en ligne).
 - Contenu en plus de décembre 2026 : `games/ameliorations.js` (questions, catégories, thèmes de l'Imposteur, Devine-Neuf, mimes, Vrai ou fake…). « Qui pourrait » se joue maintenant dans Qui de nous deux, et Le Palmier est une variante du Cercle de feu.
 - Catégorie « Solo contre l'IA » : `games/solo.js` (Échecs, Dames, Reversi, Magnat, Le Manoir mystère), 4 niveaux d'IA. Magnat et Le Manoir mystère reprennent des mécaniques connues avec un plateau, des noms et des règles à nous. Magnat et Le Manoir se jouent aussi en ligne à deux (l'hôte fait tourner la partie et les IA).
-- Arène : `games/arene.js` (Échecs, Dames, Reversi, Awalé, Pipopipette, Cinq en ligne, Huit américain) : contre l'IA (4 niveaux), à deux sur le même téléphone, ou en ligne. 4 à la suite, Morpion et Bataille navale ont aussi un niveau Extrême et apparaissent dans Solo.
+- Arène : `games/arene.js` (Échecs, Dames, Reversi, Dernière carte) : contre l'IA (4 niveaux), à deux sur le même téléphone, ou en ligne. 4 à la suite, Morpion et Bataille navale ont aussi un niveau Extrême et apparaissent dans Solo.
+- Cartes contre l'IA : `games/cartes.js` (Bataille, Président, Rami) et `games/belote-tarot.js` (Belote, Tarot).
+- `games/jeux-solo.js` : Petits chevaux contre l'IA, Démineur et Sudoku (4 niveaux).
 - Publication : GitHub Pages (https://charlothugo1-oss.github.io/jeux-de-soir-e/), à chaque modification de la branche `main`.
 
 Après une modification des fichiers listés dans `sw.js`, augmenter `CACHE` (`jds-v1` → `jds-v2`) n'est pas obligatoire (l'appli prend toujours la version en ligne quand il y a internet), mais ça nettoie les anciennes copies.
