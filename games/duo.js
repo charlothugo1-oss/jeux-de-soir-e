@@ -179,6 +179,7 @@ function turnGame(def){
       render(`${hdr(def.name)}
         ${dzPanel(def.rules)}
         ${def.options?def.options(G.opt):""}
+        <section class="panel"><p class="label">Niveau du téléphone</p><div class="chips">${[["facile","😊 Facile"],["moyen","🙂 Moyen"],["difficile","😈 Difficile"]].map(([k,l])=>`<button class="chip ${G.lvl()===k?"on":""}" data-lvl="${k}">${l}</button>`).join("")}</div></section>
         <div class="dz-mode">
           <button class="btn" id="local">👥 À deux sur ce téléphone</button>
           <button class="btn alt" id="ai">🤖 Contre le téléphone</button>
@@ -186,12 +187,18 @@ function turnGame(def){
         </div>`);
       onBack(home);
       G.bindOpt(()=>G.setup());
+      app.querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{ store.set("dz-ailvl",b.dataset.lvl); SFX.tap(); G.setup(); });
       $("#local").onclick=()=>G.startLocal(false);
       $("#ai").onclick=()=>G.startLocal(true);
       $("#online").onclick=()=>Duel.lobby({ key:def.key, title:def.name, back:()=>G.setup(),
         options:def.options?()=>def.options(G.opt):null, bindOptions:G.bindOpt,
         init:host=>({ m:[], o:host?G.opt:null }), fresh:(c,g)=>({ g, m:[], o:c.host?G.opt:null }), view:c=>G.online(c) });
     },
+    lvl(){ return store.get("dz-ailvl","difficile"); },
+    /* Coup du téléphone selon le niveau : facile = souvent au hasard, moyen = parfois, difficile = toujours le meilleur coup */
+    aiMove(s,seat){ const r={ facile:.6, moyen:.25, difficile:0 }[G.lvl()]||0;
+      if(Math.random()<r){ const n=s.b.length, legal=[...Array(n).keys()].filter(m=>def.legal(s,m)); if(legal.length) return legal[rnd(legal.length)]; }
+      return def.ai(s,seat); },
     bindOpt(again){ app.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ G.opt=b.dataset.opt; store.set(def.key+"-opt",G.opt); SFX.tap(); again(); }); },
     replay(moves, opt){ let s=def.init(opt); moves.forEach((m,i)=>{ s=def.apply(s,m,i%2); }); return s; },
     scoreBar(names, wins, turnSeat, seatOf){ return `<div class="dz-score">${[0,1].map(k=>{ const seat=seatOf(k); return `<div class="${turnSeat===seat?"on":""}" style="--c:${def.color[seat]}">${def.sym(seat)}<span>${esc(names[k])}</span><b>${wins[k]}</b></div>`; }).join("")}</div>`; },
@@ -214,7 +221,7 @@ function turnGame(def){
       app.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>G.playLocal(+b.dataset.mv));
       const ag=$("#again"); if(ag) ag.onclick=()=>G.newRound();
       const un=$("#undo"); if(un) un.onclick=()=>{ G.tok++; G.moves.pop(); if(G.ai&&G.moves.length&&[0,1].find(k=>G.seatOfLocal(k)===G.moves.length%2)===1) G.moves.pop(); SFX.tap(); G.drawLocal(); };
-      if(aiTurn){ const t=G.tok; setTimeout(()=>{ if(t!==G.tok||!app.querySelector(".dz-turn")) return; G.moves.push(def.ai(s,turn)); SFX.flip(); G.drawLocal(); }, 550); }
+      if(aiTurn){ const t=G.tok; setTimeout(()=>{ if(t!==G.tok||!app.querySelector(".dz-turn")) return; G.moves.push(G.aiMove(s,turn)); SFX.flip(); G.drawLocal(); }, 550); }
     },
     playLocal(mv){ const s=G.replay(G.moves,G.lopt); if(def.result(s)||!def.legal(s,mv)) return; G.tok++; G.moves.push(mv); SFX.flip(); G.drawLocal(); },
     /* --- En ligne : le siège 0 (qui commence) est l'hôte aux parties paires, l'invité aux parties impaires --- */
@@ -609,7 +616,76 @@ const CONNAIS_HOT = [
   ["En couple, qui décide ?",["Moi","L'autre","On décide ensemble","Celui ou celle qui insiste le plus"]],
   ["Le message préféré à recevoir ?",["Un mot doux","Une photo","Un mème","Un vocal"]]
 ];
+/* Tu me connais ? : 60 questions en plus, rangées par thème (on peut jouer un seul thème) */
+const CONNAIS_THEMES = {
+  "Souvenirs":[
+  ["Ton meilleur souvenir d'enfance, c'était…",["Les vacances","Noël","Les copains d'école","Les grands-parents"]],
+  ["À l'école, tu étais plutôt…",["Premier ou première de la classe","Le clown de la classe","Discret ou discrète","Toujours puni·e"]],
+  ["Ton premier téléphone, c'était…",["Un Nokia","Un téléphone à clapet","Un smartphone","Je n'en ai eu qu'au lycée"]],
+  ["Petit ou petite, tu voulais devenir…",["Pompier ou astronaute","Vétérinaire","Star","Je n'en avais aucune idée"]],
+  ["Ton dessin animé préféré quand tu étais petit ou petite ?",["Un Disney","Un manga","Les Simpson ou Bob l'éponge","Un dessin animé français"]],
+  ["Ta pire bêtise d'enfant ?",["Une chose cassée","Un mensonge","Une fugue","Une bagarre"]],
+  ["Tes vacances d'enfance, c'était plutôt…",["La mer","La montagne","La campagne","On ne partait pas"]],
+  ["Ton premier concert ou spectacle ?",["Un chanteur ou une chanteuse","Un festival","Un spectacle pour enfants","Je n'y suis jamais allé·e"]],
+  ["Ton jouet préféré ?",["Les Lego","Les poupées ou figurines","Les jeux vidéo","Les peluches"]],
+  ["Ta matière préférée à l'école ?",["Les maths","Le français","Le sport","Les arts plastiques"]],
+  ["Ton premier job ?",["Baby-sitting","Restauration","Job d'été","Pas encore"]],
+  ["Ton meilleur ami ou ta meilleure amie d'enfance, tu…",["Le ou la vois toujours","Lui parles de temps en temps","L'as perdu·e de vue","N'en avais pas vraiment"]],
+  ["Ta plus grosse peur d'enfant ?",["Le noir","Les monstres sous le lit","Les piqûres","Les clowns"]],
+  ["Ton goûter préféré ?",["Pain au chocolat","Tartine de Nutella","Gâteau maison","Biscuits du supermarché"]],
+  ["Ta première coupe de cheveux ratée, c'était…",["Une frange","Trop court","Une couleur","Jamais eu de coupe ratée"]],
+  ["Ton souvenir de fête préféré ?",["Un anniversaire","Un mariage","Un Nouvel An","Une soirée entre potes"]],
+  ["Le voyage qui t'a le plus marqué·e ?",["Un voyage en famille","Un voyage entre potes","Un voyage en amoureux","Un voyage seul·e"]],
+  ["Ton premier animal de compagnie ?",["Un chien","Un chat","Un poisson ou un hamster","Jamais eu"]],
+  ["Ta pire honte à l'école ?",["Une chute","Un fou rire","Une mauvaise note","Un oral raté"]],
+  ["La musique de ton adolescence ?",["Rap","Pop","Rock","Variété française"]]],
+  "Goûts":[
+  ["Ta pizza idéale ?",["Margherita","Quatre fromages","Avec de l'ananas","Bien garnie de viande"]],
+  ["Ton film préféré, c'est plutôt…",["Une comédie","Un film d'action","Un film d'horreur","Un film romantique"]],
+  ["Ta saison préférée ?",["Le printemps","L'été","L'automne","L'hiver"]],
+  ["Le dimanche idéal ?",["Grasse mat' et canapé","Balade dehors","Brunch entre potes","Sport"]],
+  ["Ta boisson préférée ?",["Café","Thé","Soda","Jus de fruits"]],
+  ["Ton style de musique préféré ?",["Rap","Pop","Rock","Électro"]],
+  ["Les vacances idéales ?",["Plage et farniente","Visite de villes","Aventure et nature","Club tout compris"]],
+  ["Ton dessert préféré ?",["Chocolat","Fruits","Glace","Pâtisserie"]],
+  ["Ta série, c'est plutôt…",["Policière","Comédie","Fantastique","Téléréalité"]],
+  ["Plutôt lève-tôt ou couche-tard ?",["Lève-tôt","Couche-tard","Les deux","Ni l'un ni l'autre, je dors tout le temps"]],
+  ["Ta couleur préférée ?",["Bleu","Noir","Rouge","Vert"]],
+  ["Ton sport préféré à regarder ?",["Football","Tennis","Rugby","Aucun"]],
+  ["Ton fast-food préféré ?",["Burger","Kebab","Tacos","Sushis"]],
+  ["Ton animal préféré ?",["Chien","Chat","Animal sauvage","Aucun"]],
+  ["Ta façon de te détendre ?",["Musique","Série","Sport","Dormir"]],
+  ["Ton parfum de glace ?",["Vanille","Chocolat","Fraise","Pistache"]],
+  ["Ton genre de livre ?",["Roman","BD ou manga","Développement personnel","Je ne lis pas"]],
+  ["Ton réseau social préféré ?",["Instagram","TikTok","Snapchat","Aucun"]],
+  ["Ta tenue préférée ?",["Jogging","Jean-baskets","Tenue chic","Pyjama"]],
+  ["Ton jeu de société préféré ?",["Un jeu de cartes","Un jeu de stratégie","Un jeu d'ambiance","Je n'aime pas ça"]]],
+  "Futur":[
+  ["Dans 10 ans, tu te vois…",["En ville","À la campagne","À l'étranger","Toujours au même endroit"]],
+  ["Ton rêve de voyage ?",["Japon","États-Unis","Australie","Tour du monde"]],
+  ["Combien d'enfants plus tard ?",["Aucun","Un","Deux","Trois ou plus"]],
+  ["Ta maison de rêve ?",["Un loft en ville","Une maison avec jardin","Une villa au bord de la mer","Un chalet à la montagne"]],
+  ["Si tu gagnais au loto, tu…",["Arrêterais de travailler","Voyagerais","Achèterais une maison","Donnerais beaucoup"]],
+  ["Ton prochain grand objectif ?",["Le travail","Un voyage","Un projet perso","La santé ou le sport"]],
+  ["Le métier de tes rêves ?",["Créatif","Aider les autres","Entrepreneur ou entrepreneuse","Celui que je fais déjà"]],
+  ["À la retraite, tu…",["Voyageras","Jardineras","Garderas tes petits-enfants","Ne t'arrêteras jamais"]],
+  ["La chose que tu veux apprendre ?",["Une langue","Un instrument","La cuisine","Un sport"]],
+  ["Ta voiture de rêve ?",["Une sportive","Une électrique","Un van aménagé","Pas de voiture"]],
+  ["Ton animal plus tard ?",["Un chien","Un chat","Un animal original","Aucun"]],
+  ["Le pays où tu pourrais vivre ?",["Canada","Espagne ou Italie","Japon","Je reste en France"]],
+  ["Un tatouage dans le futur ?",["Déjà fait","Oui, prévu","Peut-être","Jamais"]],
+  ["Ton défi fou à réaliser ?",["Saut en parachute","Marathon","Tour du monde","Monter une entreprise"]],
+  ["Ton mariage idéal ?",["Grand mariage","Petit comité","À l'étranger","Pas de mariage"]],
+  ["Ce qui compte le plus pour ton avenir ?",["L'argent","L'amour","La liberté","La santé"]],
+  ["Dans 5 ans, tu auras…",["Changé de travail","Déménagé","Fondé une famille","Rien changé"]],
+  ["La célébrité que tu aimerais rencontrer ?",["Un ou une artiste","Un sportif ou une sportive","Un acteur ou une actrice","Aucune"]],
+  ["Le projet que tu repousses depuis longtemps ?",["Le sport","Un voyage","Ranger chez moi","Apprendre quelque chose"]],
+  ["À 80 ans, tu seras…",["Toujours en forme","Entouré·e de ta famille","En train de voyager","Le ou la doyen·ne du quartier"]]]
+};
+const CONNAIS_TH_START = CONNAIS_Q.length;
+Object.values(CONNAIS_THEMES).forEach(L=>CONNAIS_Q.push(...L));
 const CONNAIS_ALL = [...CONNAIS_Q, ...CONNAIS_HOT];
+
 const Connais = {
   ROUNDS:10,
   /* Les questions déjà jouées sont gardées sur le téléphone : on ne retombe sur une question qu'après avoir fait toutes les autres. */
@@ -620,18 +696,24 @@ const Connais = {
     /* Toutes les questions de cette liste ont été jouées : on repart de zéro pour elles. */
     const keys=new Set(ids.map(i=>this.qKey(i))); store.set("connais-seen",[...seen].filter(k=>!keys.has(k)));
     return fresh.concat(shuffle(ids.filter(i=>!fresh.includes(i))).slice(0,n-fresh.length)); },
-  pickQs(){ const pool=[...CONNAIS_Q.keys()], hot=CONNAIS_HOT.map((_,i)=>CONNAIS_Q.length+i);
+  /* Thème choisi : « » = tout, sinon un thème de CONNAIS_THEMES */
+  get theme(){ const t=store.get("connais-th",""); return CONNAIS_THEMES[t]?t:""; },
+  themeIds(t){ let k=CONNAIS_TH_START; for(const [n,L] of Object.entries(CONNAIS_THEMES)){ if(n===t) return L.map((_,j)=>k+j); k+=L.length; } return []; },
+  pickQs(){ const th=this.theme; if(th){ const use=this.pickFrom(this.themeIds(th),this.ROUNDS); this.markSeen(use); return shuffle(use); }
+    const pool=[...CONNAIS_Q.keys()], hot=CONNAIS_HOT.map((_,i)=>CONNAIS_Q.length+i);
     const use=S.hard?this.pickFrom(pool,6).concat(this.pickFrom(hot,4)):this.pickFrom(pool,this.ROUNDS);
     this.markSeen(use); return shuffle(use).slice(0,this.ROUNDS); },
   setup(){
     render(`${hdr("Tu me connais ?")}
       ${dzPanel(`À chaque question, réponds <b>pour toi</b>, puis devine <b>ce que l'autre a répondu</b>. Quand vous avez répondu tous les deux, vos réponses s'affichent côte à côte : débattez, puis validez vous-mêmes chaque devinette (vrai ou faux). Un point à chaque devinette validée. ${this.ROUNDS} questions, puis votre score de complicité.${S.hard?" Mode Hard : quelques questions de couple en plus.":""}`)}
+      <section class="panel"><p class="label">Thème des questions</p><div class="chips">${["",...Object.keys(CONNAIS_THEMES)].map(t=>`<button class="chip ${this.theme===t?"on":""}" data-th="${esc(t)}">${t?esc(t):"🎲 Tout mélanger"}</button>`).join("")}</div></section>
       <div class="dz-mode">
         <button class="btn sun" id="online">📱📱 En ligne, chacun son téléphone</button>
         <button class="btn alt" id="local">👥 À deux sur ce téléphone (on se le passe)</button>
       </div>
       <p class="note">Sur un seul téléphone, ne regarde pas l'écran quand c'est le tour de l'autre ! Une question sur deux, c'est l'autre qui commence.</p>`);
     onBack(home);
+    app.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{ store.set("connais-th",b.dataset.th); SFX.tap(); this.setup(); });
     $("#local").onclick=()=>{ this.names=duoNames(); this.qs=this.pickQs(); this.k=0; this.ans=[[],[]]; this.vd=[]; this.step=0; this.localDraw(); };
     $("#online").onclick=()=>Duel.lobby({ key:"connais", title:"Tu me connais ?", back:()=>this.setup(),
       init:host=>({ q:host?this.pickQs():null, a:[], j:[] }), fresh:(c,g)=>({ g, a:[], j:[], q:c.host?this.pickQs():null }), view:c=>this.online(c) });

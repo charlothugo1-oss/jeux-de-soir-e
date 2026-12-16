@@ -56,10 +56,12 @@ const Casino = {
   START: 1000,
   cfg: Object.assign({ mode:"jetons" }, store.get("casino-cfg",{})),
   bank: store.get("casino-bank",{}),
+  rec: store.get("casino-rec",{}),
   last: {},
   sips(){ return this.cfg.mode==="gorgees"; },
   get(p){ if(typeof this.bank[p]!=="number") this.bank[p]=this.START; return this.bank[p]; },
-  set(p,v){ this.bank[p]=Math.max(0,Math.round(v)); store.set("casino-bank",this.bank); },
+  set(p,v){ this.bank[p]=Math.max(0,Math.round(v)); store.set("casino-bank",this.bank);
+    if(this.bank[p]>(this.rec[p]||0)){ this.rec[p]=this.bank[p]; store.set("casino-rec",this.rec); } },
   add(p,v){ this.set(p, this.get(p)+v); },
   unit(n){ return this.sips() ? `${n} gorgée${n>1?"s":""}` : `${n} jeton${n>1?"s":""}`; },
   amounts(){ return this.sips() ? [1,2,3,5] : [10,25,50,100,250]; },
@@ -80,7 +82,12 @@ const Casino = {
   bankHtml(force){ if(this.sips()&&!force) return "";
     const list=[...S.players].sort((a,b)=>this.get(b)-this.get(a));
     return `<section class="panel"><div class="phead"><p class="label" style="margin:0">Jetons des joueurs</p><button class="link" id="rz">Tout remettre à ${this.START}</button></div>
-      <ul class="seats" style="margin-top:8px">${list.map((p,i)=>`<li><span>${i===0&&this.get(p)>0?"👑 ":""}${esc(p)}</span><span class="r">🪙 ${this.get(p)}</span></li>`).join("")}</ul></section>`; },
+      <ul class="seats" style="margin-top:8px">${list.map((p,i)=>`<li><span>${i===0&&this.get(p)>0?"👑 ":""}${esc(p)}</span><span class="r">🪙 ${this.get(p)}${(this.rec[p]||0)>this.START?` <small class="mute">· record ${this.rec[p]}</small>`:""}</span></li>`).join("")}</ul>
+      ${this.recHtml()}</section>`; },
+  /* Classement casino : le plus gros tas de jetons jamais atteint, toutes parties confondues */
+  recHtml(){ const e=Object.entries(this.rec).filter(([,v])=>v>this.START).sort((a,b)=>b[1]-a[1]).slice(0,5); if(!e.length) return "";
+    return `<details style="margin-top:10px"><summary>🏆 Classement des records</summary><ol class="list" style="margin-top:8px">${e.map(([n,v],k)=>`<li><span>${["🥇","🥈","🥉"][k]||""} ${esc(n)}</span><span>🪙 ${v}</span></li>`).join("")}</ol>
+      <button class="link" id="rzrec">Effacer les records</button></details>`; },
   /* Écran d'accueil d'un jeu : règles, mode, jetons, bouton. */
   intro(title, rules, go, label="Commencer", opt={}){
     render(`${hdr(title)}<section class="panel">${rules}</section>${opt.noMode?"":this.modeHtml()}${opt.extra||""}${this.bankHtml(opt.noMode)}${this.note()}<button class="btn" id="go">${label}</button>`);
@@ -88,6 +95,7 @@ const Casino = {
     app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ this.cfg.mode=b.dataset.mode; store.set("casino-cfg",this.cfg); SFX.tap(); this.intro(title,rules,go,label,opt); if(opt.after) opt.after(); });
     const rz=$("#rz"); if(rz) rz.onclick=()=>{ if(rz.dataset.sure){ S.players.forEach(p=>this.set(p,this.START)); SFX.good(); this.intro(title,rules,go,label,opt); if(opt.after) opt.after(); } else { rz.dataset.sure=1; rz.textContent="Appuie encore pour confirmer"; } };
     $("#go").onclick=go;
+    const rr=$("#rzrec"); if(rr) rr.onclick=()=>{ if(rr.dataset.sure){ this.rec={}; store.set("casino-rec",{}); this.intro(title,rules,go,label,opt); } else { rr.dataset.sure=1; rr.textContent="Appuie encore pour confirmer"; } };
   },
   /* Tour de mises : chaque joueur choisit son pari (kinds) et sa mise, ou passe. */
   betRound(o){
@@ -369,7 +377,7 @@ const PokerEval = {
   name(s){ return s[0]===8&&s[1]===14?"Quinte flush royale":this.NAMES[s[0]]; }
 };
 const Poker = {
-  cfg: Object.assign({ bb:20 }, store.get("pk-cfg",{})),
+  cfg: Object.assign({ bb:20, up:0 }, store.get("pk-cfg",{})),
   STREETS:["Préflop","Flop","Turn","River"],
   setup(){ const c=this.cfg;
     Casino.intro("Poker Texas Hold'em", `<p style="margin:0">Chacun reçoit <b>2 cartes secrètes</b>, puis 5 cartes sont retournées au milieu (flop, turn, river). Fais la meilleure main de 5 cartes avec tes 2 cartes et celles du milieu.</p>
@@ -377,15 +385,18 @@ const Poker = {
       <details style="margin-top:8px"><summary class="mute">Ordre des mains, de la plus forte à la plus faible</summary><ul class="rules" style="margin-top:6px">${["Quinte flush","Carré","Full","Couleur","Quinte","Brelan","Double paire","Paire","Carte haute"].map((n,i)=>`<li><b>${9-i}</b><span>${n}</span></li>`).join("")}</ul></details>
       <p class="mute small" style="margin:8px 0 0">Le poker se joue toujours avec les jetons (${Casino.START} chacun au départ, 10 joueurs max autour de la table). En mode gorgées, à la fin de chaque main, chaque personne qui a perdu boit 1 gorgée par tranche de ${c.bb*5} jetons perdus.</p>`,
       ()=>{ this.hn=0; this.hand(); }, "Distribuer",
-      { extra:`<button class="btn alt" id="pkon">📲 Jouer chacun sur son téléphone</button><section class="panel"><p class="label">Blindes</p><div class="chips">${[10,20,50,100].map(b=>`<button class="chip ${c.bb===b?"on":""}" data-bb="${b}">${b/2} / ${b}</button>`).join("")}</div></section>`, noMode:false, after:()=>this.bindBB() });
+      { extra:`<button class="btn alt" id="pkon">📲 Jouer chacun sur son téléphone</button><section class="panel"><p class="label">Blindes</p><div class="chips">${[10,20,50,100].map(b=>`<button class="chip ${c.bb===b?"on":""}" data-bb="${b}">${b/2} / ${b}</button>`).join("")}</div>
+        <p class="label" style="margin-top:14px">Mode tournoi : les blindes doublent</p><div class="chips">${[[0,"Jamais"],[5,"Toutes les 5 mains"],[10,"Toutes les 10 mains"]].map(([k,l])=>`<button class="chip ${(c.up||0)===k?"on":""}" data-up="${k}">${l}</button>`).join("")}</div></section>`, noMode:false, after:()=>this.bindBB() });
     this.bindBB(); },
-  bindBB(){ const on=$("#pkon"); if(on) on.onclick=()=>PokerOnline.lobby(); app.querySelectorAll("[data-bb]").forEach(b=>b.onclick=()=>{ this.cfg.bb=+b.dataset.bb; store.set("pk-cfg",this.cfg); SFX.tap(); this.setup(); }); },
+  bindBB(){ const on=$("#pkon"); if(on) on.onclick=()=>PokerOnline.lobby(); app.querySelectorAll("[data-bb]").forEach(b=>b.onclick=()=>{ this.cfg.bb=+b.dataset.bb; store.set("pk-cfg",this.cfg); SFX.tap(); this.setup(); });
+    app.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{ this.cfg.up=+b.dataset.up; store.set("pk-cfg",this.cfg); SFX.tap(); this.setup(); }); },
   hand(){
     const seat=S.players.filter(p=>Casino.get(p)>0).slice(0,10);
     if(seat.length<2){ render(`${hdr("Poker")}<div class="secret pop"><div class="big">Fin de la partie</div><p style="margin:0">${seat.length?`${esc(seat[0])} a raflé tous les jetons ! 👑`:"Plus personne n'a de jetons."}</p></div>${Casino.bankHtml(true)}
         <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="rec">Tout le monde reprend ${Casino.START} jetons</button></div>`);
       onBack(()=>this.setup()); $("#menu").onclick=home; $("#rec").onclick=()=>{ S.players.forEach(p=>Casino.set(p,Casino.START)); this.hand(); }; const rz=$("#rz"); if(rz) rz.onclick=$("#rec").onclick; return; }
-    const n=seat.length, bb=this.cfg.bb; this.btn=this.hn%n; this.hn++;
+    const up=this.cfg.up||0, lvl=up?Math.floor(this.hn/up):0, bb=this.cfg.bb*2**lvl, n=seat.length;
+    this.raised=up&&this.hn>0&&this.hn%up===0; this.bb=bb; this.btn=this.hn%n; this.hn++;
     this.deck=cshoe(1); this.board=[]; this.street=0;
     this.P=seat.map(p=>({p, stack:Casino.get(p), start:Casino.get(p), cards:[this.deck.pop(),this.deck.pop()], bet:0, tot:0, fold:false, allin:false, acted:false}));
     const sb=n===2?this.btn:(this.btn+1)%n, bi=(sb+1)%n;
@@ -402,7 +413,7 @@ const Poker = {
     const actors=this.P.map((_,i)=>i).filter(i=>this.can(i));
     const done = actors.length===0 || (actors.length===1&&this.P[actors[0]].bet>=this.cur) || actors.every(i=>!this.needs(i));
     if(!done){ let i=this.toAct; for(let k=0;k<n;k++,i=(i+1)%n) if(this.needs(i)) break; this.toAct=i; return this.pass(); }
-    this.P.forEach(x=>{ x.bet=0; x.acted=false; }); this.cur=0; this.minR=this.cfg.bb;
+    this.P.forEach(x=>{ x.bet=0; x.acted=false; }); this.cur=0; this.minR=this.bb;
     if(this.street>=3) return this.showdown();
     this.street++; this.deck.pop();
     if(this.street===1) this.board.push(this.deck.pop(),this.deck.pop(),this.deck.pop()); else this.board.push(this.deck.pop());
@@ -413,7 +424,7 @@ const Poker = {
   },
   runout(){ render(`${hdr(`Poker · ${this.STREETS[this.street]}`)}${this.felt()}${this.seats(-1)}<p class="note">Tapis ! On retourne toutes les cartes.</p>`); onBack(()=>this.quit());
     TIMERS.push(setTimeout(()=>this.flow(), 1300)); },
-  felt(){ const b=this.board; return `<div class="felt pop" style="min-height:0"><p class="lbl">${this.STREETS[this.street]} · Pot : ${this.pot()} 🪙</p><div class="cards">${[0,1,2,3,4].map(i=>b[i]?cface(b[i]):`<div class="pcard xs empty"></div>`).join("")}</div></div>`; },
+  felt(){ const b=this.board; return `<div class="felt pop" style="min-height:0"><p class="lbl">${this.STREETS[this.street]} · Pot : ${this.pot()} 🪙${this.cfg.up?` · Blindes ${this.bb/2}/${this.bb}`:""}</p>${this.raised&&this.street===0?`<p class="lbl" style="color:var(--gold)">⬆️ Les blindes montent !</p>`:""}<div class="cards">${[0,1,2,3,4].map(i=>b[i]?cface(b[i]):`<div class="pcard xs empty"></div>`).join("")}</div></div>`; },
   seats(cur){ return `<ul class="seats">${this.P.map((x,i)=>`<li class="${i===cur?"cur":""} ${x.fold?"out":""}">${i===this.btn?`<span class="dbtn" title="Donneur">D</span>`:""}<span>${esc(x.p)}</span><span class="r">🪙 ${x.stack}${x.bet?` · mise ${x.bet}`:""}${x.fold?" · couché·e":x.allin?" · <b>tapis</b>":""}</span></li>`).join("")}</ul>`; },
   quit(){ this.P.forEach(x=>Casino.set(x.p, x.stack+x.tot)); this.setup(); },
   pass(){ const x=this.P[this.toAct];
@@ -422,7 +433,7 @@ const Poker = {
       ${this.seats(this.toAct)}<button class="btn sun" id="see">Je suis ${esc(x.p)}, voir mes cartes</button>`);
     onBack(()=>this.quit()); $("#see").onclick=()=>{ SFX.secret(); this.act(); }; },
   act(){
-    const i=this.toAct, x=this.P[i], call=Math.min(this.cur-x.bet, x.stack), maxTo=x.bet+x.stack, minTo=Math.min(this.cur+this.minR, maxTo), bb=this.cfg.bb;
+    const i=this.toAct, x=this.P[i], call=Math.min(this.cur-x.bet, x.stack), maxTo=x.bet+x.stack, minTo=Math.min(this.cur+this.minR, maxTo), bb=this.bb;
     if(this.raiseTo==null||this.raiseTo<minTo||this.raiseTo>maxTo) this.raiseTo=minTo;
     const hs=this.board.length>=3?PokerEval.name(PokerEval.best([...x.cards,...this.board])):"";
     const canRaise=maxTo>this.cur&&x.stack>call;
@@ -466,7 +477,7 @@ const Poker = {
       <section class="panel">${pots.map((p,k)=>`<p style="margin:${k?"6px":0} 0 0">${pots.length>1?(k?`Pot secondaire ${k}`:"Pot principal"):"Pot"} (${p.amt} 🪙) : <b>${p.w.map(x=>esc(x.p)).join(" et ")}</b>${p.w.length>1?" (partagé)":""}</p>`).join("")}</section>`); },
   end(top){
     this.P.forEach(x=>Casino.set(x.p, x.stack));
-    const sips=Casino.sips(), per=this.cfg.bb*5;
+    const sips=Casino.sips(), per=this.bb*5;
     const rows=this.P.map(x=>{ const d=x.stack-x.start; return [esc(x.p), d>0?`<span class="win">+${d} 🪙</span>`:d<0?`<span class="lose">${d} 🪙</span>${sips?` · boit ${Math.min(10,Math.max(1,Math.ceil(-d/per)))} 🍻`:""}`:"0"]; });
     render(`${hdr("Fin de la main")}${top}<ul class="list">${rows.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join("")}</ul>${Casino.note()}
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="next">Main suivante</button></div>`);

@@ -80,12 +80,19 @@ const QuiSuisJe = Guess({ key:"qsj", title:"Qui suis-je ?", items:QUI_SUIS_JE,
 
 /* ---- Dessine et devine ---- */
 const Dessine = {
-  intro(){ this.scores={}; this.i=rnd(Math.max(1,S.players.length)); this.deck=deckOf("dd",DESSINS); this.ready(); },
+  /* Niveaux : Facile = la liste de base, les autres sont ajoutés dans ameliorations.js */
+  levels(){ return Object.assign({ "Facile":DESSINS }, typeof DESSINS_PLUS!=="undefined"?DESSINS_PLUS:{}); },
+  intro(){ this.scores={}; this.i=rnd(Math.max(1,S.players.length)); const L=this.levels(); let lv=store.get("dd-lvl","Facile"); if(!L[lv]) lv="Facile";
+    render(`${hdr("Dessine et devine")}<section class="panel"><p style="margin:0">Chacun son tour, une personne regarde un mot en secret et le dessine en 60 secondes. <b>Pas de lettres ni de chiffres !</b> La première personne qui trouve gagne un point, celle qui dessine aussi.</p></section>
+      <section class="panel"><p class="label">Niveau</p><div class="chips">${Object.keys(L).map(k=>`<button class="chip ${lv===k?"on":""}" data-lv="${esc(k)}">${esc(k)} (${L[k].length})</button>`).join("")}</div></section>
+      <button class="btn" id="go">Commencer</button>`);
+    onBack(home); app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ store.set("dd-lvl",b.dataset.lv); this.intro(); });
+    $("#go").onclick=()=>{ this.deck=lv==="Facile"?deckOf("dd",DESSINS):deckOf("dd:"+lv,L[lv]); this.ready(); }; },
   ready(){ const p=turnOf(this.i); this.word=this.deck.draw();
     render(`${hdr("Dessine et devine")}<section class="panel"><p style="margin:0">${esc(p)} regarde le mot en secret, puis le dessine. <b>Pas de lettres ni de chiffres !</b> La première personne qui trouve gagne un point, celle qui dessine aussi.</p></section>
       <div class="secret pop"><p class="mute" style="margin:0">Au tour de</p><div class="big who">${esc(p)}</div></div>
       <button class="btn sun" id="see">Je suis ${esc(p)}, voir le mot</button>`);
-    onBack(home); $("#see").onclick=()=>this.peek();
+    onBack(()=>this.intro()); $("#see").onclick=()=>this.peek();
   },
   peek(){ render(`${hdr("Mot secret")}<div class="secret shown pop"><p class="mute" style="margin:0">Dessine</p><div class="big">${esc(this.word)}</div></div><button class="btn" id="go">Cacher et dessiner (60 s)</button>`);
     onBack(()=>this.ready()); $("#go").onclick=()=>this.draw(); },
@@ -123,11 +130,16 @@ const Dessine = {
 
 /* ---- La bombe ---- */
 const Bombe = {
-  intro(){ render(`${hdr("La bombe")}<section class="panel"><p style="margin:0">Une catégorie s'affiche et la mèche s'allume. La personne qui tient le téléphone dit <b>un mot de la catégorie</b>, puis le passe à la personne d'à côté. Pas de répétition ! Personne ne sait quand la bombe explose : la personne qui l'a en main a perdu.</p></section>
+  SYL:["TRA","PO","CHA","MA","TI","ON","OU","AN","RI","CO","LA","PA","BA","TE","MI","IN","OR","AR","EN","CA","BOU","PRE","GRA","FA","LI","RE","SA","VA","DE","CHE","BLE","TION","ETTE","EAU","OIR","ILLE","PI","NE","LO","STA"],
+  get mode(){ return store.get("bo-mode","cat"); },
+  intro(){ const m=this.mode;
+    render(`${hdr("La bombe")}<section class="panel"><p style="margin:0">${m==="syl"?"Des lettres s'affichent (exemple : TRA) et la mèche s'allume. La personne qui tient le téléphone dit <b>un mot qui contient ces lettres</b> (TRAin, aTTRAper…)":"Une catégorie s'affiche et la mèche s'allume. La personne qui tient le téléphone dit <b>un mot de la catégorie</b>"}, puis le passe à la personne d'à côté. Pas de répétition ! Personne ne sait quand la bombe explose : la personne qui l'a en main a perdu.</p></section>
+    <section class="panel"><p class="label">Mode</p><div class="chips">${[["cat","📚 Catégories"],["syl","🔤 Syllabes"],["mix","🎲 Les deux"]].map(([k,l])=>`<button class="chip ${m===k?"on":""}" data-m="${k}">${l}</button>`).join("")}</div></section>
     <p class="note">Montez le son du téléphone pour entendre le tic-tac.</p><button class="btn" id="go">Allumer la mèche</button>`);
-    onBack(home); this.deck=deckOf("bo",BOMBE); $("#go").onclick=()=>this.play(); },
-  play(){ const cat=this.deck.draw(), dur=12+rnd(34), end=Date.now()+dur*1000;
-    render(`${hdr("La bombe")}<div class="secret shown pop"><p class="mute" style="margin:0">Catégorie</p><div class="big q">${esc(cat)}</div><div class="bomb" id="bomb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="46" cy="58" r="32" fill="#18201c"/><circle cx="36" cy="48" r="7" fill="#fff" opacity=".25"/><rect x="58" y="20" width="14" height="14" rx="3" fill="#18201c" transform="rotate(35 65 27)"/><path d="M70 22q10-12 18-6" stroke="#b8892c" stroke-width="3" fill="none"/><circle cx="88" cy="15" r="5" fill="#d8434b" class="spark"/></svg></div></div>
+    onBack(home); this.deck=deckOf("bo",BOMBE); this.sdeck=deckOf("bo-syl",this.SYL); $("#go").onclick=()=>this.play();
+    app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ store.set("bo-mode",b.dataset.m); this.intro(); }); },
+  play(){ const m=this.mode, syl=m==="syl"||(m==="mix"&&Math.random()<.5), cat=syl?this.sdeck.draw():this.deck.draw(), dur=12+rnd(34), end=Date.now()+dur*1000;
+    render(`${hdr("La bombe")}<div class="secret shown pop"><p class="mute" style="margin:0">${syl?"Un mot qui contient":"Catégorie"}</p><div class="big q">${esc(cat)}</div><div class="bomb" id="bomb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="46" cy="58" r="32" fill="#18201c"/><circle cx="36" cy="48" r="7" fill="#fff" opacity=".25"/><rect x="58" y="20" width="14" height="14" rx="3" fill="#18201c" transform="rotate(35 65 27)"/><path d="M70 22q10-12 18-6" stroke="#b8892c" stroke-width="3" fill="none"/><circle cx="88" cy="15" r="5" fill="#d8434b" class="spark"/></svg></div></div>
       <button class="btn alt" id="stop">Arrêter la partie</button>`);
     onBack(home); $("#stop").onclick=()=>this.intro();
     let nextTick=0;
@@ -150,15 +162,17 @@ const PetitBac = {
     render(`${hdr("Le petit bac")}<section class="panel"><p style="margin:0">Chacun prend une feuille et écrit les catégories. Une lettre est tirée : trouvez un mot qui commence par cette lettre pour chaque catégorie. <b>Mot unique : 2 points, mot en double : 1 point.</b></p></section>
       <section class="panel"><p class="label">Catégories (${c.cats.length})</p><div class="chips">${BAC_CATS.filter(catOK).map(k=>`<button class="chip ${c.cats.includes(k)?"on":""}" data-c="${esc(k)}">${esc(k)}</button>`).join("")}</div></section>
       <section class="panel"><p class="label">Temps</p><div class="chips">${[60,120,180].map(s=>`<button class="chip ${c.sec===s?"on":""}" data-s="${s}">${s/60} min</button>`).join("")}</div></section>
+      <section class="panel"><p class="label">Lettres</p><div class="chips"><button class="chip ${c.hardL?"":"on"}" data-l="0">Faciles (sans K, Q, U, W, X, Y, Z)</button><button class="chip ${c.hardL?"on":""}" data-l="1">🔥 Expert : toutes les lettres</button></div></section>
       <section class="panel online"><p class="label">Entre potes, chacun sur son téléphone</p><p style="margin:0 0 12px">Créez une salle avec un code : même lettre et même chrono pour tous, puis on compare et on vote.</p><button class="btn sun" id="online" ${c.cats.length?"":"disabled"}>Petit bac en ligne</button></section>
       <button class="btn" id="go" ${c.cats.length?"":"disabled"}>Sur un seul téléphone : tirer une lettre</button>`);
     onBack(home); $("#online").onclick=()=>BacOnline.lobby();
     const save=()=>{ store.set("bac-cfg",c); this.setup(); };
     app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const k=b.dataset.c; c.cats=c.cats.includes(k)?c.cats.filter(x=>x!==k):[...c.cats,k]; save(); });
     app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ c.sec=+b.dataset.s; save(); });
+    app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ c.hardL=b.dataset.l==="1"; save(); });
     $("#go").onclick=()=>this.play();
   },
-  play(){ const L="ABCDEFGHIJLMNOPRSTV"[rnd(19)], c=this.cfg;
+  play(){ const c=this.cfg, A=c.hardL?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"ABCDEFGHIJLMNOPRSTV", L=A[rnd(A.length)];
     render(`${hdr("Le petit bac")}<div class="table"><div class="pcard letter flip"><div class="mid">${L}</div></div><div class="timer" id="t"></div></div>
       <section class="panel"><ul class="cats">${c.cats.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></section>
       <div class="row"><button class="btn alt" id="nl">Autre lettre</button><button class="btn" id="stop">Stop !</button></div>`);

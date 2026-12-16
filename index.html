@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://charlothugo1-oss.github.io/jeux-de-soir-e/assets/passe-passe-couverture.png">
 <meta property="og:url" content="https://charlothugo1-oss.github.io/jeux-de-soir-e/">
 <meta property="og:type" content="website">
-<meta name="claude:search" content="Appli de jeux de soirée à jouer sur un seul téléphone qu'on se passe, de 1 à 20 joueurs. On entre les prénoms puis on choisit un jeu dans le menu : L'Imposteur avec Mr. White, Qui de nous deux, Je n'ai jamais, Action ou vérité. Plus de vingt jeux : Mafia, Mimes, Le mot interdit, Devine-Neuf, Le pendu, Pyramide, Le Palmier et d'autres. Ambiance néon sur fond bleu nuit, grille de grandes cartes illustrées.">
+<meta name="claude:search" content="Appli de jeux de soirée à jouer sur un seul téléphone qu'on se passe, de 1 à 20 joueurs. On entre les prénoms puis on choisit un jeu dans le menu : L'Imposteur avec Mr. White, Qui de nous deux, Je n'ai jamais, Action ou vérité. Plus de vingt jeux : Mafia, Mimes, Le mot interdit, Devine-Neuf, Le pendu, Pyramide, Cercle de feu et d'autres. Ambiance néon sur fond bleu nuit, grille de grandes cartes illustrées.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -447,9 +447,7 @@ const GAMES = [
   { id:"jeNaiJamais", cat:"ambiance", name:"Je n'ai jamais", color:"#1f8a5c", min:1, max:20,
     desc:"Ceux qui l'ont déjà fait boivent une gorgée… et racontent !", start:()=>JeNaiJamais.setup() },
   { id:"actionVerite", cat:"ambiance", name:"Action ou vérité", color:"#2c7fb8", min:2, max:20,
-    desc:"Chacun son tour : un défi à relever ou une question à laquelle répondre.", start:()=>ActionVerite.setup() },
-  { id:"palmier", name:"Le Palmier", color:"#d8434b", min:2, max:20, cat:"boire",
-    desc:"Le jeu à boire avec 52 cartes : chaque carte piochée est un gage.", start:()=>Palmier.setup() }
+    desc:"Chacun son tour : un défi à relever ou une question à laquelle répondre.", start:()=>ActionVerite.setup() }
 ];
 
 /* ---------- Menu : titre sur deux lignes, illustration, néon ---------- */
@@ -541,6 +539,8 @@ const Imposteur = {
         <div><p class="label">Mr. White</p><div class="stepper"><button id="m3" aria-label="Un Mr. White de moins">−</button><b>${c.white}</b><button id="p3" aria-label="Un Mr. White de plus">+</button></div></div>
       </div>
       <p class="mute small" style="margin:12px 0 0">Avec ${n} joueurs : ${maxSpecial} rôle${maxSpecial>1?"s":""} spécia${maxSpecial>1?"ux":"l"} au maximum (imposteurs + Mr. White).</p></section>
+      <section class="panel"><p class="label">Les imposteurs</p><div class="chips"><button class="chip ${c.blind?"":"on"}" data-bl="0">🤫 Reçoivent un mot proche</button><button class="chip ${c.blind?"on":""}" data-bl="1">🙈 À l'aveugle : pas de mot, juste le thème</button></div>
+        <p class="mute small" style="margin:10px 0 0">${c.blind?"Les imposteurs savent qu'ils sont imposteurs, mais n'ont que le thème (ex. : « Animaux ») pour bluffer.":"Les imposteurs ne savent pas qu'ils sont imposteurs."}</p></section>
       <section class="panel"><p class="label">Chrono de discussion</p><div class="stepper"><button id="m2" aria-label="Moins">−</button><b>${c.timer?c.timer+" min":"aucun"}</b><button id="p2" aria-label="Plus">+</button></div></section>
       <button class="btn" id="go">Distribuer les mots</button>
       ${used?`<button class="btn alt" id="reset">Remettre tous les mots à zéro</button>`:""}`);
@@ -553,6 +553,7 @@ const Imposteur = {
     $("#m2").onclick=()=>{ c.timer=Math.max(0,c.timer-1); save(); };
     $("#p2").onclick=()=>{ c.timer=Math.min(10,c.timer+1); save(); };
     $("#go").onclick=()=>this.deal();
+    app.querySelectorAll("[data-bl]").forEach(b=>b.onclick=()=>{ c.blind=b.dataset.bl==="1"; save(); });
     const r=$("#reset"); if(r) r.onclick=()=>{ store.set("imp-used2",[]); this.setup(); };
     app.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{ const k=b.dataset.th; c.themes = !k ? [] : c.themes.includes(k) ? c.themes.filter(x=>x!==k) : [...c.themes,k]; save(); });
     const at=$("#allth"); if(at) at.onclick=()=>{ c.themes=[]; save(); };
@@ -571,7 +572,8 @@ const Imposteur = {
     order.forEach(p=>roles[p]="civil");
     pool.slice(0,c.nb).forEach(p=>roles[p]="imp");
     pool.slice(c.nb,c.nb+c.white).forEach(p=>roles[p]="white");
-    this.round={ word, impWord, order, roles, i:0 };
+    const theme=Object.keys(IMP_THEMES).find(k=>IMP_THEMES[k].some(x=>impKey(x)===impKey(pair)))||"Divers";
+    this.round={ word, impWord, order, roles, i:0, theme, blind:!!c.blind };
     this.pass();
   },
   pass(){
@@ -587,6 +589,7 @@ const Imposteur = {
     render(`${hdr(esc(p))}
       <div class="secret pop ${role==="white"?"imp":"shown"}">
         ${role==="white"?`<div class="big">Tu es Mr. White</div><p style="margin:0;font-weight:700">Tu n'as pas de mot. Écoute les autres et bluffe ! Si on t'élimine, tu pourras taper le mot des civils sur le téléphone : si c'est le bon, tu gagnes !</p>`
+          :role==="imp"&&r.blind?`<div class="big">Tu es l'imposteur</div><p style="margin:0;font-weight:700">Tu n'as pas de mot. Le thème est : <b>${esc(r.theme)}</b>. Écoute les autres, devine leur mot et bluffe !</p>`
           :`<p style="margin:0;font-weight:800">Ton mot secret</p><div class="big">${esc(role==="imp"?r.impWord:r.word)}</div><p style="margin:0;font-weight:700">Mémorise-le et ne le montre à personne.</p>`}
       </div>
       <button class="btn" id="next">${last?"Cacher et commencer la partie":"Cacher et passer au suivant"}</button>`);
@@ -660,14 +663,14 @@ const Imposteur = {
   stop(){ clearInterval(this.tick); },
   reveal(win){
     const r=this.round; r.out=r.out||[]; const imps=r.order.filter(p=>r.roles[p]==="imp"), whites=r.order.filter(p=>r.roles[p]==="white");
-    const lab={civil:r.word, imp:r.impWord, white:"Mr. White"};
+    const lab={civil:r.word, imp:r.blind?"Imposteur":r.impWord, white:"Mr. White"};
     if(win) SFX.win(); const W={civils:["Les civils gagnent !","Tous les imposteurs et Mr. White sont éliminés."],imposteurs:["Les imposteurs gagnent !","Il ne reste plus assez de civils."],white:["Mr. White gagne !","Mr. White a trouvé le mot des civils."]}[win];
     render(`${hdr("Résultat")}
       ${W?`<div class="secret ${win==="civils"?"shown":"imp"} pop" style="min-height:0"><div class="big">${W[0]}</div><p style="margin:0;font-weight:700">${W[1]}</p></div>`:""}
       <div class="secret imp pop" style="min-height:0">
         ${imps.length?`<p style="margin:0;font-weight:800">${imps.length>1?"Les imposteurs":"L'imposteur"}</p><div class="big who">${imps.map(esc).join(" & ")}</div>`:""}
         ${whites.length?`<p style="margin:0;font-weight:800">Mr. White</p><div class="big who">${whites.map(esc).join(" & ")}</div>`:""}
-        <p style="margin:0;font-weight:700">Mot des joueurs : ${esc(r.word)}${imps.length?`<br>Mot des imposteurs : ${esc(r.impWord)}`:""}</p></div>
+        <p style="margin:0;font-weight:700">Mot des joueurs : ${esc(r.word)}${imps.length&&!r.blind?`<br>Mot des imposteurs : ${esc(r.impWord)}`:""}</p></div>
       <ul class="list">${r.order.map(p=>`<li class="${r.roles[p]!=="civil"?"imp":""}"><span>${r.out.includes(p)?"✗ ":""}${esc(p)}</span><span>${esc(lab[r.roles[p]])}</span></li>`).join("")}</ul>
       <div class="row"><button class="btn alt" id="menu">Menu</button><button class="btn" id="again">Rejouer</button></div>`);
     onBack(home); $("#menu").onclick=home; $("#again").onclick=()=>this.deal();
@@ -730,13 +733,13 @@ const ActionVerite = {
   setup(){
     const c=this.cfg; if(!AV[c.level]||!catOK(c.level)) c.level="Soft";
     render(`${hdr("Action ou vérité")}
-      <section class="panel"><p style="margin:0">Chacun son tour, l'appli désigne quelqu'un, qui choisit <b>Action</b> ou <b>Vérité</b> et doit relever le défi. En cas de refus, c'est un gage décidé par le groupe !</p></section>
+      <section class="panel"><p style="margin:0">Chacun son tour, l'appli désigne quelqu'un, qui choisit <b>Action</b> ou <b>Vérité</b> et doit relever le défi. Pas plus de deux vérités de suite : la troisième fois, l'action est obligatoire. En cas de refus, c'est un gage décidé par le groupe !</p></section>
       <section class="panel"><p class="label">Niveau</p>
         <div class="chips">${Object.keys(AV).filter(catOK).map(k=>`<button class="chip ${c.level===k?"on":""}" data-l="${esc(k)}">${esc(k)}</button>`).join("")}</div></section>
       <button class="btn" id="go">C'est parti</button>`);
     onBack(home);
     app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ c.level=b.dataset.l; store.set("av-cfg",c); this.setup(); });
-    $("#go").onclick=()=>{ this.order=shuffle(S.players); this.turn=0; this.decks={}; this.ask(); };
+    $("#go").onclick=()=>{ this.order=shuffle(S.players); this.turn=0; this.decks={}; this.streak={}; this.ask(); };
   },
   draw(kind){
     const pool=AV[this.cfg.level][kind]; let d=this.decks[kind];
@@ -744,12 +747,13 @@ const ActionVerite = {
     return d.pop();
   },
   ask(){
-    const p=this.order[this.turn%this.order.length];
+    const p=this.order[this.turn%this.order.length], forced=((this.streak||{})[p]||0)>=2;
     render(`${hdr(`Tour ${this.turn+1}`)}
-      <div class="secret pop"><p class="mute" style="margin:0">C'est au tour de</p><div class="big who">${esc(p)}</div><p class="mute" style="margin:0">Action ou vérité ?</p></div>
-      <div class="row"><button class="btn sun" id="a">Action</button><button class="btn" id="v">Vérité</button></div>`);
+      <div class="secret pop"><p class="mute" style="margin:0">C'est au tour de</p><div class="big who">${esc(p)}</div><p class="mute" style="margin:0">${forced?"Deux vérités de suite : cette fois, c'est <b>action obligatoire</b> !":"Action ou vérité ?"}</p></div>
+      <div class="row"><button class="btn sun" id="a">Action</button><button class="btn" id="v" ${forced?"disabled":""}>Vérité</button></div>`);
     onBack(()=>this.setup());
-    $("#a").onclick=()=>this.show(p,"action"); $("#v").onclick=()=>this.show(p,"verite");
+    const pick=k=>{ this.streak=this.streak||{}; this.streak[p]=k==="verite"?(this.streak[p]||0)+1:0; this.show(p,k); };
+    $("#a").onclick=()=>pick("action"); $("#v").onclick=()=>{ if(!forced) pick("verite"); };
   },
   show(p,kind){
     SFX.flip(); const txt=this.draw(kind), others=this.order.filter(x=>x!==p), other=others.length?others[rnd(others.length)]:"quelqu'un";
@@ -846,6 +850,7 @@ const Palmier = {
 <script src="games/devineneuf-plus.js"></script>
 <script src="games/plus-fetes.js"></script>
 <script src="games/devineneuf-pieges.js"></script>
+<script src="games/devineneuf-plus2.js"></script>
 <script src="games/qsj-interdits.js"></script>
 <script src="games/devineneuf.js"></script>
 <script src="games/mafia.js"></script>
@@ -855,6 +860,8 @@ const Palmier = {
 <script src="games/mafia-online.js"></script>
 <script src="games/duo.js"></script>
 <script src="games/youtube.js"></script>
+<script src="games/ameliorations.js"></script>
+<script src="games/solo.js"></script>
 <script src="games/auto.js"></script>
 <script src="games/score.js"></script>
 <script>home();
