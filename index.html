@@ -334,9 +334,9 @@ body.auto-on .app{padding-bottom:84px}
 .pack:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){.app.enter .game,.games.fresh .game,body::before,.feat::after,.feat .ico,.app.enter,.pl,.ov,.ov .dlg{animation:none}}
 /* ---------- Accueil rangé par catégories ---------- */
-.hero2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 0 2px}
+.hero2{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px 10px;padding:4px 0 2px}
 .hero2 .lg svg{width:48px;height:48px;display:block;filter:drop-shadow(0 0 10px rgba(61,214,255,.35))}
-.hero2 h1{font-size:clamp(28px,8vw,36px);line-height:1;letter-spacing:-.5px}
+.hero2 h1{font-size:clamp(24px,7vw,32px);white-space:nowrap;line-height:1;letter-spacing:-.5px}
 .hero2 h1 .g{background:linear-gradient(95deg,var(--cyan) 0%,#b9a4ff 50%,var(--red) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero2 p{margin:4px 0 0;color:var(--mute);font-size:13.5px;font-weight:700}
 .ppl{padding:14px}
@@ -353,34 +353,32 @@ body.auto-on .app{padding-bottom:84px}
 .ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ctile{--c:#ffc53d;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:12px 12px 13px;border-radius:18px;cursor:pointer;color:var(--ink);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,rgba(255,255,255,.06)),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--c) 30%,rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.22);transition:transform .15s var(--ease),border-color .2s}
 .ctile:active{transform:scale(.97)}
-.ctile:last-child:nth-child(odd){grid-column:1/-1}
+.ctile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px}
+.ctile:last-child:nth-child(odd) .cn{margin-left:4px}
 @media(hover:hover){.ctile:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent)}}
 .ctile .ce{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 22%,rgba(0,0,0,.25))}
-.ctile .ct{display:grid;gap:3px}
-.ctile .ct b{font-family:Fredoka,sans-serif;font-weight:600;font-size:16.5px;line-height:1.15}
-.ctile .ct small{color:var(--mute);font-size:12.5px;line-height:1.3}
-.ctile .cn{position:absolute;top:12px;right:12px;font-size:12px;font-weight:800;color:var(--c);background:rgba(0,0,0,.3);border-radius:999px;padding:2px 9px}
-.ctile .cn::after{content:" jeux"}
+.ctile{align-items:center;text-align:center;padding:16px 10px 14px;gap:6px}
+.ctile .ce{width:52px;height:52px;border-radius:16px;font-size:28px}
+.ctile b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;line-height:1.15}
+.ctile .cn{font-size:12px;font-weight:800;color:var(--c)}
 .ctiles.fresh .ctile,.app.enter .ctile{animation:rise .4s var(--ease) both}
-.ctile:focus-visible,.grow:focus-visible,.feat2 .ic:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-/* Jeu à la une, compact */
-.feat2{--c:#ff3d7f;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i t s" "b b b";gap:10px 12px;align-items:center;padding:14px;border-radius:20px;background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),linear-gradient(155deg,#2b2580,#17134d);border:1px solid color-mix(in srgb,var(--c) 40%,rgba(255,255,255,.1));box-shadow:0 14px 30px rgba(0,0,0,.3)}
-.feat2 .gi{grid-area:i;width:54px;height:54px;font-size:30px}
-.feat2 .ft{grid-area:t;display:grid;gap:1px}
-.feat2 .ft small{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--c)}
-.feat2 .ft b{font-family:Fredoka,sans-serif;font-weight:700;font-size:21px;line-height:1.1}
-.feat2 .ft span{font-size:12.5px;color:var(--mute);font-weight:700}
-.feat2 .ic{grid-area:s;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);font-size:20px;cursor:pointer}
-.feat2 .btn{grid-area:b;min-height:48px;font-size:17px}
-@media(min-width:440px){.feat2{grid-template-areas:"i t s b"}.feat2 .btn{width:auto;padding:0 26px}}
-/* Raccourcis : Soirée auto et classement côte à côte */
-.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.quick:empty{display:none}
-.quick .autobtn{margin:0;padding:10px 12px;gap:8px;min-height:64px;border-radius:16px;grid-template-columns:auto minmax(0,1fr)}
-.quick .autobtn>span:first-child{font-size:22px}
-.quick .autobtn b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.quick .autobtn small{font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.quick .autobtn>i{display:none}
+.ctile:focus-visible,.grow:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* Barre des joueurs repliée */
+.plbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-radius:16px;cursor:pointer;color:var(--ink);background:linear-gradient(160deg,var(--glass2),var(--glass));border:1px solid var(--edge)}
+.plbar .av{display:flex;flex:none}
+.plbar .av i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Fredoka,sans-serif;font-size:14px;background:var(--a);border:2px solid #16134a;margin-left:-8px}
+.plbar .av i:first-child{margin-left:0}
+.plbar>span:nth-child(2){flex:1;display:grid}
+.plbar b{font-size:15px}.plbar small{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plbar em{font-style:normal;font-size:13px;font-weight:800;color:var(--gold)}
+.ppl #clear{min-height:32px;margin-top:6px;padding:0}
+#sbox[hidden]{display:none}
+/* Pas d'idée : trois petits boutons */
+.quick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:16px;cursor:pointer;color:var(--ink);font-weight:800;font-size:13px;line-height:1.2;text-align:center;background:linear-gradient(160deg,var(--glass2),var(--glass));border:1px solid var(--edge)}
+.qb span{font-size:24px}
+.qb:active{transform:scale(.96)}
+.qb:focus-visible,.plbar:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 /* Packs : une seule ligne qui défile */
 .prow2{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
 .prow2::-webkit-scrollbar{display:none}
@@ -578,7 +576,8 @@ function home(fresh){
     else if(CAT_SUBS[cat]){ const seen=new Set();
       body=CAT_SUBS[cat].map(([t,ids])=>{ const l=all.filter(g=>ids.includes(g.id)); l.forEach(g=>seen.add(g.id)); return l.length?`<h3 class="subhead">${t}</h3>${LIST(sortOk(l))}`:""; }).join("");
       const rest=all.filter(g=>!seen.has(g.id)); if(rest.length) body+=`${body?`<h3 class="subhead">Autres jeux</h3>`:""}${LIST(sortOk(rest))}`; }
-    else body=LIST(sortOk(all));
+    else { const ok=all.filter(g=>n>=g.min), lk=all.filter(g=>n<g.min);
+      body=LIST(ok)+(lk.length?`<h3 class="subhead">🔒 Avec plus de joueurs</h3>${LIST(lk)}`:""); }
     render(`<div class="top"><button class="back" id="back" aria-label="Retour aux catégories">‹</button><h2><span aria-hidden="true">${c.e}</span> ${esc(c.l)}</h2>${muteBtn()}</div>
       <p class="catintro mute">${esc(c.d)}${c.d?" · ":""}${all.length} jeu${all.length>1?"x":""}${n?` · ${n} joueur${n>1?"s":""}`:""}</p>
       ${cat==="duo"?`<p class="catintro mute">Avec 📱 En ligne, chacun joue sur son propre téléphone.</p>`:""}
@@ -589,43 +588,45 @@ function home(fresh){
 
   /* ----- Accueil ----- */
   const pool = GAMES.filter(g=>n>=g.min).length ? GAMES.filter(g=>n>=g.min) : GAMES;
-  if(!S.feat || !pool.some(g=>g.id===S.feat)) S.feat = pool[Math.floor(Date.now()/864e5) % pool.length].id;
-  const feat = GAMES.find(g=>g.id===S.feat);
   const cats = CATS.filter(([k])=>k!=="tous").map(([k])=>catLabel(k)).filter(c=>catGames(c.k).length);
   const TILE = c => { const l=catGames(c.k), col=NEON[l[0].id]||l[0].color;
-    return `<button class="ctile" data-cat="${c.k}" style="--c:${col}"><span class="ce" aria-hidden="true">${c.e}</span><span class="ct"><b>${esc(c.l)}</b><small>${esc(c.d)}</small></span><span class="cn">${l.length}</span></button>`; };
+    return `<button class="ctile" data-cat="${c.k}" style="--c:${col}"><span class="ce" aria-hidden="true">${c.e}</span><b>${esc(c.l)}</b><span class="cn">${l.length} jeux</span></button>`; };
+  const editing = !n || S.editPl;
   render(`
-    <header class="hero2"><span class="lg">${LOGO}</span><div><h1>Jeux de <span class="g">soirée</span></h1><p>${GAMES.length} jeux · de 1 à 20 joueurs · un seul téléphone</p></div>${muteBtn()}</header>
-    <section class="panel ppl">
-      <div class="phead"><p class="label">Joueurs · ${n}/20</p>${n?`<button class="link" id="clear">Tout effacer</button>`:""}</div>
+    <header class="hero2"><span class="lg">${LOGO}</span><div><h1>Jeux de <span class="g">soirée</span></h1><p>${GAMES.length} jeux · de 1 à 20 joueurs</p></div><button class="snd" id="sbtn" aria-label="Rechercher un jeu">🔍</button>${muteBtn()}</header>
+    <label class="search" id="sbox" hidden><span aria-hidden="true">🔍</span><input type="search" id="q" placeholder="Nom du jeu" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un jeu"></label>
+    ${editing?`<section class="panel ppl">
+      <div class="phead"><p class="label">Qui joue ? · ${n}/20</p>${n?`<button class="link" id="plok">Terminé</button>`:""}</div>
       <form class="add" id="addForm"><input type="text" id="name" placeholder="Ajouter un prénom" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Prénom du joueur"><button class="btn" ${n>=20?"disabled":""}>Ajouter</button></form>
-      <div class="players">${S.players.map((p,i)=>`<span class="pl"><i style="--a:${AVA[i%AVA.length]}" aria-hidden="true">${esc([...p][0].toUpperCase())}</i>${esc(p)}<button data-del="${i}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("") || `<span class="mute small">Les prénoms restent enregistrés pour la prochaine fois.</span>`}</div>
-    </section>
-    <label class="search"><span aria-hidden="true">🔍</span><input type="search" id="q" placeholder="Rechercher un jeu" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un jeu"></label>
+      <div class="players">${S.players.map((p,i)=>`<span class="pl"><i style="--a:${AVA[i%AVA.length]}" aria-hidden="true">${esc([...p][0].toUpperCase())}</i>${esc(p)}<button data-del="${i}" aria-label="Retirer ${esc(p)}">×</button></span>`).join("") || `<span class="mute small">Facultatif, mais certains jeux en ont besoin. Les prénoms restent enregistrés.</span>`}</div>
+      ${n?`<button class="link" id="clear">Tout effacer</button>`:""}
+    </section>`:`<button class="plbar" id="pledit"><span class="av" aria-hidden="true">${S.players.slice(0,4).map((p,i)=>`<i style="--a:${AVA[i%AVA.length]}">${esc([...p][0].toUpperCase())}</i>`).join("")}</span><span><b>${n} joueur${n>1?"s":""}</b><small>${esc(S.players.slice(0,3).join(", "))}${n>3?` et ${n-3} autre${n>4?"s":""}`:""}</small></span><em>Modifier</em></button>`}
     <div id="results" hidden></div>
     <div id="hub">
-    ${feat?`<section class="feat2" style="--c:${NEON[feat.id]||feat.color}" aria-label="Jeu à la une">
-      <span class="gi" aria-hidden="true">${ICONS[feat.id]||"🎲"}</span>
-      <div class="ft"><small>★ À la une ce soir</small><b>${esc(feat.name)}</b><span>👥 ${Math.max(1,feat.min)}${feat.max>feat.min?` à ${feat.max}`:""} · ${esc(catLabel(feat.cat).l)}</span></div>
-      <button class="ic" id="shuffle" aria-label="Proposer un autre jeu">🎲</button>
-      <button class="btn" data-game="${feat.id}">${n>=feat.min?"Jouer":`🔒 ${feat.min}`}</button>
-    </section>`:""}
-    <div class="quick">${typeof Auto!=="undefined"?Auto.homeBtn():""}${typeof Score!=="undefined"?Score.homeBtn():""}</div>
     ${FAMS.map(([f,t])=>{ const l=cats.filter(c=>c.fam===f); return l.length?`<h3 class="famhead">${t}</h3><section class="ctiles${fresh?" fresh":""}">${l.map(TILE).join("")}</section>`:""; }).join("")}
-    ${typeof PACKS!=="undefined"?`<div class="phead famrow"><h3 class="famhead">Packs à thème</h3><div class="seg" role="group" aria-label="Ambiance des questions"><button data-hard="0" aria-pressed="${!S.hard}">🧸 Soft</button><button data-hard="1" aria-pressed="${S.hard}">🌶️ Hard +18</button></div></div>
+    <h3 class="famhead">Pas d'idée ?</h3>
+    <div class="quick3">
+      <button class="qb" id="rand"><span aria-hidden="true">🎲</span>Un jeu au hasard</button>
+      ${typeof Auto!=="undefined"?`<button class="qb" id="auto"><span aria-hidden="true">🎰</span>Soirée auto</button>`:""}
+      ${typeof Score!=="undefined"?`<button class="qb" data-score-open><span aria-hidden="true">🏆</span>Classement</button>`:""}
+    </div>
+    ${typeof PACKS!=="undefined"?`<div class="phead famrow"><h3 class="famhead">Packs à thème</h3><div class="seg" role="group" aria-label="Ambiance des questions"><button data-hard="0" aria-pressed="${!S.hard}">🧸 Soft</button><button data-hard="1" aria-pressed="${S.hard}">🌶️ +18</button></div></div>
       <div class="prow2">${PACKS.map(pk=>`<button class="pack ${pk.hard&&!S.hard?"locked":""}" data-pack="${esc(pk.id)}" style="--c:${pk.c}"><span aria-hidden="true">${pk.e}</span>${esc(pk.id)}${pk.hard&&!S.hard?" 🔒":""}</button>`).join("")}</div>`:""}
     <p class="note foot">Une idée de jeu ? Demande-la, elle sera ajoutée ici.</p>
     <p class="note"><button class="tip" id="tip"><span aria-hidden="true">🍹</span> Le jeu te plaît ? Offre un verre au créateur</button></p>
     </div>
     <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt">Merci ! 🍹</h3><p style="margin:0">Si tu veux remercier le créateur de ce jeu, voici son IBAN :</p><p class="iban" id="iban">FR76 4061 8802 6400 0402 7735 363</p><button class="btn sun" id="cp">Copier l'IBAN</button><button class="btn alt" id="cl">Fermer</button></div></div>`);
+  { const r=$("#rand"); if(r) r.onclick=()=>{ SFX.tap(); pool[rnd(pool.length)].start(); }; }
+  { const e=$("#pledit"); if(e) e.onclick=()=>{ S.editPl=true; home(); const i=$("#name"); i&&i.focus(); }; }
+  { const k=$("#plok"); if(k) k.onclick=()=>{ S.editPl=false; home(); }; }
+  { const sb=$("#sbtn"), box=$("#sbox"); sb.onclick=()=>{ box.hidden=!box.hidden; if(!box.hidden) $("#q").focus(); else { $("#q").value=""; $("#q").oninput(); } }; }
   { const ov=$("#ov"), cp=$("#cp"), close=()=>{ ov.hidden=true; };
     $("#tip").onclick=()=>{ ov.hidden=false; cp.textContent="Copier l'IBAN"; cp.focus(); };
     $("#cl").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
     cp.onclick=()=>{ const v="FR7640618802640004027735363", ok=()=>{ cp.textContent="IBAN copié ✓"; }, fail=()=>{ const r=document.createRange(); r.selectNodeContents($("#iban")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); cp.textContent="Sélectionné : fais Copier"; };
       try{ navigator.clipboard.writeText(v).then(ok,fail); }catch(e){ fail(); } }; }
-  { const sh=$("#shuffle"); if(sh) sh.onclick=()=>{ const o=pool.filter(g=>g.id!==S.feat); if(o.length) S.feat=o[rnd(o.length)].id; home(); const f=$(".feat2"); if(f){ f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop"); } }; }
-  $("#addForm").onsubmit = e => { e.preventDefault(); const v=$("#name").value.trim(); if(!v||S.players.length>=20) return;
-    let name=v, k=2; while(S.players.includes(name)) name=`${v} ${k++}`; S.players.push(name); savePlayers(); home(); $("#name").focus(); };
+  if($("#addForm")) $("#addForm").onsubmit = e => { e.preventDefault(); const v=$("#name").value.trim(); if(!v||S.players.length>=20) return;
+    let name=v, k=2; while(S.players.includes(name)) name=`${v} ${k++}`; S.players.push(name); S.editPl=true; savePlayers(); home(); $("#name").focus(); };
   const cl=$("#clear"); if(cl) cl.onclick=()=>{ if(cl.dataset.sure){ S.players=[]; savePlayers(); home(); } else { cl.dataset.sure=1; cl.textContent="Appuie encore pour confirmer"; } };
   app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.cat; SFX.tap(); home(true); });
   { const q=$("#q"), res=$("#results"), hub=$("#hub");
@@ -643,7 +644,7 @@ function home(fresh){
 }
 function bindGames(){
   app.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{ const g=GAMES.find(x=>x.id===b.dataset.game);
-    if(S.players.length<g.min){ S.cat="tous"; home(); const i=$("#name"); i.placeholder=`Ajoute au moins ${g.min} joueurs`; i.focus(); i.scrollIntoView&&i.scrollIntoView({block:"center"}); return; } g.start(); });
+    if(S.players.length<g.min){ S.cat="tous"; S.editPl=true; home(); const i=$("#name"); i.placeholder=`Ajoute au moins ${g.min} joueurs`; i.focus(); i.scrollIntoView&&i.scrollIntoView({block:"center"}); return; } S.editPl=false; g.start(); });
 }
 
 /* ---------- Jeu : L'Imposteur ---------- */
