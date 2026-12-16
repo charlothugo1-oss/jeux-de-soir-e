@@ -12,6 +12,7 @@ Appli de jeux de soirée à jouer sur un seul téléphone qu'on se passe, de 1 �
 - Arène : `games/arene.js` (Échecs, Dames, Reversi, Dernière carte) : contre l'IA (4 niveaux), à deux sur le même téléphone, ou en ligne. 4 à la suite, Morpion et Bataille navale ont aussi un niveau Extrême et apparaissent dans Solo.
 - Cartes contre l'IA : `games/cartes.js` (Bataille, Président, Rami) et `games/belote-tarot.js` (Belote, Tarot).
 - `games/jeux-solo.js` : Petits chevaux contre l'IA, Démineur et Sudoku (4 niveaux).
+- Accueil : les joueurs repliés sur une ligne, puis les catégories en grandes tuiles, rangées en trois familles (En groupe ; Cartes, plateau et casino ; À deux ou seul). Chaque tuile ouvre sa page avec la liste des jeux (les jouables d'abord). En bas : Un jeu au hasard, Soirée auto, Classement, Packs. Familles, phrases et sous-parties se règlent dans `CAT_INFO`, `FAMS` et `CAT_SUBS` (index.html). La loupe en haut trouve un jeu par son nom.
 - Publication : GitHub Pages (https://charlothugo1-oss.github.io/jeux-de-soir-e/), à chaque modification de la branche `main`.
 
 Après une modification des fichiers listés dans `sw.js`, augmenter `CACHE` (`jds-v1` → `jds-v2`) n'est pas obligatoire (l'appli prend toujours la version en ligne quand il y a internet), mais ça nettoie les anciennes copies.
