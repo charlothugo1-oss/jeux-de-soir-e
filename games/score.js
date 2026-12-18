@@ -30,7 +30,7 @@ const Score = {
       ${this.d.log.length?`<p class="note"><button class="link" id="scundo">Annuler le dernier point (${esc(this.d.log[this.d.log.length-1].p)} ${this.d.log[this.d.log.length-1].n>0?"+":""}${this.d.log[this.d.log.length-1].n})</button></p>`:""}
       <button class="btn sun" id="scend" ${this.total()?"":"disabled"}>🏁 Terminer la soirée et voir qui a gagné</button>
       <button class="btn alt" id="screset">Nouvelle soirée : remettre les scores à zéro</button>`
-      :`<section class="panel"><p style="margin:0">Ajoute d'abord les prénoms à l'accueil. Ensuite, les points de chaque jeu s'additionnent ici toute la soirée.</p></section><button class="btn" id="schome">Retour à l'accueil</button>`}`);
+      :`<section class="panel"><p style="margin:0">Ajoute d'abord les prénoms avec le bouton 👥 en haut. Ensuite, les points de chaque jeu s'additionnent ici toute la soirée.</p></section><button class="btn" id="schome">Retour à l'accueil</button>`}`);
     onBack(()=>this.back());
     const h=$("#schome"); if(h) h.onclick=home;
     app.querySelectorAll("[data-sc-p]").forEach(b=>b.onclick=()=>{ SFX.tap(); this.add(b.dataset.scP,1,"Bonus"); this.open(); });
@@ -62,7 +62,7 @@ const Score = {
       ov.innerHTML=`<div class="dlg sc-dlg" role="dialog" aria-modal="true" aria-labelledby="sct"><h3 id="sct">🏆 Donner des points</h3>
         <p class="mute small" style="margin:0">${esc(this.cur||"Jeu en cours")} · les points s'ajoutent au classement de la soirée</p>
         ${list.length?`<ul class="sc-list sm">${list.map(p=>`<li><span class="sc-n">${esc(p)}</span><span class="sc-s"><button data-m="${esc(p)}" aria-label="Retirer un point à ${esc(p)}">−</button><b>${this.get(p)}</b><button data-p="${esc(p)}" aria-label="Donner un point à ${esc(p)}">+</button></span></li>`).join("")}</ul>`
-          :`<p style="margin:0">Ajoute les prénoms à l'accueil pour compter les points.</p>`}
+          :`<p style="margin:0">Ajoute les prénoms avec le bouton 👥 en haut pour compter les points.</p>`}
         <button class="btn" data-x>Retour au jeu</button><button class="btn alt" data-full>Voir le classement</button></div>`;
       ov.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ SFX.good(); this.add(b.dataset.p,1); draw(); });
       ov.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ SFX.tap(); this.add(b.dataset.m,-1); draw(); });

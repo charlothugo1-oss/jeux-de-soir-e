@@ -78,7 +78,7 @@ const YtBoites = {
     render(`${hdr("Boîtes mystère")}
       <section class="panel"><p style="margin:0">Chaque joueur reçoit une <b>boîte</b> et découvre son lot <b>en secret</b> : un cafard, une console, une voiture… Le <b>Décideur</b>, lui, ne voit pas le sien. Chacun décrit sa boîte (on a le droit de bluffer !), puis le Décideur peut <b>échanger</b> sa boîte avec celle d'un joueur, ou prendre la <b>boîte d'urgence</b> que personne n'a vue.</p>
         <p class="mute small" style="margin:8px 0 0">À la fin, on ouvre tout. Celui qui a le meilleur lot gagne 2 points. Le Décideur change à chaque manche.</p></section>
-      ${solo?`<section class="panel"><p style="margin:0">👤 <b>En solo</b> : tu es le Décideur face à 4 joueurs virtuels qui bluffent. Ajoute au moins 3 prénoms à l'accueil pour jouer en groupe.</p></section>`:""}
+      ${solo?`<section class="panel"><p style="margin:0">👤 <b>En solo</b> : tu es le Décideur face à 4 joueurs virtuels qui bluffent. Ajoute au moins 3 prénoms avec le bouton 👥 en haut pour jouer en groupe.</p></section>`:""}
       <section class="panel"><p class="label">Jokers « Comparer » du Décideur</p><div class="stepper"><button id="jm" aria-label="Moins">−</button><b>${c.jokers}</b><button id="jp" aria-label="Plus">+</button></div>
         <p class="mute small" style="margin:8px 0 0">Un joker dit si la boîte de quelqu'un est meilleure ou moins bonne que celle du Décideur.</p>
         <p class="label" style="margin-top:16px">Échanges possibles</p><div class="stepper"><button id="sm" aria-label="Moins">−</button><b>${c.swaps}</b><button id="sp" aria-label="Plus">+</button></div></section>
