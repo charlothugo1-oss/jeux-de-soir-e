@@ -836,7 +836,7 @@ const Yams = {
     const names=S.players.length?S.players.slice(0,6):["Joueur 1","Joueur 2"];
     render(`${hdr("Yams")}
       ${dzPanel(`À ton tour, lance les 5 dés jusqu'à <b>3 fois</b>. Touche un dé pour le garder entre deux lancers. Puis choisis une case de ta feuille de score. Chaque case ne sert qu'une fois : au bout de 13 tours, le plus gros total gagne. Bonus de <b>35 points</b> si tu fais 63 ou plus sur les cases 1 à 6.`)}
-      <section class="panel"><p class="label">Joueurs</p><div class="players">${names.map(n=>`<span class="pl" style="padding-right:14px">${esc(n)}</span>`).join("")}</div>${S.players.length>6?`<p class="mute small" style="margin:8px 0 0">6 joueurs maximum : les 6 premiers jouent.</p>`:""}${!S.players.length?`<p class="mute small" style="margin:8px 0 0">Ajoute vos prénoms sur l'accueil pour les voir ici.</p>`:""}</section>
+      <section class="panel"><p class="label">Joueurs</p><div class="players">${names.map(n=>`<span class="pl" style="padding-right:14px">${esc(n)}</span>`).join("")}</div>${S.players.length>6?`<p class="mute small" style="margin:8px 0 0">6 joueurs maximum : les 6 premiers jouent.</p>`:""}${!S.players.length?`<p class="mute small" style="margin:8px 0 0">Ajoutez vos prénoms avec le bouton 👥 en haut pour les voir ici.</p>`:""}</section>
       <button class="btn" id="go">Commencer</button>`);
     onBack(home);
     $("#go").onclick=()=>{ this.ps=names.map(n=>({ n, sc:{} })); this.cur=0; this.newTurn(); };
