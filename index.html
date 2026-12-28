@@ -471,7 +471,7 @@ const CATS = [["tous","Tous","🎲"],["ambiance","Ambiance","🎉"],["boire","À
 const inCat = (g,k) => k==="tous" || (k==="petit" ? g.min<=1&&!g.online : k==="duo" ? g.cat==="duo" || (typeof DUO_OK!=="undefined" && DUO_OK.has(g.id)) : g.cat===k || (g.also||[]).includes(k));
 if(!CATS.some(c=>c[0]===S.cat)) S.cat="tous";
 const savePlayers = () => store.set("players", S.players);
-/* Mode Soft / Hard : en Soft, les catégories osées (Épicé, Hard) sont cachées dans tous les jeux. */
+/* Mode Soft / Hard : en Soft, les catégories osées (Épicé, Hard, Q…) sont cachées dans tous les jeux. */
 S.hard = store.get("hard", false);
 const HARD_CATS = new Set(["Épicé","Hard"]);
 const catOK = k => S.hard || !HARD_CATS.has(k);
